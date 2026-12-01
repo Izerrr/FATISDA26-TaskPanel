@@ -1,3 +1,4 @@
+import { spawn } from "child_process";
 import {
   AudioPlayerStatus,
   VoiceConnectionStatus,
@@ -6,26 +7,64 @@ import {
   entersState,
   joinVoiceChannel,
 } from "@discordjs/voice";
-import ytdl from "ytdl-core";
 import ytSearch from "yt-search";
 import { GuildMember, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getStringArg, isSlash, reply, sendChannel } from "../../lib/context.js";
-import queue from "../../handlers/musicQueue.js";
+import { deferReply, getAuthor, getStringArg, isSlash, reply, sendChannel } from "../../lib/context.js";
+import queue, { GuildQueue, Song } from "../../handlers/musicQueue.js";
 
 function isURL(str: string): boolean {
   try {
-    new URL(str);
-    return true;
+    const parsed = new URL(str);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
   }
 }
 
+/**
+ * Streams audio via system `yt-dlp` binary instead of broken `ytdl-core`.
+ * Requires `yt-dlp` and `ffmpeg` in VPS PATH.
+ */
+function createYtDlpResource(videoUrl: string) {
+  const proc = spawn(
+    "yt-dlp",
+    ["--no-playlist", "-f", "bestaudio/best", "--quiet", "-o", "-", videoUrl],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+
+  proc.stderr.on("data", (chunk: Buffer) => {
+    const msg = chunk.toString().trim();
+    if (msg) console.warn(`[yt-dlp] ${msg}`);
+  });
+
+  proc.on("error", (err) => {
+    console.error("[yt-dlp spawn error]", err.message);
+  });
+
+  return createAudioResource(proc.stdout);
+}
+
+function hasYtDlpBinary(): Promise<boolean> {
+  return new Promise((resolve) => {
+    const check = spawn("yt-dlp", ["--version"], { stdio: "ignore" });
+    check.on("error", () => resolve(false));
+    check.on("close", (code) => resolve(code === 0));
+  });
+}
+
+async function playSong(serverQueue: GuildQueue, song: Song): Promise<void> {
+  const resource = createYtDlpResource(song.url);
+  serverQueue.player.play(resource);
+  await sendChannel(serverQueue.textChannel, {
+    content: `🎶 Sekarang memutar: **${song.title}** (diminta oleh ${song.requestedBy})`,
+  }).catch(() => {});
+}
+
 const command: Command = {
   name: "play",
   category: "music",
-  description: "Joins and plays a video from youtube",
+  description: "Memutar musik dari YouTube di Voice Channel",
   data: new SlashCommandBuilder()
     .setName("play")
     .setDescription("Memutar musik dari YouTube lewat Voice Channel")
@@ -33,29 +72,37 @@ const command: Command = {
 
   async run(client, context, args) {
     const guild = context.guild;
-    const member = context.member as GuildMember;
+    const member = context.member as GuildMember | null;
     if (!guild || !member) return;
 
     const voiceChannel = member.voice.channel;
     if (!voiceChannel) {
-      await reply(context, { content: "You need to be in a voice channel to run this command!", ephemeral: true });
+      await reply(context, { content: "❌ Anda harus berada di voice channel untuk memutar musik!", ephemeral: true });
       return;
     }
 
     const permissions = client.user && voiceChannel.permissionsFor(client.user);
     if (!permissions?.has(PermissionFlagsBits.Connect) || !permissions.has(PermissionFlagsBits.Speak)) {
-      await reply(context, { content: "You don't have the correct permissions", ephemeral: true });
+      await reply(context, { content: "❌ Bot tidak punya izin Connect / Speak di voice channel itu.", ephemeral: true });
       return;
     }
 
     const queryInput = getStringArg(context, args, "query");
     if (!queryInput) {
-      await reply(context, { content: "You need to input the song name or a URL", ephemeral: true });
+      await reply(context, { content: "❌ Masukkan judul lagu atau URL YouTube.", ephemeral: true });
       return;
     }
 
-    // Tunda balasan khusus untuk Slash karena proses search yt membutuhkan waktu lebih dari 3 detik
-    if (isSlash(context)) await context.deferReply();
+    await deferReply(context);
+
+    if (!(await hasYtDlpBinary())) {
+      await reply(context, {
+        content:
+          "❌ Binary `yt-dlp` belum terpasang di server VPS (`ytdl-core` sudah deprecated & diblokir YouTube).\n" +
+          "Admin VPS perlu menginstal `yt-dlp` dan `ffmpeg` terlebih dahulu agar `/play` dapat memutar audio.",
+      });
+      return;
+    }
 
     let videoUrl: string;
     let videoTitle: string;
@@ -63,71 +110,98 @@ const command: Command = {
 
     if (isURL(firstWord)) {
       videoUrl = firstWord;
-      videoTitle = "Music from a Link";
+      videoTitle = queryInput;
     } else {
       const searchResult = await ytSearch(queryInput).catch(() => null);
       const video = searchResult?.videos?.[0];
       if (!video) {
-        if (isSlash(context)) await context.editReply({ content: "No video results found" });
-        else await sendChannel(context.channel, { content: "No video results found" });
+        await reply(context, { content: "❌ Tidak ada hasil video yang ditemukan di YouTube." });
         return;
       }
       videoUrl = video.url;
       videoTitle = video.title;
     }
 
+    const song: Song = {
+      title: videoTitle,
+      url: videoUrl,
+      requestedBy: getAuthor(context).username,
+    };
+
     let serverQueue = queue.get(guild.id);
-
-    if (!serverQueue) {
-      const connection = joinVoiceChannel({
-        channelId: voiceChannel.id,
-        guildId: guild.id,
-        adapterCreator: guild.voiceAdapterCreator,
+    if (serverQueue?.songs) {
+      serverQueue.songs.push(song);
+      await reply(context, {
+        content: `➕ **${song.title}** ditambahkan ke antrean (#${serverQueue.songs.length}).`,
       });
-
-      const player = createAudioPlayer();
-      connection.subscribe(player);
-
-      try {
-        await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
-      } catch {
-        connection.destroy();
-        if (isSlash(context)) await context.editReply({ content: "Failed to join the voice channel." });
-        else await sendChannel(context.channel, { content: "Failed to join the voice channel." });
-        return;
-      }
-
-      const textChannel = context.channel;
-      if (!textChannel) return;
-
-      serverQueue = { connection, player, textChannel };
-      queue.set(guild.id, serverQueue);
-
-      player.on(AudioPlayerStatus.Idle, () => {
-        connection.destroy();
-        queue.delete(guild.id);
-      });
-
-      player.on("error", (err) => {
-        console.error(err);
-        if (textChannel.isSendable()) textChannel.send("An error occurred while playing audio.");
-        connection.destroy();
-        queue.delete(guild.id);
-      });
+      return;
     }
 
-    try {
-      const stream = ytdl(videoUrl, { filter: "audioonly", highWaterMark: 1 << 25 });
-      const resource = createAudioResource(stream);
-      serverQueue.player.play(resource);
+    const textChannel = context.channel;
+    if (!textChannel) {
+      await reply(context, { content: "❌ Channel teks tidak ditemukan." });
+      return;
+    }
 
-      const playText = `Now playing "**${videoTitle}**"! Please enjoy your music! 🎶`;
-      if (isSlash(context)) await context.editReply({ content: playText });
-      else await context.reply(playText);
+    const connection = joinVoiceChannel({
+      channelId: voiceChannel.id,
+      guildId: guild.id,
+      adapterCreator: guild.voiceAdapterCreator,
+    });
+
+    const player = createAudioPlayer();
+    connection.subscribe(player);
+
+    try {
+      await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
     } catch {
-      const errPlay = "Failed to play that track. Try another link or search term.";
-      if (isSlash(context)) await context.editReply({ content: errPlay });
-      else await sendChannel(context.channel, { content: errPlay });
+      connection.destroy();
+      await reply(context, { content: "❌ Gagal tersambung ke voice channel dalam batas waktu." });
+      return;
+    }
+
+    serverQueue = { connection, player, textChannel, songs: [song] };
+    queue.set(guild.id, serverQueue);
+
+    player.on(AudioPlayerStatus.Idle, async () => {
+      const current = queue.get(guild.id);
+      if (!current?.songs) {
+        connection.destroy();
+        queue.delete(guild.id);
+        return;
+      }
+      current.songs.shift();
+      const next = current.songs[0];
+      if (!next) {
+        connection.destroy();
+        queue.delete(guild.id);
+        return;
+      }
+      try {
+        await playSong(current, next);
+      } catch (err) {
+        console.error("[Music Idle Next Error]", err);
+        connection.destroy();
+        queue.delete(guild.id);
+      }
+    });
+
+    player.on("error", (err) => {
+      console.error("[Music Player Error]", err);
+      sendChannel(textChannel, { content: "❌ Terjadi gangguan saat memutar stream audio." }).catch(() => {});
+      connection.destroy();
+      queue.delete(guild.id);
+    });
+
+    try {
+      const resource = createYtDlpResource(song.url);
+      serverQueue.player.play(resource);
+      await reply(context, { content: `🎶 Sekarang memutar: **${song.title}**!` });
+    } catch (err) {
+      console.error("[Music Play Error]", err);
+      connection.destroy();
+      queue.delete(guild.id);
+      await reply(context, { content: "❌ Gagal memutar audio YouTube. Pastikan `yt-dlp` dan `ffmpeg` tersedia." });
     }
   },
 };

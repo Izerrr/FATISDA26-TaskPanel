@@ -12,19 +12,18 @@ const command: Command = {
   async run(client, context) {
     const embed = new EmbedBuilder()
       .setColor(BRAND_COLOR)
-      .setTitle("Hello There! ")
+      .setTitle("🎭 Menu Hiburan & Reaksi")
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setDescription("Command RP yang bisa digunakan.")
+      .setDescription("Command hiburan dan GIF reaksi anime yang bisa kamu gunakan:")
       .setThumbnail(FOOTER_ICON)
       .addFields(
-        { name: "➤ Janken", value: "`/janken` atau `a!janken`" },
-        { name: "➤ Tanya FATISDA26 Assistant", value: "`/tanya` atau `a!tanya`" },
-        { name: "➤ Meme", value: "`/meme` atau `a!meme`" },
-        { name: "➤ Hug", value: "`/hug` atau `a!hug @user`" },
-        { name: "➤ Pat", value: "`/pat` atau `a!pat @user`" },
-        { name: "➤ Wink", value: "`/wink` atau `a!wink`" },
+        { name: "➤ Janken (Suit Jepang)", value: "`/janken` atau `a!janken`", inline: true },
+        { name: "➤ Tanya Bot", value: "`/tanya` atau `a!tanya`", inline: true },
+        { name: "➤ Meme Acak", value: "`/meme` atau `a!meme`", inline: true },
+        { name: "➤ Ship Meter", value: "`/ship @user1 @user2`", inline: true },
+        { name: "➤ ASCII Art", value: "`/ascii teks:...`", inline: true },
+        { name: "➤ Reaksi GIF Anime", value: "`/hug`, `/pat`, `/cuddle`, `/wink`, `/punch`, `/slap`", inline: false },
       )
-      .setImage(FOOTER_ICON)
       .setTimestamp()
       .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON });
 

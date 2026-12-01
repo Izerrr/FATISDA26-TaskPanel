@@ -1,22 +1,15 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import { Command, Kelas, Prodi } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
 import { formatRoomWithLocation } from "../../lib/campusBuildings.js";
 import { getActiveSemester, getExamModeConfig } from "../../lib/settings.js";
+import { findBotUser, getProdiLabel, matchesAgamaCourse } from "../../lib/academic.js";
+import { getWibDayBounds } from "../../lib/dateParser.js";
 
 function getProdiName(prodi: Prodi): string {
-  switch (prodi) {
-    case "INFORMATIKA":
-      return "Informatika";
-    case "SAINS_DATA":
-      return "Sains Data";
-    case "INFORMATIKA_PSDKU_KEBUMEN":
-      return "Informatika (PSDKU Kebumen)";
-    default:
-      return prodi;
-  }
+  return getProdiLabel(prodi);
 }
 
 const command: Command = {
@@ -117,8 +110,10 @@ const command: Command = {
       }
     }
 
+    await deferReply(context);
+
     try {
-      const dbUser = await prisma.user.findUnique({ where: { id: authorId } });
+      const dbUser = await findBotUser(authorId);
       let userProdi: Prodi = prodiOpt || dbUser?.prodi || "INFORMATIKA";
       if (!kelasOpt && dbUser?.kelas) {
         kelasOpt = dbUser.kelas;
@@ -135,22 +130,14 @@ const command: Command = {
         resolvedType = examMode.activeType;
       }
 
-      const nowWib = new Date(Date.now() + 7 * 60 * 60 * 1000);
       let dateFilter: { gte?: Date; lte?: Date } | undefined;
 
       if (hariOpt === "TODAY") {
-        const startToday = new Date(nowWib);
-        startToday.setUTCHours(0, 0, 0, 0);
-        const endToday = new Date(nowWib);
-        endToday.setUTCHours(23, 59, 59, 999);
-        dateFilter = { gte: new Date(startToday.getTime() - 7 * 3600000), lte: new Date(endToday.getTime() - 7 * 3600000) };
+        const bounds = getWibDayBounds(0);
+        dateFilter = { gte: bounds.startUtc, lte: bounds.endUtc };
       } else if (hariOpt === "TOMORROW") {
-        const startTmrw = new Date(nowWib);
-        startTmrw.setUTCDate(startTmrw.getUTCDate() + 1);
-        startTmrw.setUTCHours(0, 0, 0, 0);
-        const endTmrw = new Date(startTmrw);
-        endTmrw.setUTCHours(23, 59, 59, 999);
-        dateFilter = { gte: new Date(startTmrw.getTime() - 7 * 3600000), lte: new Date(endTmrw.getTime() - 7 * 3600000) };
+        const bounds = getWibDayBounds(1);
+        dateFilter = { gte: bounds.startUtc, lte: bounds.endUtc };
       }
 
       const whereClause: any = {
@@ -176,20 +163,7 @@ const command: Command = {
         take: 20,
       });
 
-      // Filter agama jika bukan ALL
-      const selectedAgama = (agamaOpt || "ISLAM").toUpperCase();
-      const exams = rawExams.filter((e) => {
-        const norm = e.courseName.toLowerCase();
-        if (!norm.includes("agama")) return true;
-        if (selectedAgama === "ALL") return true;
-        if (selectedAgama === "ISLAM") return norm.includes("islam");
-        if (selectedAgama === "KRISTEN") return norm.includes("kristen");
-        if (selectedAgama === "KATOLIK") return norm.includes("katolik");
-        if (selectedAgama === "HINDU") return norm.includes("hindu");
-        if (selectedAgama === "BUDDHA") return norm.includes("budha") || norm.includes("buddha");
-        if (selectedAgama === "KONGHUCU") return norm.includes("konghucu");
-        return true;
-      });
+      const exams = rawExams.filter((e) => matchesAgamaCourse(e.courseName, agamaOpt));
 
       const examButton = new ButtonBuilder()
         .setLabel("Jadwal Ujian Web")

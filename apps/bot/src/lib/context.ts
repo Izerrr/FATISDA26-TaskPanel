@@ -1,9 +1,11 @@
-import type {
-  ChatInputCommandInteraction,
-  Message,
-  User,
-  TextBasedChannel,
-  BaseMessageOptions,
+import {
+  MessageFlags,
+  type ChatInputCommandInteraction,
+  type Message,
+  type User,
+  type TextBasedChannel,
+  type BaseMessageOptions,
+  type InteractionReplyOptions,
 } from "discord.js";
 import type { CommandContext } from "../types.js";
 
@@ -25,28 +27,41 @@ export function getChannel(context: CommandContext): TextBasedChannel | null {
 }
 
 /**
+ * Defers a slash interaction safely using Discord.js v14/v15 `MessageFlags.Ephemeral`
+ * instead of the deprecated `{ ephemeral }` boolean option. No-op for prefix commands.
+ */
+export async function deferReply(context: CommandContext, ephemeral = false): Promise<void> {
+  if (!isSlash(context) || context.deferred || context.replied) return;
+  await context.deferReply(ephemeral ? { flags: MessageFlags.Ephemeral } : undefined).catch(() => {});
+}
+
+/**
  * Sends a reply through whichever channel the command came from:
- * `interaction.reply()` for slash, `message.channel.send()` for prefix.
- * `ephemeral` is silently ignored on the prefix path since DMs-only
- * replies don't have a prefix-command equivalent.
+ * `interaction.reply()` / `editReply()` / `followUp()` for slash,
+ * `message.channel.send()` for prefix.
+ * Translates `{ ephemeral: true }` into `flags: MessageFlags.Ephemeral`
+ * so commands never emit Discord.js deprecation warnings.
  */
 export async function reply(
   context: CommandContext,
   payload: BaseMessageOptions & { content?: string; ephemeral?: boolean }
 ) {
+  const { ephemeral, ...rest } = payload;
+
   if (isSlash(context)) {
     if (context.deferred) {
-      const { ephemeral: _ephemeral, ...editPayload } = payload;
-      return context.editReply(editPayload);
+      return context.editReply(rest);
     }
+    const slashPayload: InteractionReplyOptions = ephemeral
+      ? { ...rest, flags: MessageFlags.Ephemeral }
+      : rest;
     if (context.replied) {
-      return context.followUp(payload);
+      return context.followUp(slashPayload);
     }
-    return context.reply(payload);
+    return context.reply(slashPayload);
   }
-  const { ephemeral: _ephemeral, ...messagePayload } = payload;
   if (context.channel?.isSendable()) {
-    return context.channel.send(messagePayload);
+    return context.channel.send(rest);
   }
   return undefined;
 }

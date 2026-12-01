@@ -1,10 +1,11 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import { Command, Kelas, Prodi, TaskStatus } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
 import { resolveCampusBuilding } from "../../lib/campusBuildings.js";
 import { getActiveSemester, getExamModeConfig } from "../../lib/settings.js";
+import { findBotUser, getProdiLabel, matchesAgamaCourse } from "../../lib/academic.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -15,19 +16,6 @@ const DAY_NAMES: Record<number, string> = {
   6: "Sabtu",
   7: "Minggu",
 };
-
-function getProdiLabel(prodi: Prodi): string {
-  switch (prodi) {
-    case "INFORMATIKA":
-      return "Informatika";
-    case "SAINS_DATA":
-      return "Sains Data";
-    case "INFORMATIKA_PSDKU_KEBUMEN":
-      return "Informatika PSDKU Kebumen";
-    default:
-      return prodi;
-  }
-}
 
 const command: Command = {
   name: "broadcast",
@@ -78,6 +66,21 @@ const command: Command = {
     )
     .addStringOption((opt) =>
       opt
+        .setName("agama")
+        .setDescription("Filter matkul Agama (default: Islam)")
+        .setRequired(false)
+        .addChoices(
+          { name: "Islam (Default)", value: "ISLAM" },
+          { name: "Kristen", value: "KRISTEN" },
+          { name: "Katolik", value: "KATOLIK" },
+          { name: "Hindu", value: "HINDU" },
+          { name: "Buddha", value: "BUDDHA" },
+          { name: "Konghucu", value: "KONGHUCU" },
+          { name: "Semua Agama", value: "SEMUA" },
+        ),
+    )
+    .addStringOption((opt) =>
+      opt
         .setName("catatan")
         .setDescription("Catatan tambahan dari PJ / Pengurus kelas untuk dicantumkan di pesan")
         .setRequired(false),
@@ -89,10 +92,13 @@ const command: Command = {
     let hariOpt = isSlash(context) ? (context.options.getString("hari") ?? "TOMORROW") : args[0]?.toUpperCase() || "TOMORROW";
     let kelasOpt = isSlash(context) ? (context.options.getString("kelas") as Kelas | null) : (args[1]?.toUpperCase() as Kelas | null);
     let prodiOpt = isSlash(context) ? (context.options.getString("prodi") as Prodi | null) : null;
+    const agamaOpt = isSlash(context) ? context.options.getString("agama") : null;
     let noteOpt = isSlash(context) ? context.options.getString("catatan") : args.slice(2).join(" ");
 
+    await deferReply(context);
+
     try {
-      const dbUser = await prisma.user.findUnique({ where: { id: authorId } });
+      const dbUser = await findBotUser(authorId);
       const targetProdi: Prodi = prodiOpt || dbUser?.prodi || "INFORMATIKA";
       const targetKelas: Kelas = (kelasOpt || dbUser?.kelas || "B") as Kelas;
       const targetSemester = await getActiveSemester(dbUser?.semester);
@@ -153,14 +159,10 @@ const command: Command = {
         orderBy: { startTime: "asc" },
       });
 
-      const schedules = rawSchedules.filter((s) => {
-        const norm = s.courseName.toLowerCase();
-        if (!norm.includes("agama")) return true;
-        return norm.includes("islam");
-      });
+      const schedules = rawSchedules.filter((s) => matchesAgamaCourse(s.courseName, agamaOpt));
 
       // 2. Ambil Jadwal Ujian (jika ada pada hari itu)
-      const exams = await prisma.examSchedule.findMany({
+      const rawExams = await prisma.examSchedule.findMany({
         where: {
           prodi: targetProdi,
           kelas: targetKelas,
@@ -172,6 +174,7 @@ const command: Command = {
         },
         orderBy: { startTime: "asc" },
       });
+      const exams = rawExams.filter((e) => matchesAgamaCourse(e.courseName, agamaOpt));
 
       // 3. Ambil Tugas Kelas yang tenggatnya pada hari target atau mendekati
       const tasksDueSoon = await prisma.task.findMany({
@@ -255,8 +258,13 @@ const command: Command = {
         lines.push("");
       }
 
+      if (examMode.enabled && exams.length === 0) {
+        lines.push(`🎯 *Mode Ujian (${examMode.activeType}) sedang aktif di TaskPanel.*`);
+        lines.push("");
+      }
+
       lines.push(`Tetap semangat and have a great day everyone! 🚀`);
-      lines.push(`_Sent via FATISDA26 TaskPanel_`);
+      lines.push(`_Sent via FATISDA26 TaskPanel v4.0_`);
 
       const whatsappText = lines.join("\n");
       const encodedWaUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;

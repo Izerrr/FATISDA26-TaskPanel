@@ -40,7 +40,7 @@ export async function getExamModeConfig(): Promise<ExamModeConfig> {
  * Mendeteksi semester aktif secara dinamis:
  * 1. Cek SystemSetting key "active_semester" jika di-set admin.
  * 2. Cek label pada SystemSetting "exam_mode".
- * 3. Fallback: Angkatan 2024 / semester berjalan (default 1 jika belum ditentukan).
+ * 3. Fallback: Angkatan 2026 / semester berjalan (default 1 jika belum ditentukan).
  */
 export async function getActiveSemester(userSemester?: number | null): Promise<number> {
   if (userSemester && userSemester >= 1 && userSemester <= 8) {

@@ -1,53 +1,45 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
-import { requirePermissions } from "../../lib/moderation.js";
+import { getAuthor, reply } from "../../lib/context.js";
+import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 
 const command: Command = {
   name: "unmute",
   category: "moderation",
-  description: "Unmute seorang member",
+  description: "Mengembalikan akses bicara member (lepas timeout)",
   data: new SlashCommandBuilder()
     .setName("unmute")
-    .setDescription("Mengembalikan akses bicara seorang member (unmute)")
+    .setDescription("Mengembalikan akses bicara seorang member (lepas timeout)")
     .addUserOption((option) => option.setName("target").setDescription("Member yang ingin di-unmute").setRequired(true))
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
-  async run(client, context) {
-    if (!(await requirePermissions(context, PermissionFlagsBits.ManageRoles))) return;
+  async run(_client, context, args) {
+    if (!(await requirePermissions(context, PermissionFlagsBits.ModerateMembers))) return;
 
-    const guild = context.guild;
-    if (!guild) return;
+    const author = getAuthor(context);
+    const memberTarget = await resolveTargetMember(context, args);
 
-    const targetUser = isSlash(context) ? context.options.getUser("target") : context.mentions.users.first();
-    if (!targetUser) {
-      await reply(context, { content: "Please mention a user to unmute.", ephemeral: true });
-      return;
-    }
-
-    const memberTarget = guild.members.cache.get(targetUser.id);
     if (!memberTarget) {
-      await reply(context, { content: "Can't find that member!", ephemeral: true });
+      await reply(context, { content: "❌ Member tidak ditemukan.", ephemeral: true });
       return;
     }
 
-    const mainRole = guild.roles.cache.find((role) => role.name === "Visitor");
-    const muteRole = guild.roles.cache.find((role) => role.name === "Inmate");
-
-    if (!mainRole || !muteRole) {
-      await reply(context, { content: "Required roles (Visitor / Inmate) not found.", ephemeral: true });
+    if (!memberTarget.isCommunicationDisabled()) {
+      await reply(context, { content: `ℹ️ **${memberTarget.user.username}** sedang tidak dalam status mute/timeout.`, ephemeral: true });
       return;
     }
 
-    if (!memberTarget.roles.cache.has(muteRole.id)) {
-      await reply(context, { content: `${targetUser.username} is not muted.`, ephemeral: true });
+    if (!memberTarget.moderatable) {
+      await reply(context, { content: "❌ Tidak bisa melepas timeout member ini (hierarki role).", ephemeral: true });
       return;
     }
 
-    await memberTarget.roles.remove(muteRole.id);
-    await memberTarget.roles.add(mainRole.id);
-
-    await reply(context, { content: `✅ <@${memberTarget.user.id}> has been unmuted.` });
+    try {
+      await memberTarget.timeout(null, `Unmute oleh ${author.tag}`);
+      await reply(context, { content: `🔊 Timeout untuk <@${memberTarget.user.id}> telah dilepas.` });
+    } catch {
+      await reply(context, { content: "❌ Gagal melepas timeout member tersebut.", ephemeral: true });
+    }
   },
 };
 

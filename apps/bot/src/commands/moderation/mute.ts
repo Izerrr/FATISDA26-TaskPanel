@@ -1,72 +1,69 @@
 import ms from "ms";
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getStringArg, isSlash, reply, sendChannel } from "../../lib/context.js";
-import { requirePermissions } from "../../lib/moderation.js";
+import { getAuthor, getStringArg, isSlash, reply } from "../../lib/context.js";
+import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+
+const MAX_TIMEOUT_MS = 28 * 24 * 60 * 60 * 1000;
 
 const command: Command = {
   name: "mute",
   category: "moderation",
-  description: "Mute seorang member",
+  description: "Membungkam (timeout) seorang member selama durasi tertentu",
   data: new SlashCommandBuilder()
     .setName("mute")
-    .setDescription("Mute seorang member")
+    .setDescription("Membungkam (timeout) seorang member untuk sementara waktu")
     .addUserOption((option) => option.setName("target").setDescription("Member yang ingin di-mute").setRequired(true))
-    .addStringOption((option) => option.setName("duration").setDescription("Durasi mute (Contoh: 1h, 30m, 10s)").setRequired(false))
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+    .addStringOption((option) =>
+      option.setName("duration").setDescription("Durasi mute (contoh: 10m, 1h, 1d — default 10m)").setRequired(false),
+    )
+    .addStringOption((option) => option.setName("reason").setDescription("Alasan mute (opsional)").setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
-  async run(client, context, args) {
-    if (!(await requirePermissions(context, PermissionFlagsBits.ManageRoles))) return;
+  async run(_client, context, args) {
+    if (!(await requirePermissions(context, PermissionFlagsBits.ModerateMembers))) return;
 
-    const guild = context.guild;
-    if (!guild) return;
+    const author = getAuthor(context);
+    const memberTarget = await resolveTargetMember(context, args);
 
-    const targetUser = isSlash(context) ? context.options.getUser("target") : context.mentions.users.first();
-    if (!targetUser) {
-      await reply(context, { content: "Please specify a user to mute.", ephemeral: true });
-      return;
-    }
-
-    const memberTarget = guild.members.cache.get(targetUser.id);
     if (!memberTarget) {
-      await reply(context, { content: "Can't find that member!", ephemeral: true });
+      await reply(context, { content: "❌ Member tidak ditemukan.", ephemeral: true });
       return;
     }
 
-    const mainRole = guild.roles.cache.find((role) => role.name === "Visitor");
-    const muteRole = guild.roles.cache.find((role) => role.name === "Inmate");
+    if (memberTarget.id === author.id) {
+      await reply(context, { content: "❌ Kamu tidak bisa mute diri sendiri.", ephemeral: true });
+      return;
+    }
 
-    if (!mainRole || !muteRole) {
+    if (!memberTarget.moderatable) {
+      await reply(context, { content: "❌ Tidak bisa mute member ini (hierarki role lebih tinggi atau admin).", ephemeral: true });
+      return;
+    }
+
+    const durationInput = isSlash(context)
+      ? (context.options.getString("duration") ?? "10m")
+      : args[1] || "10m";
+    const msVal = ms(durationInput as Parameters<typeof ms>[0]);
+
+    if (typeof msVal !== "number" || msVal <= 0 || msVal > MAX_TIMEOUT_MS) {
       await reply(context, {
-        content: "Required roles (Visitor / Inmate) not found. Please set them up first.",
+        content: "❌ Format durasi tidak valid (minimal 1 detik, maksimal 28 hari). Contoh: `10m`, `1h`, `1d`.",
         ephemeral: true,
       });
       return;
     }
 
-    await memberTarget.roles.remove(mainRole.id);
-    await memberTarget.roles.add(muteRole.id);
+    const reason = getStringArg(context, args, "reason", 2) ?? `Dimute oleh ${author.tag}`;
 
-    const durationInput = getStringArg(context, args, "duration", 1);
-
-    if (!durationInput) {
-      await reply(context, { content: `<@${memberTarget.user.id}> has been muted` });
-      return;
+    try {
+      await memberTarget.timeout(msVal, reason);
+      await reply(context, {
+        content: `🔇 <@${memberTarget.user.id}> telah di-timeout selama **${ms(msVal)}**.\n📝 Alasan: ${reason}`,
+      });
+    } catch {
+      await reply(context, { content: "❌ Gagal menerapkan timeout ke member tersebut.", ephemeral: true });
     }
-
-    const duration = ms(durationInput as Parameters<typeof ms>[0]);
-    if (!duration) {
-      await reply(context, { content: "Invalid time format. Example: `1h`, `30m`, `10s`", ephemeral: true });
-      return;
-    }
-
-    await reply(context, { content: `<@${memberTarget.user.id}> has been muted for **${ms(duration as any)}**` });
-
-    setTimeout(async () => {
-      await memberTarget.roles.remove(muteRole.id).catch(() => {});
-      await memberTarget.roles.add(mainRole.id).catch(() => {});
-      await sendChannel(context.channel, { content: `<@${memberTarget.user.id}> has been unmuted.` });
-    }, duration as any);
   },
 };
 

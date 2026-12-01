@@ -25,10 +25,12 @@ const command: Command = {
       return;
     }
 
-    // Menghentikan player memicu event Idle untuk menghapus koneksi atau memutar lagu berikutnya
+    const remaining = Math.max(0, (serverQueue.songs?.length ?? 1) - 1);
     serverQueue.player.stop();
 
-    await reply(context, { content: "⏭️ Lagu berhasil dilewati!" });
+    await reply(context, {
+      content: remaining > 0 ? `⏭️ Lagu dilewati! Memutar lagu berikutnya (${remaining} tersisa di antrean).` : "⏭️ Lagu dilewati dan antrean selesai.",
+    });
   },
 };
 

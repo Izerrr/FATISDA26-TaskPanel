@@ -1,4 +1,4 @@
-import { Interaction } from "discord.js";
+import { Interaction, MessageFlags } from "discord.js";
 import { ExtendedClient } from "../../types.js";
 
 export default {
@@ -25,8 +25,8 @@ export default {
 
       const errorMessage = {
         content: "Terjadi kesalahan saat menjalankan perintah ini!",
-        ephemeral: true,
-      };
+        flags: MessageFlags.Ephemeral,
+      } as const;
 
       if (interaction.replied || interaction.deferred) {
         await interaction.followUp(errorMessage).catch(() => {});

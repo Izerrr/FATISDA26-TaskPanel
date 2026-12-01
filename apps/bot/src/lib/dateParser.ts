@@ -74,3 +74,38 @@ export function parseWibDeadline(input: string | null | undefined): Date | null 
   return null;
 }
 
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+/**
+ * Returns timezone-safe UTC bounds [startUtc, endUtc] representing 00:00:00.000
+ * through 23:59:59.999 in Asia/Jakarta (WIB) for `offsetDays` from today.
+ * Safe even when the host OS runs in UTC.
+ */
+export function getWibDayBounds(offsetDays = 0): {
+  startUtc: Date;
+  endUtc: Date;
+  wibDate: Date;
+  isoDayOfWeek: number;
+} {
+  const shiftedNow = new Date(Date.now() + WIB_OFFSET_MS);
+  if (offsetDays !== 0) {
+    shiftedNow.setUTCDate(shiftedNow.getUTCDate() + offsetDays);
+  }
+
+  const y = shiftedNow.getUTCFullYear();
+  const m = shiftedNow.getUTCMonth();
+  const d = shiftedNow.getUTCDate();
+  const jsDay = shiftedNow.getUTCDay();
+
+  const startUtc = new Date(Date.UTC(y, m, d, 0, 0, 0, 0) - WIB_OFFSET_MS);
+  const endUtc = new Date(Date.UTC(y, m, d, 23, 59, 59, 999) - WIB_OFFSET_MS);
+
+  return {
+    startUtc,
+    endUtc,
+    wibDate: new Date(Date.UTC(y, m, d, 12, 0, 0)),
+    isoDayOfWeek: jsDay === 0 ? 7 : jsDay,
+  };
+}
+
+

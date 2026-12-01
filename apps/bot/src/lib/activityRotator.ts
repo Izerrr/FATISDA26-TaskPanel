@@ -24,7 +24,7 @@ export const ACTIVITIES: ActivityItem[] = [
     type: ActivityType.Listening,
   },
   {
-    name: "TaskPanel v3.0 Web App",
+    name: "TaskPanel v4.0 Web App",
     type: ActivityType.Playing,
   },
   {
@@ -37,7 +37,10 @@ export const ACTIVITIES: ActivityItem[] = [
   },
 ];
 
+let rotatorIntervalId: NodeJS.Timeout | null = null;
+
 export function startActivityRotator(client: Client, intervalMs = 20000) {
+  if (rotatorIntervalId) return rotatorIntervalId;
   let currentIndex = 0;
 
   const updatePresence = () => {
@@ -56,7 +59,7 @@ export function startActivityRotator(client: Client, intervalMs = 20000) {
   updatePresence();
 
   // Rotate periodically
-  const intervalId = setInterval(updatePresence, intervalMs);
+  rotatorIntervalId = setInterval(updatePresence, intervalMs);
 
-  return intervalId;
+  return rotatorIntervalId;
 }

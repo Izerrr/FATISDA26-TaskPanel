@@ -1,29 +1,36 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
-import { Command, Kelas, TaskScope, TaskStatus } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { Command, Kelas, TaskStatus } from "../../types.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { isMissingTableError, prisma } from "../../lib/prisma.js";
+import { findBotUser } from "../../lib/academic.js";
 
 const VALID_STATUSES: TaskStatus[] = ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
 
 const command: Command = {
   name: "tugas",
   category: "academic",
-  description: "Lihat daftar tugas kuliah aktif dari TaskPanel",
+  description: "Lihat daftar tugas kuliah aktif (sinkron personal Kanban v4.0)",
   data: new SlashCommandBuilder()
     .setName("tugas")
-    .setDescription("Lihat daftar tugas kuliah aktif dari TaskPanel")
+    .setDescription("Lihat daftar tugas kuliah aktif dari TaskPanel v4.0")
     .addStringOption((option) =>
       option
         .setName("kelas")
         .setDescription("Filter berdasarkan kelas (A/B/C/D/E)")
         .setRequired(false)
-        .addChoices({ name: "Kelas A", value: "A" }, { name: "Kelas B", value: "B" }, { name: "Kelas C", value: "C" }, { name: "Kelas D", value: "D" }, { name: "Kelas E", value: "E" }),
+        .addChoices(
+          { name: "Kelas A", value: "A" },
+          { name: "Kelas B", value: "B" },
+          { name: "Kelas C", value: "C" },
+          { name: "Kelas D", value: "D" },
+          { name: "Kelas E", value: "E" },
+        ),
     )
     .addStringOption((option) =>
       option
         .setName("status")
-        .setDescription("Filter status tugas")
+        .setDescription("Filter status tugas (sesuai progres personal kamu)")
         .setRequired(false)
         .addChoices(
           { name: "Aktif (Belum Selesai)", value: "ACTIVE" },
@@ -54,43 +61,32 @@ const command: Command = {
     const selectedStatus = isSlash(context) ? (context.options.getString("status") ?? "ACTIVE") : "ACTIVE";
     const selectedScope = isSlash(context) ? (context.options.getString("scope") ?? "ALL") : "ALL";
 
-    if (isSlash(context) && !context.deferred && !context.replied) {
-      await context.deferReply().catch(() => {});
-    }
+    await deferReply(context);
 
     try {
-      if (!selectedKelas) {
-        const dbUser = await prisma.user.findUnique({ where: { id: authorId } });
-        if (dbUser?.kelas) {
-          selectedKelas = dbUser.kelas;
-        }
+      const dbUser = await findBotUser(authorId);
+      const userId = dbUser?.id ?? authorId;
+
+      if (!selectedKelas && dbUser?.kelas) {
+        selectedKelas = dbUser.kelas;
       }
 
-      const statusCondition =
-        selectedStatus === "ACTIVE" ? { in: ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW"] as TaskStatus[] } : selectedStatus !== "ALL" && VALID_STATUSES.includes(selectedStatus as TaskStatus) ? (selectedStatus as TaskStatus) : undefined;
-
-      const classFilter: any = {
-        scope: "CLASS",
-      };
+      const classFilter: any = { scope: "CLASS" };
       if (selectedKelas && ["A", "B", "C", "D", "E"].includes(selectedKelas)) {
         classFilter.OR = [{ kelas: selectedKelas as Kelas }, { kelas: null }];
       }
 
       const personalFilter: any = {
         scope: "PERSONAL",
-        OR: [{ createdById: authorId }, { assignedTo: authorId }],
+        OR: [{ createdById: userId }, { assignedTo: userId }],
       };
 
       const groupFilter: any = {
         scope: "GROUP",
-        OR: [{ createdById: authorId }, { members: { some: { userId: authorId } } }],
+        OR: [{ createdById: userId }, { members: { some: { userId } } }],
       };
 
       const whereClause: any = {};
-      if (statusCondition) {
-        whereClause.status = statusCondition;
-      }
-
       if (selectedScope === "CLASS") {
         Object.assign(whereClause, classFilter);
       } else if (selectedScope === "GROUP") {
@@ -111,37 +107,54 @@ const command: Command = {
         course: { code: string; name: string } | null;
         members?: Array<{ id: string }>;
         subtasks?: Array<{ isDone: boolean }>;
+        userProgress?: Array<{ status: string }>;
       };
 
-      const fetchTasks = async (includeSubtasks: boolean): Promise<BotTaskRow[]> => {
+      const fetchTasks = async (includeExtras: boolean): Promise<BotTaskRow[]> => {
         try {
           return await prisma.task.findMany({
             where: whereClause,
             include: {
               course: true,
-              createdBy: true,
               members: { select: { id: true } },
-              ...(includeSubtasks ? { subtasks: { select: { isDone: true } } } : {}),
+              ...(includeExtras
+                ? {
+                    subtasks: { select: { isDone: true } },
+                    userProgress: { where: { userId }, select: { status: true } },
+                  }
+                : {}),
             },
             orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
-            take: 12,
+            take: 60,
           });
         } catch (err) {
-          if (includeSubtasks && isMissingTableError(err)) {
+          if (includeExtras && isMissingTableError(err)) {
             return fetchTasks(false);
           }
           throw err;
         }
       };
 
-      const [tasks, totalCount] = await Promise.all([
-        fetchTasks(true),
-        prisma.task.count({ where: whereClause }),
-      ]);
+      const rawTasks = await fetchTasks(true);
 
-      const linkButton = new ButtonBuilder().setLabel("Buka TaskPanel Web").setStyle(ButtonStyle.Link).setURL(APP_URL);
+      const withEffectiveStatus = rawTasks.map((t) => ({
+        ...t,
+        effectiveStatus: (t.scope === "CLASS" ? (t.userProgress?.[0]?.status ?? t.status) : t.status) as TaskStatus,
+      }));
 
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(linkButton);
+      const filteredTasks = withEffectiveStatus.filter((t) => {
+        if (selectedStatus === "ALL") return true;
+        if (selectedStatus === "ACTIVE") return t.effectiveStatus !== "DONE";
+        if (VALID_STATUSES.includes(selectedStatus as TaskStatus)) return t.effectiveStatus === selectedStatus;
+        return true;
+      });
+
+      const tasks = filteredTasks.slice(0, 12);
+      const totalCount = filteredTasks.length;
+
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setLabel("Buka TaskPanel Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/tasks`),
+      );
 
       if (tasks.length === 0) {
         const emptyEmbed = new EmbedBuilder()
@@ -151,10 +164,7 @@ const command: Command = {
           .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
           .setTimestamp();
 
-        await reply(context, {
-          embeds: [emptyEmbed],
-          components: [row],
-        });
+        await reply(context, { embeds: [emptyEmbed], components: [row] });
         return;
       }
 
@@ -169,14 +179,19 @@ const command: Command = {
       const embed = new EmbedBuilder()
         .setTitle("📋 TaskPanel — Daftar Tugas Kuliah")
         .setColor(BRAND_COLOR)
-        .setDescription(`Menampilkan **${tasks.length}** dari **${totalCount}** tugas ${selectedKelas ? `(Kelas ${selectedKelas})` : ""}\n`)
+        .setDescription(
+          `Menampilkan **${tasks.length}** dari **${totalCount}** tugas ${selectedKelas ? `(Kelas ${selectedKelas})` : ""}\n` +
+            `💡 *Gunakan \`/tugas-status id:<kode> status:<status>\` untuk update progres langsung.*`,
+        )
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
         .setTimestamp();
 
       for (const t of tasks) {
-        const icon = statusIcons[t.status] || "📌";
+        const icon = statusIcons[t.effectiveStatus] || "📌";
         const courseStr = t.course ? `\`${t.course.code}\` ${t.course.name}` : "Umum";
-        const deadlineStr = t.dueDate ? `<t:${Math.floor(t.dueDate.getTime() / 1000)}:R> (<t:${Math.floor(t.dueDate.getTime() / 1000)}:d>)` : "Tidak ada deadline";
+        const deadlineStr = t.dueDate
+          ? `<t:${Math.floor(t.dueDate.getTime() / 1000)}:R> (<t:${Math.floor(t.dueDate.getTime() / 1000)}:d>)`
+          : "Tidak ada deadline";
         const scopeStr =
           t.scope === "CLASS"
             ? `Kelas ${t.kelas ?? "Semua"}`
@@ -190,15 +205,12 @@ const command: Command = {
 
         embed.addFields({
           name: `${icon} ${t.title}`.slice(0, 250),
-          value: `📚 **Matkul:** ${courseStr}\n⏰ **Deadline:** ${deadlineStr}\n🏷️ **Tipe:** ${scopeStr} | **Status:** \`${t.status}\`${subtaskLine}`,
+          value: `📚 **Matkul:** ${courseStr}\n⏰ **Deadline:** ${deadlineStr}\n🏷️ **Tipe:** ${scopeStr} | **Status:** \`${t.effectiveStatus}\` | **ID:** \`${t.id.slice(0, 8)}\`${subtaskLine}`,
           inline: false,
         });
       }
 
-      await reply(context, {
-        embeds: [embed],
-        components: [row],
-      });
+      await reply(context, { embeds: [embed], components: [row] });
     } catch (error) {
       console.error("[Command /tugas]", error);
       await reply(context, {

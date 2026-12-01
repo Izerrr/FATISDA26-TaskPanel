@@ -1,6 +1,6 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
 import { syncAllGuildMembers } from "../../lib/sync.js";
 
@@ -22,9 +22,7 @@ const command: Command = {
       return;
     }
 
-    if (isSlash(context)) {
-      await context.deferReply({ ephemeral: true });
-    }
+    await deferReply(context, true);
 
     try {
       const syncedCount = await syncAllGuildMembers(guild);

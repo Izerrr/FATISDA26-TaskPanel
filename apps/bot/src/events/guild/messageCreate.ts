@@ -1,6 +1,7 @@
 import { EmbedBuilder, Message } from "discord.js";
 import { ExtendedClient } from "../../types.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
+import { fetchAnimuGif } from "../../lib/animu.js";
 
 const PREFIX = "a!";
 
@@ -9,27 +10,20 @@ export const name = "messageCreate";
 export const execute = async (message: Message, client: ExtendedClient) => {
   if (message.author.bot) return;
 
-  // Auto-responder
-  if (message.content.startsWith("Selamat Malam")) {
+  // Auto-responder sapaan dengan GIF langsung (.gif CDN, bukan URL halaman Tenor HTML)
+  if (message.content.startsWith("Selamat Malam") || message.content.startsWith("Selamat Pagi")) {
+    const isMorning = message.content.startsWith("Selamat Pagi");
+    const gifUrl = (await fetchAnimuGif(isMorning ? "wave" : "smile")) ?? FOOTER_ICON;
     const embed = new EmbedBuilder()
       .setColor(BRAND_COLOR)
-      .setTitle("Hello There! ")
-      .setDescription(`Selamat malam juga kak ${message.author.username}~`)
+      .setTitle(isMorning ? "Selamat Pagi! ☀️" : "Selamat Malam! 🌙")
+      .setDescription(
+        isMorning
+          ? `Selamat pagi juga kak **${message.author.username}**~ Semangat kuliah dan nugas hari ini!`
+          : `Selamat malam juga kak **${message.author.username}**~ Jangan lupa cek deadline tugas di TaskPanel ya!`
+      )
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setImage("https://tenor.com/view/walking-anime-goodbye-gif-20674172.gif")
-      .setTimestamp()
-      .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON });
-
-    return message.reply({ embeds: [embed] });
-  }
-
-  if (message.content.startsWith("Selamat Pagi")) {
-    const embed = new EmbedBuilder()
-      .setColor(BRAND_COLOR)
-      .setTitle("Hello There! ")
-      .setDescription(`Selamat pagi juga kak ${message.author.username}~`)
-      .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setImage("https://tenor.com/view/walking-anime-goodbye-gif-20674172.gif")
+      .setImage(gifUrl)
       .setTimestamp()
       .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON });
 

@@ -1,8 +1,9 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { reply } from "../../lib/context.js";
+import { deferReply, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
+import { getActiveSemester, getExamModeConfig } from "../../lib/settings.js";
 
 const command: Command = {
   name: "panel",
@@ -11,45 +12,69 @@ const command: Command = {
   data: new SlashCommandBuilder().setName("panel").setDescription("Tautan cepat dan ringkasan status FATISDA26 TaskPanel"),
 
   async run(_client, context) {
+    await deferReply(context);
+
     try {
-      const [activeTasksCount, totalCoursesCount] = await Promise.all([
-        prisma.task.count({
-          where: {
-            status: { in: ["TODO", "IN_PROGRESS", "NEED_REVIEW"] },
-          },
-        }),
-        prisma.course.count(),
-      ]);
+      const [activeClassCount, activeGroupCount, totalCoursesCount, totalVaultsCount, activeSemester, examMode] =
+        await Promise.all([
+          prisma.task.count({
+            where: {
+              scope: "CLASS",
+              status: { in: ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW"] },
+            },
+          }),
+          prisma.task.count({
+            where: {
+              scope: "GROUP",
+              status: { in: ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW"] },
+            },
+          }),
+          prisma.course.count(),
+          prisma.courseVault.count().catch(() => 0),
+          getActiveSemester(),
+          getExamModeConfig(),
+        ]);
 
       const embed = new EmbedBuilder()
-        .setTitle("🎓 FATISDA26 TaskPanel Web")
+        .setTitle("🎓 FATISDA26 TaskPanel Web v4.0")
         .setColor(BRAND_COLOR)
-        .setDescription("TaskPanel adalah platform akademik terintegrasi untuk mahasiswa Informatika & Sains Data FATISDA UNS Angkatan 2024.\n" + "Kelola tugas, sinkronisasi jadwal kuliah otomatis, dan kolaborasi dalam satu tempat.")
+        .setDescription(
+          "TaskPanel adalah platform akademik terintegrasi untuk mahasiswa Informatika & Sains Data FATISDA UNS **Angkatan 2026**.\n" +
+            "Kelola tugas Kelas, Kelompok & Personal, Course Vault, Jadwal Kuliah/UTS-UAS, dan Forum Diskusi dalam satu tempat." +
+            (examMode.enabled ? `\n\n⚡ **Mode Ujian (${examMode.activeType}) Sedang Aktif** — Semester ${activeSemester}` : `\n\n📘 **Semester Aktif:** Semester ${activeSemester}`),
+        )
         .addFields(
           {
-            name: "📌 Tugas Aktif",
-            value: `**${activeTasksCount}** tugas perlu diselesaikan`,
+            name: "📌 Tugas Kelas",
+            value: `**${activeClassCount}** tugas aktif`,
             inline: true,
           },
           {
-            name: "📚 Total Mata Kuliah",
-            value: `**${totalCoursesCount}** mata kuliah terdata`,
+            name: "👥 Tugas Kelompok",
+            value: `**${activeGroupCount}** proyek aktif`,
             inline: true,
           },
           {
-            name: "🌐 Web Dashboard",
-            value: `[${APP_URL.replace(/^https?:\/\//, "")}](${APP_URL})`,
+            name: "📚 Matkul & Vault",
+            value: `**${totalCoursesCount}** MK • **${totalVaultsCount}** Vault`,
+            inline: true,
+          },
+          {
+            name: "⚡ Perintah TaskPanel v4.0",
+            value: "`/jadwal` `/ujian` `/tugas` `/tugas-buat` `/tugas-status` `/vault` `/pengumuman` `/profil`",
             inline: false,
           },
         )
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
         .setTimestamp();
 
-      const dashboardBtn = new ButtonBuilder().setLabel("Buka Dashboard").setStyle(ButtonStyle.Link).setURL(APP_URL);
-
-      const scheduleBtn = new ButtonBuilder().setLabel("Lihat Jadwal Kuliah").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/schedule`);
-
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(dashboardBtn, scheduleBtn);
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setLabel("Dashboard").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard`),
+        new ButtonBuilder().setLabel("Tugas Kanban").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/tasks`),
+        new ButtonBuilder().setLabel("Jadwal & Ujian").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/schedule`),
+        new ButtonBuilder().setLabel("Course Vault").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/courses`),
+        new ButtonBuilder().setLabel("Ruang Kelas").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/class`),
+      );
 
       await reply(context, {
         embeds: [embed],

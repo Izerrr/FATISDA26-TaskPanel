@@ -1,6 +1,6 @@
 import { ChannelType, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getAuthor, isSlash, reply, sendChannel } from "../../lib/context.js";
+import { deferReply, getAuthor, isSlash, reply, sendChannel } from "../../lib/context.js";
 import { BRAND_COLOR } from "../../lib/constants.js";
 
 const command: Command = {
@@ -19,7 +19,7 @@ const command: Command = {
     const user = getAuthor(context);
     const reason = (isSlash(context) ? context.options.getString("alasan") : args.join(" ")) || "Tidak ada alasan spesifik";
 
-    if (isSlash(context)) await context.deferReply({ ephemeral: true });
+    await deferReply(context, true);
 
     try {
       const ticketChannel = await guild.channels.create({

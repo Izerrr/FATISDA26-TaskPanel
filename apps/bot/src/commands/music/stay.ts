@@ -28,7 +28,6 @@ const command: Command = {
 
       await reply(context, {
         content: "🔊 **Bot Stay Mode:** Berhasil masuk dan standby di Voice Channel.",
-        ephemeral: false,
       });
     } catch (error) {
       console.error(error);

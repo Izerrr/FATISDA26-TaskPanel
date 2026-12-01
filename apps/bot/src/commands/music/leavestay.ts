@@ -17,7 +17,7 @@ const command: Command = {
 
     if (connection) {
       connection.destroy();
-      await reply(context, { content: "👋 **Bot Stay Mode:** Berhasil keluar dari Voice Channel.", ephemeral: false });
+      await reply(context, { content: "👋 **Bot Stay Mode:** Berhasil keluar dari Voice Channel." });
     } else {
       await reply(context, { content: "❌ Bot sedang tidak berada di Voice Channel mana pun.", ephemeral: true });
     }

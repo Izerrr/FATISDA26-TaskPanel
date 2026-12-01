@@ -43,7 +43,7 @@ const command: Command = {
       });
       await reply(context, { content: "🔓 Unlocked all channels." });
     } else {
-      await reply(context, { content: "Usage: `a!lock on` or `a!lock off`", ephemeral: true });
+      await reply(context, { content: "Usage: `/lock status:on` atau `/lock status:off` (`a!lock on|off`)", ephemeral: true });
     }
   },
 };

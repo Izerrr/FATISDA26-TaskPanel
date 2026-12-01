@@ -1,10 +1,11 @@
 import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command, ExtendedClient, Kelas, Prodi } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
 import { sendDailyMorningBriefing } from "../../lib/scheduler.js";
 import { getActiveSemester } from "../../lib/settings.js";
+import { findBotUser, hasTaskPanelPrivilege, memberHasDiscordAdminPerm } from "../../lib/academic.js";
 
 const command: Command = {
   name: "briefing",
@@ -22,7 +23,17 @@ const command: Command = {
         .addChoices({ name: "Informatika", value: "INFORMATIKA" }, { name: "Sains Data", value: "SAINS_DATA" }, { name: "Informatika PSDKU Kebumen", value: "INFORMATIKA_PSDKU_KEBUMEN" }),
     )
     .addStringOption((opt) =>
-      opt.setName("kelas").setDescription("Kelas target (A/B/C/D)").setRequired(false).addChoices({ name: "Kelas A", value: "A" }, { name: "Kelas B", value: "B" }, { name: "Kelas C", value: "C" }, { name: "Kelas D", value: "D" }),
+      opt
+        .setName("kelas")
+        .setDescription("Kelas target (A/B/C/D/E)")
+        .setRequired(false)
+        .addChoices(
+          { name: "Kelas A", value: "A" },
+          { name: "Kelas B", value: "B" },
+          { name: "Kelas C", value: "C" },
+          { name: "Kelas D", value: "D" },
+          { name: "Kelas E", value: "E" },
+        ),
     )
     .addIntegerOption((opt) => opt.setName("semester").setDescription("Semester perkuliahan target (1-8, default: semester profil atau 1)").setRequired(false).setMinValue(1).setMaxValue(8))
     .addBooleanOption((opt) => opt.setName("di_channel_ini").setDescription("Kirimkan briefing langsung ke channel saat ini").setRequired(false)),
@@ -31,12 +42,13 @@ const command: Command = {
     const authorId = isSlash(context) ? context.user.id : context.author.id;
     const currentChannelId = context.channelId;
 
-    // Verifikasi izin: Discord permission ManageMessages ATAU role PJ/Admin di database
-    const member = context.member as any;
-    const hasDiscordPerm = member?.permissions?.has(PermissionFlagsBits.ManageMessages) || member?.permissions?.has(PermissionFlagsBits.ManageGuild);
+    await deferReply(context);
 
-    const dbUser = await prisma.user.findUnique({ where: { id: authorId } });
-    const hasDbRole = dbUser?.roles?.some((r: string) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r));
+    // Verifikasi izin: Discord permission ManageMessages ATAU role PJ/Admin di database
+    const hasDiscordPerm = memberHasDiscordAdminPerm(context.member);
+
+    const dbUser = await findBotUser(authorId);
+    const hasDbRole = hasTaskPanelPrivilege(dbUser?.roles);
 
     if (!hasDiscordPerm && !hasDbRole) {
       await reply(context, {
@@ -63,9 +75,6 @@ const command: Command = {
     semesterOpt = semesterOpt ?? (await getActiveSemester(dbUser?.semester));
 
     try {
-      if (isSlash(context)) {
-        await context.deferReply({ ephemeral: false });
-      }
 
       let customTargets;
       if (prodiOpt && kelasOpt) {

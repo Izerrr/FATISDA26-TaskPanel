@@ -3,7 +3,7 @@ import { syncAllGuildMembers, syncGuildToDatabase } from "../../lib/sync.js";
 import { startActivityRotator } from "../../lib/activityRotator.js";
 import { startScheduler } from "../../lib/scheduler.js";
 
-export const name = "ready";
+export const name = "clientReady";
 export const once = true;
 
 export const execute = async (client: ExtendedClient) => {

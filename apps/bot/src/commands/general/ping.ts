@@ -1,6 +1,6 @@
 import { SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { isSlash, sendChannel } from "../../lib/context.js";
+import { reply } from "../../lib/context.js";
 
 const command: Command = {
   name: "ping",
@@ -8,14 +8,11 @@ const command: Command = {
   data: new SlashCommandBuilder().setName("ping").setDescription("Cek latensi bot"),
 
   async run(client, context) {
-    const latency = Date.now() - context.createdTimestamp;
-    const content = `🏓 | This Bot's Latency is: **${latency}ms.**`;
-
-    if (isSlash(context)) {
-      await context.reply({ content });
-    } else {
-      await sendChannel(context.channel, { content });
-    }
+    const latency = Math.max(0, Date.now() - context.createdTimestamp);
+    const wsPing = Math.round(client.ws.ping);
+    await reply(context, {
+      content: `🏓 | Latency: **${latency}ms** · WebSocket: **${wsPing}ms**`,
+    });
   },
 };
 

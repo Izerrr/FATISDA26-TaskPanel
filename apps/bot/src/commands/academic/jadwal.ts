@@ -1,10 +1,11 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import { Command, Kelas, Prodi } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
 import { formatRoomWithLocation } from "../../lib/campusBuildings.js";
 import { getActiveSemester } from "../../lib/settings.js";
+import { findBotUser, getProdiLabel, matchesAgamaCourse } from "../../lib/academic.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -106,9 +107,11 @@ const command: Command = {
       }
     }
 
+    await deferReply(context);
+
     try {
       let userProdi: Prodi = prodiOpt || "INFORMATIKA";
-      const dbUser = await prisma.user.findUnique({ where: { id: authorId } });
+      const dbUser = await findBotUser(authorId);
       if (!prodiOpt && dbUser?.prodi) {
         userProdi = dbUser.prodi;
       }
@@ -169,21 +172,7 @@ const command: Command = {
         orderBy: [{ startTime: "asc" }, { kelas: "asc" }],
       });
 
-      // Filter agama: default Islam jika tidak ditentukan
-      const matchesAgama = (courseName: string, selectedAgama: string | undefined): boolean => {
-        const norm = courseName.toLowerCase();
-        if (!norm.includes("agama")) return true;
-
-        const choice = (selectedAgama || "ISLAM").toUpperCase();
-        if (choice === "SEMUA") return true;
-        if (choice === "KRISTEN") return norm.includes("kristen");
-        if (choice === "KATHOLIK") return norm.includes("katholik") || norm.includes("katolik");
-        if (choice === "BUDHA") return norm.includes("budha") || norm.includes("buddha");
-        if (choice === "HINDU") return norm.includes("hindu");
-        return norm.includes("islam");
-      };
-
-      const filteredRaw = rawSchedules.filter((s) => matchesAgama(s.courseName, agamaOpt));
+      const filteredRaw = rawSchedules.filter((s) => matchesAgamaCourse(s.courseName, agamaOpt));
 
       // Deduplikasi agar sesi yang sama (batch-wide seperti Olahraga) tidak dobel
       const uniqueScheduleMap = new Map<string, (typeof rawSchedules)[number]>();
@@ -196,16 +185,7 @@ const command: Command = {
       const schedules = Array.from(uniqueScheduleMap.values());
 
       function getProdiName(prodi: Prodi): string {
-        switch (prodi) {
-          case "INFORMATIKA":
-            return "Informatika";
-          case "SAINS_DATA":
-            return "Sains Data";
-          case "INFORMATIKA_PSDKU_KEBUMEN":
-            return "Informatika PSDKU Kebumen";
-          default:
-            return prodi;
-        }
+        return getProdiLabel(prodi);
       }
 
       const scheduleButton = new ButtonBuilder()

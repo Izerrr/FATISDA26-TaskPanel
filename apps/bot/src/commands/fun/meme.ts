@@ -1,57 +1,63 @@
 import { EmbedBuilder, SlashCommandBuilder } from "discord.js";
-import fetch from "node-fetch";
 import { Command } from "../../types.js";
-import { getAuthor, isSlash, sendChannel } from "../../lib/context.js";
+import { deferReply, getAuthor, reply } from "../../lib/context.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 
-interface RedditPost {
-  data: { children: { data: { url?: string } }[] };
+interface MemeApiResponse {
+  postLink?: string;
+  subreddit?: string;
+  title?: string;
+  url?: string;
+  nsfw?: boolean;
+  ups?: number;
 }
 
-const SUBREDDITS = ["dankmemes", "meme", "memes", "alterly"];
+const SUBREDDITS = ["memes", "dankmemes", "me_irl", "ProgrammerHumor"] as const;
 
 const command: Command = {
   name: "meme",
   category: "fun",
-  description: "Get a random meme from Reddit",
-  data: new SlashCommandBuilder().setName("meme").setDescription("Mengambil gambar meme acak dari Reddit secara otomatis"),
+  description: "Mengambil meme acak (SFW)",
+  data: new SlashCommandBuilder().setName("meme").setDescription("Mengambil gambar meme acak (SFW)"),
 
-  async run(client, context) {
+  async run(_client, context) {
     const author = getAuthor(context);
-    if (isSlash(context)) await context.deferReply();
+    await deferReply(context);
 
-    const random = SUBREDDITS[Math.floor(Math.random() * SUBREDDITS.length)];
+    const subreddit = SUBREDDITS[Math.floor(Math.random() * SUBREDDITS.length)];
 
     try {
-      const res = await fetch(`https://www.reddit.com/r/${random}/random.json?limit=1`);
-      const data = (await res.json()) as RedditPost[];
-      const post = data[0]?.data.children[0]?.data;
+      const res = await fetch(`https://meme-api.com/gimme/${subreddit}`, {
+        signal: AbortSignal.timeout(6000),
+        headers: { Accept: "application/json" },
+      });
 
-      if (!post?.url) {
-        const noFetch = "Could not fetch a meme right now. Try again!";
-        if (isSlash(context)) await context.editReply({ content: noFetch });
-        else await sendChannel(context.channel, { content: noFetch });
+      if (!res.ok) {
+        await reply(context, { content: "❌ Gagal mengambil meme saat ini. Coba lagi ya!" });
+        return;
+      }
+
+      const data = (await res.json()) as MemeApiResponse;
+      if (!data.url || data.nsfw) {
+        await reply(context, { content: "❌ Tidak menemukan meme yang cocok saat ini. Coba lagi!" });
         return;
       }
 
       const embed = new EmbedBuilder()
         .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
         .setColor(BRAND_COLOR)
-        .setImage(post.url)
-        .setTitle(`From /r/${random}`)
-        .setURL(`https://reddit.com/r/${random}`)
+        .setTitle(data.title?.slice(0, 240) || `From r/${data.subreddit || subreddit}`)
+        .setURL(data.postLink || `https://reddit.com/r/${subreddit}`)
+        .setImage(data.url)
         .setTimestamp()
-        .setFooter({ text: `${FOOTER_TEXT} | Command requested by: ${author.tag}`, iconURL: FOOTER_ICON });
+        .setFooter({
+          text: `${FOOTER_TEXT} | r/${data.subreddit || subreddit}${typeof data.ups === "number" ? ` • 👍 ${data.ups}` : ""} | Oleh: ${author.tag}`,
+          iconURL: FOOTER_ICON,
+        });
 
-      if (isSlash(context)) {
-        await context.editReply({ embeds: [embed] });
-      } else {
-        await sendChannel(context.channel, { embeds: [embed] });
-      }
+      await reply(context, { embeds: [embed] });
     } catch {
-      const failMsg = "Could not fetch a meme. Reddit might be down!";
-      if (isSlash(context)) await context.editReply({ content: failMsg });
-      else await sendChannel(context.channel, { content: failMsg });
+      await reply(context, { content: "❌ Layanan meme sedang tidak merespons. Coba lagi nanti!" });
     }
   },
 };

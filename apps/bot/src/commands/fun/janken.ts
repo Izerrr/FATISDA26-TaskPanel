@@ -29,7 +29,12 @@ const command: Command = {
       .setTimestamp()
       .setFooter({ text: `${FOOTER_TEXT} | Command requested by: ${author.tag}`, iconURL: FOOTER_ICON });
 
-    const msg = isSlash(context) ? await context.reply({ embeds: [embed], fetchReply: true }) : await sendChannel(context.channel, { embeds: [embed] });
+    const msg = isSlash(context)
+      ? await (async () => {
+          await context.reply({ embeds: [embed] });
+          return context.fetchReply();
+        })()
+      : await sendChannel(context.channel, { embeds: [embed] });
 
     if (!msg) return;
 

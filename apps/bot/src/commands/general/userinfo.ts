@@ -1,6 +1,6 @@
 import { EmbedBuilder, GuildMember, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getAuthor, isSlash, reply } from "../../lib/context.js";
+import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 
 const command: Command = {
@@ -17,18 +17,22 @@ const command: Command = {
         .setRequired(false)
     ),
 
-  async run(client, context, args) {
+  async run(_client, context, args) {
     const guild = context.guild;
     if (!guild) return;
 
     const targetMember: GuildMember | null | undefined = isSlash(context)
       ? (context.options.getMember("target") as GuildMember | null) ?? (context.member as GuildMember)
-      : context.mentions.members?.first() ?? guild.members.cache.get(args[0]) ?? (context.member as GuildMember);
+      : context.mentions.members?.first() ??
+        (args[0] ? await guild.members.fetch(args[0]).catch(() => null) : null) ??
+        (context.member as GuildMember);
 
     if (!targetMember) {
       await reply(context, { content: "Tidak dapat menemukan user tersebut.", ephemeral: true });
       return;
     }
+
+    await deferReply(context);
 
     const requester = getAuthor(context);
 

@@ -4,6 +4,7 @@ import { isMissingTableError, prisma } from "./prisma.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "./constants.js";
 import { Kelas, Prodi, TaskStatus } from "../types.js";
 import { formatRoomWithLocation } from "./campusBuildings.js";
+import { getWibDayBounds } from "./dateParser.js";
 import { getActiveSemester, getExamModeConfig } from "./settings.js";
 
 const DAY_NAMES: Record<number, string> = {
@@ -65,12 +66,13 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
     errors: [],
   };
 
-  // Waktu WIB
-  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
-  const currentDay = now.getDay() === 0 ? 7 : now.getDay();
+  // Waktu WIB (aman walaupun timezone OS server adalah UTC)
+  const { startUtc: startOfDay, endUtc: endOfToday, wibDate, isoDayOfWeek: currentDay } = getWibDayBounds(0);
+  const { endUtc: endOfTomorrow } = getWibDayBounds(1);
   const dayName = DAY_NAMES[currentDay] || "Hari Ini";
 
-  const dateFormatted = now.toLocaleDateString("id-ID", {
+  const dateFormatted = wibDate.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -143,17 +145,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
       }
       const schedules = Array.from(uniqueScheduleMap.values());
 
-      // Ambil tugas kelas yang jatuh tempo hari ini atau besok
-      const startOfDay = new Date(now);
-      startOfDay.setHours(0, 0, 0, 0);
-
-      const endOfToday = new Date(now);
-      endOfToday.setHours(23, 59, 59, 999);
-
-      const endOfTomorrow = new Date(now);
-      endOfTomorrow.setDate(endOfTomorrow.getDate() + 1);
-      endOfTomorrow.setHours(23, 59, 59, 999);
-
+      // Ambil tugas kelas yang jatuh tempo hari ini atau besok (rentang WIB tepat)
       // Cek jadwal ujian hari ini untuk kelas target
       const todayExams = await prisma.examSchedule.findMany({
         where: {
@@ -415,10 +407,14 @@ export async function checkApproachingDeadlines(client: Client) {
   }
 }
 
+let schedulerStarted = false;
+
 /**
  * Inisialisasi seluruh cron jobs
  */
 export function startScheduler(client: Client) {
+  if (schedulerStarted) return;
+  schedulerStarted = true;
   console.log("⏰ [Scheduler] Memulai Background Scheduler (Timezone: Asia/Jakarta)...");
 
   // 1. Morning Briefing setiap hari jam 07:00 WIB (dapat dikonfigurasi via SCHEDULE_BRIEFING_CRON)
