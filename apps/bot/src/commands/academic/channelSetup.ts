@@ -13,29 +13,32 @@ const command: Command = {
   description: "Audit dan atur semua Channel ID bot langsung dari Discord (Admin)",
   data: new SlashCommandBuilder()
     .setName("channel-setup")
-    .setDescription("Audit & atur Channel ID (Welcome, Rules, Briefing, ModLog, Voice, dll) tanpa edit .env")
+    .setDescription("Audit & atur Channel ID bot (Notifier Prodi, Welcome, Info, ModLog, Voice)")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand((sub) => sub.setName("status").setDescription("Lihat status semua Channel ID bot di server ini"))
+    .addSubcommand((sub) =>
+      sub.setName("status").setDescription("Lihat status audit Channel ID bot & Notifier per Prodi"),
+    )
     .addSubcommand((sub) =>
       sub
         .setName("set")
-        .setDescription("Atur channel tujuan untuk fitur bot tertentu")
+        .setDescription("Atur channel tujuan untuk fitur server atau Notifier Prodi")
         .addStringOption((opt) =>
           opt
             .setName("tipe")
             .setDescription("Slot channel yang ingin diatur")
             .setRequired(true)
             .addChoices(
+              { name: "Notifier Prodi (1 Prodi = 1 Channel)", value: "notifier_prodi" },
               { name: "Briefing / Pengingat Default", value: "briefing_default" },
-              { name: "Briefing Per Kelas (isi Prodi & Kelas)", value: "briefing_kelas" },
+              { name: "Override Per Kelas (Opsional)", value: "briefing_kelas" },
               { name: "Welcome Member Baru", value: "welcome" },
               { name: "Rules / Peraturan", value: "rules" },
               { name: "Info / Pengumuman", value: "info" },
-              { name: "Roles / Ambil Role", value: "roles" },
-              { name: "Chat Umum", value: "chat" },
               { name: "Suggestions (/suggest)", value: "suggest" },
               { name: "Mod Log (#mod-log)", value: "modlog" },
               { name: "Voice Channel Standby (/stay)", value: "stay_voice" },
+              { name: "Chat Umum (Link Welcome, Opsional)", value: "chat" },
+              { name: "Roles Channel (Opsional)", value: "roles" },
             ),
         )
         .addChannelOption((opt) =>
@@ -48,7 +51,7 @@ const command: Command = {
         .addStringOption((opt) =>
           opt
             .setName("prodi")
-            .setDescription("Khusus tipe Briefing Per Kelas")
+            .setDescription("Wajib untuk Notifier Prodi atau Override Per Kelas")
             .setRequired(false)
             .addChoices(
               { name: "Informatika", value: "INFORMATIKA" },
@@ -59,7 +62,7 @@ const command: Command = {
         .addStringOption((opt) =>
           opt
             .setName("kelas")
-            .setDescription("Khusus tipe Briefing Per Kelas (A-E)")
+            .setDescription("Hanya jika pakai Override Per Kelas (A-E)")
             .setRequired(false)
             .addChoices(
               { name: "Kelas A", value: "A" },
@@ -80,22 +83,23 @@ const command: Command = {
             .setDescription("Slot channel yang ingin direset")
             .setRequired(true)
             .addChoices(
+              { name: "Notifier Prodi (1 Prodi = 1 Channel)", value: "notifier_prodi" },
               { name: "Briefing / Pengingat Default", value: "briefing_default" },
-              { name: "Briefing Per Kelas (isi Prodi & Kelas)", value: "briefing_kelas" },
+              { name: "Override Per Kelas (Opsional)", value: "briefing_kelas" },
               { name: "Welcome Member Baru", value: "welcome" },
               { name: "Rules / Peraturan", value: "rules" },
               { name: "Info / Pengumuman", value: "info" },
-              { name: "Roles / Ambil Role", value: "roles" },
-              { name: "Chat Umum", value: "chat" },
               { name: "Suggestions (/suggest)", value: "suggest" },
               { name: "Mod Log (#mod-log)", value: "modlog" },
               { name: "Voice Channel Standby (/stay)", value: "stay_voice" },
+              { name: "Chat Umum (Link Welcome, Opsional)", value: "chat" },
+              { name: "Roles Channel (Opsional)", value: "roles" },
             ),
         )
         .addStringOption((opt) =>
           opt
             .setName("prodi")
-            .setDescription("Khusus tipe Briefing Per Kelas")
+            .setDescription("Wajib untuk Notifier Prodi atau Override Per Kelas")
             .setRequired(false)
             .addChoices(
               { name: "Informatika", value: "INFORMATIKA" },
@@ -106,7 +110,7 @@ const command: Command = {
         .addStringOption((opt) =>
           opt
             .setName("kelas")
-            .setDescription("Khusus tipe Briefing Per Kelas (A-E)")
+            .setDescription("Hanya jika reset Override Per Kelas (A-E)")
             .setRequired(false)
             .addChoices(
               { name: "Kelas A", value: "A" },
@@ -135,10 +139,28 @@ const command: Command = {
       const kelas = context.options.getString("kelas") as Kelas | null;
       const picked = sub === "set" ? context.options.getChannel("channel", true) : null;
 
+      if (tipe === "notifier_prodi") {
+        if (!prodi) {
+          await reply(context, {
+            content: "❌ Untuk tipe `Notifier Prodi`, wajib pilih opsi `prodi`.",
+            ephemeral: true,
+          });
+          return;
+        }
+        await updateGuildChannelSlot(guild.id, `prodi:${prodi}`, picked?.id ?? null, author.id);
+        await reply(context, {
+          content: picked
+            ? `✅ Channel **Notifier ${prodi}** diatur ke ${picked}! Semua pengingat kelas di Prodi ini akan dikirim ke sana sambil mention role kelas masing-masing.`
+            : `🧹 Pengaturan DB untuk **Notifier ${prodi}** telah direset (kembali ke auto-detect / .env).`,
+          ephemeral: true,
+        });
+        return;
+      }
+
       if (tipe === "briefing_kelas") {
         if (!prodi || !kelas) {
           await reply(context, {
-            content: "❌ Untuk tipe `Briefing Per Kelas`, wajib pilih `prodi` dan `kelas`.",
+            content: "❌ Untuk tipe `Override Per Kelas`, wajib pilih `prodi` dan `kelas`.",
             ephemeral: true,
           });
           return;
@@ -146,8 +168,8 @@ const command: Command = {
         await updateGuildChannelSlot(guild.id, `class:${prodi}:${kelas}`, picked?.id ?? null, author.id);
         await reply(context, {
           content: picked
-            ? `✅ Channel briefing untuk **${prodi} Kelas ${kelas}** diatur ke ${picked}!`
-            : `🧹 Override channel briefing **${prodi} Kelas ${kelas}** telah direset.`,
+            ? `✅ Override channel **${prodi} Kelas ${kelas}** diatur ke ${picked}!`
+            : `🧹 Override channel **${prodi} Kelas ${kelas}** telah direset.`,
           ephemeral: true,
         });
         return;
@@ -170,32 +192,52 @@ const command: Command = {
       return;
     }
 
-    const { slots, classSlots } = await resolveAllChannelAudit(guild);
-    const formatChannel = (id: string | null) => {
-      if (!id) return "❌ **Belum Diatur** *(kosong)*";
+    const { slots, prodiSlots, classOverrides } = await resolveAllChannelAudit(guild);
+    const formatChannel = (id: string | null, optional = false) => {
+      if (!id) return optional ? "➖ *Opsional (belum diatur)*" : "❌ **Belum Diatur** *(kosong)*";
       const ch = guild.channels.cache.get(id);
       return ch ? `✅ <#${id}> (\`${id}\`)` : `⚠️ ID \`${id}\` *(tidak ditemukan di server ini)*`;
     };
+
+    const requiredSlots = slots.filter((s) => !s.optional);
+    const optionalSlots = slots.filter((s) => s.optional);
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
       .setTitle(`🔧 Audit Channel ID Bot — ${guild.name}`)
       .setColor(BRAND_COLOR)
-      .setDescription("Gunakan `/channel-setup set` untuk mengatur channel secara permanen di database tanpa perlu edit `.env`.")
+      .setDescription(
+        "Sistem notifier memakai **1 Prodi = 1 Channel Notifier** dan mention role kelas spesifik (`<@&role>`).\nGunakan `/channel-setup set` untuk menyimpan konfigurasi ke database.",
+      )
       .addFields(
         {
-          name: "📌 Channel Fitur Server",
-          value: slots.map((s) => `• **${s.label}:** ${formatChannel(s.id)}`).join("\n"),
+          name: "🎓 Channel Notifier Per Prodi (1 Prodi = 1 Chat)",
+          value: prodiSlots
+            .map((p) => `• **${p.label}:** ${formatChannel(p.id)}${p.explicitDb ? " *(DB)*" : ""}`)
+            .join("\n"),
           inline: false,
         },
         {
-          name: "🎓 Channel Briefing / Reminder Per Rombel",
-          value: classSlots.map((c) => `• **${c.label}:** ${formatChannel(c.id)}`).join("\n"),
+          name: "📌 Channel Fitur Utama",
+          value: requiredSlots.map((s) => `• **${s.label}:** ${formatChannel(s.id)}`).join("\n"),
+          inline: false,
+        },
+        {
+          name: "📎 Channel Opsional",
+          value: optionalSlots.map((s) => `• **${s.label}:** ${formatChannel(s.id, true)}`).join("\n"),
           inline: false,
         },
       )
       .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
       .setTimestamp();
+
+    if (classOverrides.length > 0) {
+      embed.addFields({
+        name: "🔀 Override Khusus Per Kelas",
+        value: classOverrides.map((c) => `• **${c.label}:** ${formatChannel(c.id)}`).join("\n"),
+        inline: false,
+      });
+    }
 
     await reply(context, { embeds: [embed], ephemeral: true });
   },

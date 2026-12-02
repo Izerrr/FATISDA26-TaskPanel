@@ -32,6 +32,24 @@ export interface DiscordGuildDetails {
   owner_id: string;
 }
 
+export interface BotChannelsConfig {
+  briefing_default?: string;
+  prodiBriefings?: Record<string, string>;
+  classBriefings?: Record<string, string>;
+}
+
+export interface BotRolesConfig {
+  admin?: string;
+  ketuaAngkatan?: string;
+  pjKelas?: string;
+  pjMatkul?: string;
+  informatika?: string;
+  sainsData?: string;
+  psdkuKebumen?: string;
+  kelas?: Record<string, string>;
+  prodiKelas?: Record<string, string>;
+}
+
 function getRoleId(envKey: string): string | null {
   const value = process.env[envKey];
 
@@ -40,6 +58,30 @@ function getRoleId(envKey: string): string | null {
 
 function hasRole(discordRoles: string[], targetRoleId: string | null): boolean {
   return Boolean(targetRoleId && discordRoles.includes(targetRoleId));
+}
+
+async function loadGuildBotConfigs(guildId: string): Promise<{ channels: BotChannelsConfig; roles: BotRolesConfig }> {
+  try {
+    const rows = await prisma.systemSetting?.findMany({
+      where: {
+        key: { in: [`bot_channels:${guildId}`, `bot_roles:${guildId}`] },
+      },
+      select: { key: true, value: true },
+    });
+
+    let channels: BotChannelsConfig = {};
+    let roles: BotRolesConfig = {};
+    for (const row of rows ?? []) {
+      if (row.key === `bot_channels:${guildId}` && row.value) {
+        channels = JSON.parse(row.value) as BotChannelsConfig;
+      } else if (row.key === `bot_roles:${guildId}` && row.value) {
+        roles = JSON.parse(row.value) as BotRolesConfig;
+      }
+    }
+    return { channels, roles };
+  } catch {
+    return { channels: {}, roles: {} };
+  }
 }
 
 export async function fetchGuildMembers(guildId: string): Promise<DiscordMember[]> {
@@ -162,26 +204,26 @@ export async function fetchUserGuilds(accessToken: string): Promise<DiscordGuild
   }
 }
 
-function mappedRoles(discordRoles: string[], isGuildOwner: boolean): TaskPanelRole[] {
+function mappedRoles(discordRoles: string[], isGuildOwner: boolean, dbRoles?: BotRolesConfig): TaskPanelRole[] {
   const roles: TaskPanelRole[] = [];
 
   if (isGuildOwner) {
     roles.push("OWNER");
   }
 
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_ADMIN"))) {
+  if (hasRole(discordRoles, dbRoles?.admin?.trim() || getRoleId("DISCORD_ROLE_ADMIN"))) {
     roles.push("ADMIN");
   }
 
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_KETUA_ANGKATAN"))) {
+  if (hasRole(discordRoles, dbRoles?.ketuaAngkatan?.trim() || getRoleId("DISCORD_ROLE_KETUA_ANGKATAN"))) {
     roles.push("KETUA_ANGKATAN");
   }
 
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_PJ_KELAS"))) {
+  if (hasRole(discordRoles, dbRoles?.pjKelas?.trim() || getRoleId("DISCORD_ROLE_PJ_KELAS"))) {
     roles.push("PJ_KELAS");
   }
 
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_PJ_MATKUL"))) {
+  if (hasRole(discordRoles, dbRoles?.pjMatkul?.trim() || getRoleId("DISCORD_ROLE_PJ_MATKUL"))) {
     roles.push("PJ_MATKUL");
   }
 
@@ -192,26 +234,45 @@ function mappedRoles(discordRoles: string[], isGuildOwner: boolean): TaskPanelRo
   return roles;
 }
 
-function mappedProdi(discordRoles: string[]): Prodi | null {
-  const psdkuRoleId = getRoleId("DISCORD_ROLE_INFORMATIKA_PSDKU_KEBUMEN") || getRoleId("DISCORD_ROLE_PSDKU_KEBUMEN") || getRoleId("DISCORD_ROLE_PSDKU");
+function mappedProdi(discordRoles: string[], dbRoles?: BotRolesConfig): Prodi | null {
+  const psdkuRoleId =
+    dbRoles?.psdkuKebumen?.trim() ||
+    getRoleId("DISCORD_ROLE_INFORMATIKA_PSDKU_KEBUMEN") ||
+    getRoleId("DISCORD_ROLE_PSDKU_KEBUMEN") ||
+    getRoleId("DISCORD_ROLE_PSDKU");
   if (hasRole(discordRoles, psdkuRoleId)) {
     return "INFORMATIKA_PSDKU_KEBUMEN";
   }
 
-  const inforRoleId = getRoleId("DISCORD_ROLE_INFORMATIKA") || getRoleId("DISCORD_ROLE_INFOR") || getRoleId("DISCORD_ROLE_IF");
+  const inforRoleId =
+    dbRoles?.informatika?.trim() ||
+    getRoleId("DISCORD_ROLE_INFORMATIKA") ||
+    getRoleId("DISCORD_ROLE_INFOR") ||
+    getRoleId("DISCORD_ROLE_IF");
   if (hasRole(discordRoles, inforRoleId)) {
     return "INFORMATIKA";
   }
 
-  const sainsDataRoleId = getRoleId("DISCORD_ROLE_SAINS_DATA") || getRoleId("DISCORD_ROLE_SAINSDATA") || getRoleId("DISCORD_ROLE_SD");
+  const sainsDataRoleId =
+    dbRoles?.sainsData?.trim() ||
+    getRoleId("DISCORD_ROLE_SAINS_DATA") ||
+    getRoleId("DISCORD_ROLE_SAINSDATA") ||
+    getRoleId("DISCORD_ROLE_SD");
   if (hasRole(discordRoles, sainsDataRoleId)) {
     return "SAINS_DATA";
+  }
+
+  for (const [key, roleId] of Object.entries(dbRoles?.prodiKelas ?? {})) {
+    if (!roleId?.trim() || !discordRoles.includes(roleId.trim())) continue;
+    if (key.startsWith("INFORMATIKA_PSDKU_KEBUMEN_")) return "INFORMATIKA_PSDKU_KEBUMEN";
+    if (key.startsWith("INFORMATIKA_")) return "INFORMATIKA";
+    if (key.startsWith("SAINS_DATA_")) return "SAINS_DATA";
   }
 
   return null;
 }
 
-function mappedKelas(discordRoles: string[]): Kelas | null {
+function mappedKelas(discordRoles: string[], dbRoles?: BotRolesConfig): Kelas | null {
   const candidates: [Kelas, string[]][] = [
     ["A", ["DISCORD_ROLE_KELAS_A", "DISCORD_ROLE_A", "DISCORD_ROLE_INFORMATIKA_A", "DISCORD_ROLE_SAINS_DATA_A"]],
     ["B", ["DISCORD_ROLE_KELAS_B", "DISCORD_ROLE_B", "DISCORD_ROLE_INFORMATIKA_B", "DISCORD_ROLE_SAINS_DATA_B"]],
@@ -221,6 +282,17 @@ function mappedKelas(discordRoles: string[]): Kelas | null {
   ];
 
   for (const [kelas, envKeys] of candidates) {
+    const dbSpecificIds = [
+      dbRoles?.prodiKelas?.[`INFORMATIKA_${kelas}`]?.trim(),
+      dbRoles?.prodiKelas?.[`SAINS_DATA_${kelas}`]?.trim(),
+      dbRoles?.prodiKelas?.[`INFORMATIKA_PSDKU_KEBUMEN_${kelas}`]?.trim(),
+      dbRoles?.kelas?.[kelas]?.trim(),
+    ].filter((v): v is string => Boolean(v));
+
+    if (dbSpecificIds.some((id) => discordRoles.includes(id))) {
+      return kelas;
+    }
+
     for (const key of envKeys) {
       if (hasRole(discordRoles, getRoleId(key))) {
         return kelas;
@@ -254,6 +326,7 @@ export async function syncCurrentUser(userId: string): Promise<void> {
     throw new Error("Server Discord FATISDA 2026 tidak dapat diakses oleh bot.");
   }
 
+  const { roles: dbRoles } = await loadGuildBotConfigs(guild.id);
   const discordRoles = member.roles ?? [];
 
   const isGuildOwner = guild.owner_id === member.user.id;
@@ -280,9 +353,9 @@ export async function syncCurrentUser(userId: string): Promise<void> {
         username: existingUser.username || discordHandle,
         avatar: useDiscordAvatar ? (avatar ?? existingUser.avatar) : existingUser.avatar,
         discordRoles,
-        roles: mappedRoles(discordRoles, isGuildOwner),
-        prodi: mappedProdi(discordRoles) ?? existingUser.prodi,
-        kelas: mappedKelas(discordRoles) ?? existingUser.kelas,
+        roles: mappedRoles(discordRoles, isGuildOwner, dbRoles),
+        prodi: mappedProdi(discordRoles, dbRoles) ?? existingUser.prodi,
+        kelas: mappedKelas(discordRoles, dbRoles) ?? existingUser.kelas,
         hasAccessedApp: true,
         lastActiveAt: new Date(),
       },
@@ -299,9 +372,9 @@ export async function syncCurrentUser(userId: string): Promise<void> {
         username: discordHandle,
         avatar,
         discordRoles,
-        roles: mappedRoles(discordRoles, isGuildOwner),
-        prodi: mappedProdi(discordRoles),
-        kelas: mappedKelas(discordRoles),
+        roles: mappedRoles(discordRoles, isGuildOwner, dbRoles),
+        prodi: mappedProdi(discordRoles, dbRoles),
+        kelas: mappedKelas(discordRoles, dbRoles),
         hasAccessedApp: true,
         lastLoginAt: new Date(),
         lastActiveAt: new Date(),
@@ -311,7 +384,12 @@ export async function syncCurrentUser(userId: string): Promise<void> {
 }
 
 export async function syncGuildMembers(guildId: string): Promise<DiscordMember[]> {
-  const [members, guild] = await Promise.all([fetchGuildMembers(guildId), fetchGuildDetails(guildId)]);
+  const [members, guild, guildCfg] = await Promise.all([
+    fetchGuildMembers(guildId),
+    fetchGuildDetails(guildId),
+    loadGuildBotConfigs(guildId),
+  ]);
+  const dbRoles = guildCfg.roles;
 
   if (!guild) {
     console.error(`[Discord] Tidak dapat mengambil detail guild ${guildId}`);
@@ -388,9 +466,9 @@ export async function syncGuildMembers(guildId: string): Promise<DiscordMember[]
         const discordHandle = member.user.username;
         const defaultDisplayName = member.nick ?? member.user.global_name ?? member.user.username;
 
-        const newRoles = isFatisdaGuild ? mappedRoles(discordRoles, isGuildOwner) : (["STUDENT"] as TaskPanelRole[]);
-        const newProdi = isFatisdaGuild ? mappedProdi(discordRoles) : null;
-        const newKelas = isFatisdaGuild ? mappedKelas(discordRoles) : null;
+        const newRoles = isFatisdaGuild ? mappedRoles(discordRoles, isGuildOwner, dbRoles) : (["STUDENT"] as TaskPanelRole[]);
+        const newProdi = isFatisdaGuild ? mappedProdi(discordRoles, dbRoles) : null;
+        const newKelas = isFatisdaGuild ? mappedKelas(discordRoles, dbRoles) : null;
 
         const existingUser = existingByDiscordId.get(member.user.id);
 
@@ -455,18 +533,66 @@ export interface DiscordNotificationResult {
   error?: string;
 }
 
-export async function sendDiscordNotification(_guildId: string, embedDescription: string, options?: DiscordNotificationOptions): Promise<DiscordNotificationResult> {
+export async function resolveDiscordTaskRoute(
+  guildId: string,
+  prodi?: string | null,
+  kelas?: string | null,
+): Promise<{
+  taskChannelId: string | null;
+  roleIdToMention: string | null;
+  roleSource: string;
+}> {
+  const effectiveGuildId = (guildId && guildId !== "default-guild" ? guildId : process.env.DISCORD_GUILD_ID) || guildId;
+  const { channels, roles } = effectiveGuildId
+    ? await loadGuildBotConfigs(effectiveGuildId)
+    : { channels: {} as BotChannelsConfig, roles: {} as BotRolesConfig };
+
+  const taskChannelId =
+    (prodi && kelas ? channels.classBriefings?.[`${prodi}:${kelas}`]?.trim() : null) ||
+    (prodi ? channels.prodiBriefings?.[prodi]?.trim() : null) ||
+    (prodi && kelas ? process.env[`DISCORD_CHANNEL_ID_${prodi}_${kelas}`]?.trim() : null) ||
+    (prodi ? process.env[`DISCORD_CHANNEL_ID_${prodi}`]?.trim() : null) ||
+    (prodi === "INFORMATIKA_PSDKU_KEBUMEN"
+      ? process.env.DISCORD_CHANNEL_ID_PSDKU?.trim() || process.env.DISCORD_CHANNEL_ID_PSDKU_KEBUMEN?.trim()
+      : null) ||
+    channels.briefing_default?.trim() ||
+    process.env.DISCORD_CHANNEL_ID_TUGAS?.trim() ||
+    process.env.DISCORD_CHANNEL_ID_JADWAL?.trim() ||
+    process.env.TASK_CHANNEL_ID?.trim() ||
+    null;
+
+  let roleIdToMention: string | null = null;
+  let roleSource = "none";
+
+  if (kelas) {
+    const prodiKelasKey = prodi ? `${prodi}_${kelas}` : null;
+    if (prodiKelasKey && roles.prodiKelas?.[prodiKelasKey]?.trim()) {
+      roleIdToMention = roles.prodiKelas[prodiKelasKey].trim();
+      roleSource = `DB:prodiKelas:${prodiKelasKey}`;
+    } else if (prodiKelasKey && process.env[`DISCORD_ROLE_${prodiKelasKey}`]?.trim()) {
+      roleIdToMention = process.env[`DISCORD_ROLE_${prodiKelasKey}`]!.trim();
+      roleSource = `DISCORD_ROLE_${prodiKelasKey}`;
+    } else if (roles.kelas?.[kelas]?.trim()) {
+      roleIdToMention = roles.kelas[kelas].trim();
+      roleSource = `DB:kelas:${kelas}`;
+    } else if (process.env[`DISCORD_ROLE_KELAS_${kelas}`]?.trim()) {
+      roleIdToMention = process.env[`DISCORD_ROLE_KELAS_${kelas}`]!.trim();
+      roleSource = `DISCORD_ROLE_KELAS_${kelas}`;
+    } else if (process.env[`DISCORD_ROLE_${kelas}`]?.trim()) {
+      roleIdToMention = process.env[`DISCORD_ROLE_${kelas}`]!.trim();
+      roleSource = `DISCORD_ROLE_${kelas}`;
+    }
+  }
+
+  return { taskChannelId, roleIdToMention, roleSource };
+}
+
+export async function sendDiscordNotification(guildId: string, embedDescription: string, options?: DiscordNotificationOptions): Promise<DiscordNotificationResult> {
   const prodi = options?.prodi;
   const kelas = options?.kelas;
 
-  // 1. Resolusi Target Channel ID (jika kirim via Bot)
-  const taskChannelId =
-    (prodi && kelas ? process.env[`DISCORD_CHANNEL_ID_${prodi}_${kelas}`] : null) ||
-    (prodi ? process.env[`DISCORD_CHANNEL_ID_${prodi}`] : null) ||
-    (prodi === "INFORMATIKA_PSDKU_KEBUMEN" ? process.env.DISCORD_CHANNEL_ID_PSDKU || process.env.DISCORD_CHANNEL_ID_PSDKU_KEBUMEN : null) ||
-    process.env.DISCORD_CHANNEL_ID_TUGAS ||
-    process.env.TASK_CHANNEL_ID ||
-    null;
+  // 1. Resolusi Target Channel ID (DB bot_channels -> env -> fallback)
+  const { taskChannelId } = await resolveDiscordTaskRoute(guildId, prodi, kelas);
 
   // 2. Resolusi Webhook URL (jika kirim via Webhook)
   const webhookUrl =

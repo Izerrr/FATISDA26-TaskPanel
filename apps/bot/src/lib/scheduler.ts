@@ -8,6 +8,7 @@ import { getWibDayBounds } from "./dateParser.js";
 import { getActiveSemester, getExamModeConfig } from "./settings.js";
 import { matchesAgamaCourse } from "./academic.js";
 import { resolveBriefingChannelId } from "./channels.js";
+import { resolveMentionRoleId } from "./roles.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -19,23 +20,37 @@ const DAY_NAMES: Record<number, string> = {
   7: "Minggu",
 };
 
-// Cache to prevent duplicate deadline notifications: key format = `${taskId}:${tier}`
+// Cache to prevent duplicate notifications: `${taskId}:${tier}` or `nextclass:${wibDateStr}:...`
 const sentAlerts = new Set<string>();
+const MAX_SENT_ALERTS = 500;
+
+export function pruneSentAlerts(todayWibDate: string) {
+  for (const key of sentAlerts) {
+    if (key.startsWith("nextclass:") || key.startsWith("nextexam:")) {
+      const keyDate = key.split(":")[1];
+      if (keyDate && keyDate !== todayWibDate) {
+        sentAlerts.delete(key);
+      }
+    }
+  }
+  if (sentAlerts.size > MAX_SENT_ALERTS) {
+    for (const key of sentAlerts) {
+      if (sentAlerts.size <= 300) break;
+      sentAlerts.delete(key);
+    }
+  }
+}
 
 export async function getTargetChannelId(prodi?: string | null, kelas?: string | null): Promise<string | null> {
   return resolveBriefingChannelId(prodi, kelas);
 }
 
-export function getRoleIdToMention(prodi?: string | null, kelas?: string | null): string | null {
-  if (prodi && kelas) {
-    const specific = process.env[`DISCORD_ROLE_${prodi}_${kelas}`]?.trim();
-    if (specific) return specific;
-  }
-  if (kelas) {
-    const fallback = process.env[`DISCORD_ROLE_KELAS_${kelas}`]?.trim();
-    if (fallback) return fallback;
-  }
-  return null;
+export async function getRoleIdToMention(
+  prodi?: string | null,
+  kelas?: string | null,
+  guildId?: string | null,
+): Promise<string | null> {
+  return resolveMentionRoleId(prodi, kelas, guildId);
 }
 
 /**
@@ -84,14 +99,16 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
 
   const classTargets = customTargets && customTargets.length > 0 ? customTargets : defaultTargets;
 
-  const missingChannels: string[] = [];
+  const missingProdis = new Set<string>();
   const defaultGuildId = process.env.DISCORD_GUILD_ID || client.guilds.cache.first()?.id;
+  const defaultGuild = defaultGuildId ? client.guilds.cache.get(defaultGuildId) ?? null : null;
 
   for (const target of classTargets) {
     try {
-      const channelId = target.channelId || (await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId));
+      const channelId =
+        target.channelId || (await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId, defaultGuild));
       if (!channelId) {
-        missingChannels.push(`${target.prodi} ${target.kelas}`);
+        missingProdis.add(target.prodi);
         result.skipped++;
         continue;
       }
@@ -194,7 +211,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
         continue;
       }
 
-      const roleId = getRoleIdToMention(target.prodi, target.kelas);
+      const roleId = await resolveMentionRoleId(target.prodi, target.kelas, channel.guildId, channel.guild);
       const mentionHeader = roleId ? `<@&${roleId}> ` : "";
 
       const embed = new EmbedBuilder()
@@ -282,9 +299,9 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
     }
   }
 
-  if (missingChannels.length > 0) {
+  if (missingProdis.size > 0) {
     console.log(
-      `ℹ️ [Scheduler] ${missingChannels.length} target belum punya Channel ID (${missingChannels.join(", ")}). Atur via /channel-setup di Discord.`,
+      `ℹ️ [Scheduler] ${missingProdis.size} Prodi belum punya Notifier Channel (${Array.from(missingProdis).join(", ")}). Atur via /channel-setup di Discord.`,
     );
   }
 
@@ -355,13 +372,14 @@ export async function checkApproachingDeadlines(client: Client) {
       const alertKey = `${task.id}:${alertTier}`;
       if (sentAlerts.has(alertKey)) continue;
 
-      const targetChannelId = await resolveBriefingChannelId(task.prodi, task.kelas, task.guildId);
+      const taskGuild = client.guilds.cache.get(task.guildId) ?? null;
+      const targetChannelId = await resolveBriefingChannelId(task.prodi, task.kelas, task.guildId, taskGuild);
       if (!targetChannelId) continue;
 
       const channel = (await client.channels.fetch(targetChannelId).catch(() => null)) as TextChannel | null;
       if (!channel || !channel.isTextBased()) continue;
 
-      const roleId = getRoleIdToMention(task.prodi, task.kelas);
+      const roleId = await resolveMentionRoleId(task.prodi, task.kelas, task.guildId, taskGuild);
       const mentionHeader = roleId ? `<@&${roleId}> ` : "";
 
       const dueFormatted = new Date(task.dueDate).toLocaleString("id-ID", {
@@ -428,6 +446,7 @@ export async function checkUpcomingClasses(client: Client) {
   try {
     const shiftedNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const wibDateStr = shiftedNow.toISOString().slice(0, 10);
+    pruneSentAlerts(wibDateStr);
     const currentMins = shiftedNow.getUTCHours() * 60 + shiftedNow.getUTCMinutes();
     const { startUtc, endUtc, isoDayOfWeek: currentDay } = getWibDayBounds(0);
 
@@ -443,8 +462,9 @@ export async function checkUpcomingClasses(client: Client) {
     ];
 
     const defaultGuildId = process.env.DISCORD_GUILD_ID || client.guilds.cache.first()?.id;
+    const defaultGuild = defaultGuildId ? client.guilds.cache.get(defaultGuildId) ?? null : null;
     for (const target of targets) {
-      const channelId = await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId);
+      const channelId = await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId, defaultGuild);
       if (!channelId) continue;
 
       const channel = (await client.channels.fetch(channelId).catch(() => null)) as TextChannel | null;

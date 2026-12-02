@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { sendDiscordNotification } from "@/lib/discord";
+import { resolveDiscordTaskRoute, sendDiscordNotification } from "@/lib/discord";
 import { formatWib } from "@/lib/datetime";
 
 export const dynamic = "force-dynamic";
@@ -59,31 +59,11 @@ export async function POST(req: NextRequest) {
     const customDescription = body.description?.trim() || "Ini adalah pesan pengujian dari Admin Testing Environment untuk memastikan routing notifikasi Discord dan mention role berjalan dengan sempurna.";
     const includePing = body.includePing !== false;
 
-    // Resolusi Role ID
-    let roleIdToMention: string | null = null;
-    let roleSource = "none";
-
-    if (includePing) {
-      const specificRoleKey = `DISCORD_ROLE_${targetProdi}_${targetKelas}`;
-      const fallbackRoleKey = `DISCORD_ROLE_KELAS_${targetKelas}`;
-
-      if (process.env[specificRoleKey]?.trim()) {
-        roleIdToMention = process.env[specificRoleKey]?.trim() ?? null;
-        roleSource = specificRoleKey;
-      } else if (process.env[fallbackRoleKey]?.trim()) {
-        roleIdToMention = process.env[fallbackRoleKey]?.trim() ?? null;
-        roleSource = fallbackRoleKey;
-      }
-    }
-
-    // Resolusi Channel ID (Bot)
-    const taskChannelId =
-      (targetProdi && targetKelas ? process.env[`DISCORD_CHANNEL_ID_${targetProdi}_${targetKelas}`] : null) ||
-      (targetProdi ? process.env[`DISCORD_CHANNEL_ID_${targetProdi}`] : null) ||
-      (targetProdi === "INFORMATIKA_PSDKU_KEBUMEN" ? process.env.DISCORD_CHANNEL_ID_PSDKU || process.env.DISCORD_CHANNEL_ID_PSDKU_KEBUMEN : null) ||
-      process.env.DISCORD_CHANNEL_ID_TUGAS ||
-      process.env.TASK_CHANNEL_ID ||
-      null;
+    const guildId = process.env.DISCORD_GUILD_ID || "default-guild";
+    const route = await resolveDiscordTaskRoute(guildId, targetProdi, targetKelas);
+    const roleIdToMention = includePing ? route.roleIdToMention : null;
+    const roleSource = includePing ? route.roleSource : "none";
+    const taskChannelId = route.taskChannelId;
 
     // Resolusi Webhook URL
     const webhookUrl =
@@ -119,8 +99,6 @@ export async function POST(req: NextRequest) {
       `👤 **Penguji:** <@${user.id}> (${user.username})`,
       `⚙️ **Metode Pengiriman:** \`${deliveryMethod}\``,
     ];
-
-    const guildId = process.env.DISCORD_GUILD_ID || "default-guild";
 
     const result = await sendDiscordNotification(guildId, embedLines.join("\n"), {
       roleIdToMention,

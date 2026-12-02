@@ -147,7 +147,7 @@ function normalizeName(raw: string): string {
     .join(" ");
 }
 
-function parseGroupCsvTab(tabName: string, gid: string, csv: string): ParsedGroupTab {
+export function parseGroupCsvTab(tabName: string, gid: string, csv: string): ParsedGroupTab {
   const rows = parseCsvLines(csv);
   if (rows.length === 0) return { gid, name: tabName, kind: "groups", sharedLink: null, teams: [] };
 

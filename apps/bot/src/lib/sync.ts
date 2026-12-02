@@ -1,92 +1,30 @@
 import { Guild, GuildMember } from "discord.js";
 import { prisma } from "./prisma.js";
 import { Kelas, Prodi, TaskPanelRole } from "../types.js";
+import {
+  EffectiveRolesConfig,
+  getEffectiveGuildRoles,
+  hasEffectiveRoleMappings,
+  mapDiscordMemberKelas,
+  mapDiscordMemberProdi,
+  mapDiscordMemberRoles,
+  resolveEffectiveRolesConfig,
+} from "./roles.js";
 
-function getRoleId(envKey: string): string | null {
-  const value = process.env[envKey];
-  return value?.trim() ? value.trim() : null;
+export function hasRoleMappingsConfigured(cfg?: EffectiveRolesConfig): boolean {
+  return hasEffectiveRoleMappings(cfg ?? resolveEffectiveRolesConfig({}, process.env));
 }
 
-function hasRole(discordRoles: string[], targetRoleId: string | null): boolean {
-  return Boolean(targetRoleId && discordRoles.includes(targetRoleId));
+export function mappedRoles(discordRoles: string[], isGuildOwner: boolean, cfg?: EffectiveRolesConfig): TaskPanelRole[] {
+  return mapDiscordMemberRoles(discordRoles, isGuildOwner, cfg ?? resolveEffectiveRolesConfig({}, process.env));
 }
 
-export function hasRoleMappingsConfigured(): boolean {
-  return Boolean(
-    getRoleId("DISCORD_ROLE_ADMIN") ||
-      getRoleId("DISCORD_ROLE_KETUA_ANGKATAN") ||
-      getRoleId("DISCORD_ROLE_PJ_KELAS") ||
-      getRoleId("DISCORD_ROLE_PJ_MATKUL"),
-  );
+export function mappedProdi(discordRoles: string[], cfg?: EffectiveRolesConfig): Prodi | null {
+  return mapDiscordMemberProdi(discordRoles, cfg ?? resolveEffectiveRolesConfig({}, process.env));
 }
 
-export function mappedRoles(discordRoles: string[], isGuildOwner: boolean): TaskPanelRole[] {
-  const roles: TaskPanelRole[] = [];
-
-  if (isGuildOwner) {
-    roles.push("OWNER");
-  }
-
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_ADMIN"))) {
-    roles.push("ADMIN");
-  }
-
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_KETUA_ANGKATAN"))) {
-    roles.push("KETUA_ANGKATAN");
-  }
-
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_PJ_KELAS"))) {
-    roles.push("PJ_KELAS");
-  }
-
-  if (hasRole(discordRoles, getRoleId("DISCORD_ROLE_PJ_MATKUL"))) {
-    roles.push("PJ_MATKUL");
-  }
-
-  if (roles.length === 0) {
-    roles.push("STUDENT");
-  }
-
-  return roles;
-}
-
-export function mappedProdi(discordRoles: string[]): Prodi | null {
-  const psdkuRoleId = getRoleId("DISCORD_ROLE_INFORMATIKA_PSDKU_KEBUMEN") || getRoleId("DISCORD_ROLE_PSDKU_KEBUMEN") || getRoleId("DISCORD_ROLE_PSDKU");
-  if (hasRole(discordRoles, psdkuRoleId)) {
-    return "INFORMATIKA_PSDKU_KEBUMEN";
-  }
-
-  const inforRoleId = getRoleId("DISCORD_ROLE_INFORMATIKA") || getRoleId("DISCORD_ROLE_INFOR") || getRoleId("DISCORD_ROLE_IF");
-  if (hasRole(discordRoles, inforRoleId)) {
-    return "INFORMATIKA";
-  }
-
-  const sainsDataRoleId = getRoleId("DISCORD_ROLE_SAINS_DATA") || getRoleId("DISCORD_ROLE_SAINSDATA") || getRoleId("DISCORD_ROLE_SD");
-  if (hasRole(discordRoles, sainsDataRoleId)) {
-    return "SAINS_DATA";
-  }
-
-  return null;
-}
-
-export function mappedKelas(discordRoles: string[]): Kelas | null {
-  const candidates: [Kelas, string[]][] = [
-    ["A", ["DISCORD_ROLE_KELAS_A", "DISCORD_ROLE_A", "DISCORD_ROLE_INFORMATIKA_A", "DISCORD_ROLE_SAINS_DATA_A"]],
-    ["B", ["DISCORD_ROLE_KELAS_B", "DISCORD_ROLE_B", "DISCORD_ROLE_INFORMATIKA_B", "DISCORD_ROLE_SAINS_DATA_B"]],
-    ["C", ["DISCORD_ROLE_KELAS_C", "DISCORD_ROLE_C", "DISCORD_ROLE_INFORMATIKA_C", "DISCORD_ROLE_SAINS_DATA_C"]],
-    ["D", ["DISCORD_ROLE_KELAS_D", "DISCORD_ROLE_D", "DISCORD_ROLE_INFORMATIKA_D", "DISCORD_ROLE_SAINS_DATA_D"]],
-    ["E", ["DISCORD_ROLE_KELAS_E", "DISCORD_ROLE_E", "DISCORD_ROLE_INFORMATIKA_E", "DISCORD_ROLE_SAINS_DATA_E"]],
-  ];
-
-  for (const [kelas, envKeys] of candidates) {
-    for (const key of envKeys) {
-      if (hasRole(discordRoles, getRoleId(key))) {
-        return kelas;
-      }
-    }
-  }
-
-  return null;
+export function mappedKelas(discordRoles: string[], cfg?: EffectiveRolesConfig): Kelas | null {
+  return mapDiscordMemberKelas(discordRoles, cfg ?? resolveEffectiveRolesConfig({}, process.env));
 }
 
 export async function syncGuildToDatabase(guild: Guild) {
@@ -130,16 +68,20 @@ const SYNC_USER_SELECT = {
   kelas: true,
 } as const;
 
-async function upsertSyncedMember(member: GuildMember, existingUser: ExistingSyncUser | null) {
+async function upsertSyncedMember(
+  member: GuildMember,
+  existingUser: ExistingSyncUser | null,
+  rolesCfg: EffectiveRolesConfig,
+) {
   const discordRoles = member.roles.cache.map((r) => r.id);
   const isGuildOwner = member.guild.ownerId === member.user.id;
   const avatar = member.user.avatar ? `https://cdn.discordapp.com/avatars/${member.user.id}/${member.user.avatar}.png` : null;
   const discordHandle = member.user.username;
   const defaultDisplayName = member.nickname ?? member.user.globalName ?? member.user.username;
-  const nextProdi = mappedProdi(discordRoles);
-  const nextKelas = mappedKelas(discordRoles);
-  const shouldSyncRoles = hasRoleMappingsConfigured();
-  const nextRoles = mappedRoles(discordRoles, isGuildOwner);
+  const nextProdi = mappedProdi(discordRoles, rolesCfg);
+  const nextKelas = mappedKelas(discordRoles, rolesCfg);
+  const shouldSyncRoles = hasRoleMappingsConfigured(rolesCfg);
+  const nextRoles = mappedRoles(discordRoles, isGuildOwner, rolesCfg);
 
   if (existingUser) {
     const useDiscordAvatar = existingUser.avatarSource !== "google" || !existingUser.avatar;
@@ -184,14 +126,17 @@ export async function syncMemberToDatabase(member: GuildMember) {
   if (member.user.bot) return;
 
   try {
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [{ id: member.user.id }, { discordId: member.user.id }],
-      },
-      select: SYNC_USER_SELECT,
-    });
+    const [existingUser, rolesCfg] = await Promise.all([
+      prisma.user.findFirst({
+        where: {
+          OR: [{ id: member.user.id }, { discordId: member.user.id }],
+        },
+        select: SYNC_USER_SELECT,
+      }),
+      getEffectiveGuildRoles(member.guild.id),
+    ]);
 
-    await upsertSyncedMember(member, existingUser);
+    await upsertSyncedMember(member, existingUser, rolesCfg);
   } catch (error) {
     console.error(`[Sync] Gagal menyinkronkan member ${member.user.tag}:`, error);
   }
@@ -200,7 +145,7 @@ export async function syncMemberToDatabase(member: GuildMember) {
 export async function syncAllGuildMembers(guild: Guild): Promise<number> {
   await syncGuildToDatabase(guild);
 
-  const members = await guild.members.fetch();
+  const [members, rolesCfg] = await Promise.all([guild.members.fetch(), getEffectiveGuildRoles(guild.id)]);
   const nonBotMembers = Array.from(members.values()).filter((member) => !member.user.bot);
   if (nonBotMembers.length === 0) {
     return 0;
@@ -230,7 +175,7 @@ export async function syncAllGuildMembers(guild: Guild): Promise<number> {
     await Promise.all(
       chunk.map(async (member) => {
         try {
-          await upsertSyncedMember(member, existingByDiscordId.get(member.user.id) ?? null);
+          await upsertSyncedMember(member, existingByDiscordId.get(member.user.id) ?? null, rolesCfg);
           count++;
         } catch (error) {
           console.error(`[Sync] Gagal menyinkronkan member ${member.user.tag}:`, error);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
-import { sendDiscordNotification } from "@/lib/discord";
+import { resolveDiscordTaskRoute, sendDiscordNotification } from "@/lib/discord";
 import { resolveCourseId } from "@/lib/course-resolver";
 import { formatWib, parseWibDateInput } from "@/lib/datetime";
 import { getAuthSecret } from "@/lib/auth-secret";
@@ -359,21 +359,9 @@ export async function POST(req: NextRequest) {
      * Tugas bertipe PERSONAL bersifat privat dan TIDAK dikirim ke Discord.
      */
     if (task.scope === "CLASS") {
-      let roleIdToMention: string | null = null;
       const targetProdi = task.prodi ?? user.prodi;
       const targetKelas = task.kelas ?? user.kelas;
-
-      if (targetKelas) {
-        if (targetProdi) {
-          const specificRoleKey = `DISCORD_ROLE_${targetProdi}_${targetKelas}`;
-          roleIdToMention = process.env[specificRoleKey]?.trim() || null;
-        }
-
-        if (!roleIdToMention) {
-          const fallbackRoleKey = `DISCORD_ROLE_KELAS_${targetKelas}`;
-          roleIdToMention = process.env[fallbackRoleKey]?.trim() || null;
-        }
-      }
+      const { roleIdToMention } = await resolveDiscordTaskRoute(guildId, targetProdi, targetKelas);
 
       const dueDateFormatted = task.dueDate
         ? `${formatWib(task.dueDate, {

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "pnpm --filter @if26/database prisma generate && tsc -p tsconfig.json",
-    "start": "pm2 start dist/index.js --name if26-bot"
+    "start": "pm2 start dist/index.js --name if26-bot",
+    "test": "tsx --test src/lib/__tests__/*.test.ts"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",

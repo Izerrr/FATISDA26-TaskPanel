@@ -62,7 +62,8 @@ const command: Command = {
           {
             name: "⚡ Perintah TaskPanel v4.0",
             value:
-              "`/jadwal` `/ujian` `/tugas` `/tugas-buat` `/tugas-status` `/vault` `/saran-vault` `/kelompok` `/diskusi` `/kalender` `/pengumuman` `/notifikasi` `/progres-kelas` `/profil`\n" +
+              "`/jadwal` `/sekarang` `/ruang` `/dosen` `/ujian` `/tugas` `/ai-tugas` `/tugas-buat` `/tugas-status` `/vault` `/saran-vault` `/kelompok` `/diskusi` `/kalender` `/pengumuman` `/notifikasi` `/progres-kelas` `/profil`\n" +
+              "⚙️ Admin: `/channel-setup` `/role-setup` `/botinfo` (`/health`)\n" +
               "💡 *Klik kanan pesan apa saja → **Apps** → **Simpan ke TaskPanel** untuk simpan tugas instan!*",
             inline: false,
           },
