@@ -6,6 +6,7 @@ import { Kelas, Prodi, TaskStatus } from "../types.js";
 import { formatRoomWithLocation } from "./campusBuildings.js";
 import { getWibDayBounds } from "./dateParser.js";
 import { getActiveSemester, getExamModeConfig } from "./settings.js";
+import { matchesAgamaCourse } from "./academic.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -408,6 +409,187 @@ export async function checkApproachingDeadlines(client: Client) {
 }
 
 let schedulerStarted = false;
+let lastNotifPollAt = new Date();
+
+function parseTimeToMinutes(timeStr: string): number | null {
+  const m = timeStr.trim().match(/^(\d{1,2})[:.](\d{2})/);
+  if (!m) return null;
+  const h = parseInt(m[1], 10);
+  const min = parseInt(m[2], 10);
+  if (Number.isNaN(h) || Number.isNaN(min)) return null;
+  return h * 60 + min;
+}
+
+/**
+ * Pengingat kelas & ujian 15–35 menit sebelum mulai (TANPA tag/mention role).
+ */
+export async function checkUpcomingClasses(client: Client) {
+  try {
+    const shiftedNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const wibDateStr = shiftedNow.toISOString().slice(0, 10);
+    const currentMins = shiftedNow.getUTCHours() * 60 + shiftedNow.getUTCMinutes();
+    const { startUtc, endUtc, isoDayOfWeek: currentDay } = getWibDayBounds(0);
+
+    const activeSemester = await getActiveSemester();
+    const targets: { prodi: Prodi; kelas: Kelas }[] = [
+      { prodi: "INFORMATIKA", kelas: "A" },
+      { prodi: "INFORMATIKA", kelas: "B" },
+      { prodi: "INFORMATIKA", kelas: "C" },
+      { prodi: "INFORMATIKA", kelas: "D" },
+      { prodi: "SAINS_DATA", kelas: "A" },
+      { prodi: "SAINS_DATA", kelas: "B" },
+      { prodi: "INFORMATIKA_PSDKU_KEBUMEN", kelas: "A" },
+    ];
+
+    for (const target of targets) {
+      const channelId = getTargetChannelId(target.prodi, target.kelas);
+      if (!channelId) continue;
+
+      const channel = (await client.channels.fetch(channelId).catch(() => null)) as TextChannel | null;
+      if (!channel || !channel.isTextBased()) continue;
+
+      const [rawSchedules, todayExams] = await Promise.all([
+        prisma.schedule.findMany({
+          where: { prodi: target.prodi, kelas: target.kelas, semester: activeSemester, day: currentDay },
+          include: { course: true },
+        }),
+        prisma.examSchedule.findMany({
+          where: { prodi: target.prodi, kelas: target.kelas, semester: activeSemester, date: { gte: startUtc, lte: endUtc } },
+        }),
+      ]);
+
+      const filteredSchedules = rawSchedules.filter((s) => matchesAgamaCourse(s.courseName, "ISLAM"));
+      const uniqueMap = new Map<string, (typeof rawSchedules)[number]>();
+      for (const s of filteredSchedules) {
+        const key = `${s.startTime}|${s.endTime}|${s.room ?? ""}|${s.courseName.toLowerCase().trim()}`;
+        if (!uniqueMap.has(key)) uniqueMap.set(key, s);
+      }
+
+      for (const s of uniqueMap.values()) {
+        const startMins = parseTimeToMinutes(s.startTime);
+        if (startMins === null) continue;
+        const diff = startMins - currentMins;
+        if (diff < 15 || diff > 35) continue;
+
+        const alertKey = `nextclass:${wibDateStr}:${target.prodi}:${target.kelas}:${s.id}`;
+        if (sentAlerts.has(alertKey)) continue;
+
+        const courseTitle = s.course?.name || s.courseName;
+        const embed = new EmbedBuilder()
+          .setColor(BRAND_COLOR)
+          .setTitle(`🔔 Kuliah Dimulai ~${diff} Menit Lagi`)
+          .setDescription(`Kelas berikutnya untuk **${target.prodi} Kelas ${target.kelas}**:`)
+          .addFields(
+            { name: "📖 Mata Kuliah", value: `**${courseTitle}**`, inline: false },
+            { name: "⏰ Waktu", value: `\`${s.startTime} - ${s.endTime} WIB\``, inline: true },
+            { name: "📍 Lokasi", value: formatRoomWithLocation(s.room), inline: false },
+            ...(s.lecturer ? [{ name: "👨‍🏫 Dosen", value: s.lecturer, inline: true }] : []),
+          )
+          .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
+          .setTimestamp();
+
+        const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder().setLabel("Buka Jadwal Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/schedule`),
+        );
+
+        await channel.send({ embeds: [embed], components: [row] }).catch(() => {});
+        sentAlerts.add(alertKey);
+      }
+
+      for (const e of todayExams.filter((x) => matchesAgamaCourse(x.courseName, "ISLAM"))) {
+        const startMins = parseTimeToMinutes(e.startTime);
+        if (startMins === null) continue;
+        const diff = startMins - currentMins;
+        if (diff < 15 || diff > 35) continue;
+
+        const alertKey = `nextexam:${wibDateStr}:${e.id}`;
+        if (sentAlerts.has(alertKey)) continue;
+
+        const embed = new EmbedBuilder()
+          .setColor(0xf59e0b)
+          .setTitle(`🎯 Ujian ${e.type} Dimulai ~${diff} Menit Lagi`)
+          .setDescription(`Persiapkan diri untuk sesi ujian **${target.prodi} Kelas ${target.kelas}**:`)
+          .addFields(
+            { name: "📖 Mata Kuliah", value: `**${e.courseName}**`, inline: false },
+            { name: "⏰ Waktu", value: `\`${e.startTime} - ${e.endTime} WIB\``, inline: true },
+            { name: "📍 Ruangan", value: formatRoomWithLocation(e.room), inline: false },
+          )
+          .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
+          .setTimestamp();
+
+        const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder().setLabel("Jadwal Ujian Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/schedule/exam`),
+        );
+
+        await channel.send({ embeds: [embed], components: [row] }).catch(() => {});
+        sentAlerts.add(alertKey);
+      }
+    }
+  } catch (err) {
+    console.error("[Scheduler Next-Class Error]", err);
+  }
+}
+
+/**
+ * Meneruskan notifikasi Web baru (TASK_COMMENT, DISCUSSION_REPLY, GROUP_INVITE, VAULT_APPROVED) ke DM Discord.
+ */
+export async function relayPendingNotifications(client: Client) {
+  try {
+    const notifications = await prisma.notification.findMany({
+      where: {
+        isRead: false,
+        createdAt: { gt: lastNotifPollAt },
+        user: { discordId: { not: null } },
+      },
+      include: {
+        user: { select: { discordId: true } },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 25,
+    });
+
+    if (notifications.length === 0) return;
+    lastNotifPollAt = notifications[notifications.length - 1].createdAt;
+
+    const discordIds = Array.from(
+      new Set(notifications.map((n) => n.user.discordId).filter((id): id is string => Boolean(id))),
+    );
+    const optOutRows = await prisma.systemSetting.findMany({
+      where: { key: { in: discordIds.map((id) => `bot_dm_optout:${id}`) } },
+      select: { key: true, value: true },
+    });
+    const optedOut = new Set(
+      optOutRows.filter((r) => r.value === "true").map((r) => r.key.replace("bot_dm_optout:", "")),
+    );
+
+    for (const notif of notifications) {
+      const discordId = notif.user.discordId;
+      if (!discordId || optedOut.has(discordId) || sentAlerts.has(`notif:${notif.id}`)) continue;
+      sentAlerts.add(`notif:${notif.id}`);
+
+      const discordUser = await client.users.fetch(discordId).catch(() => null);
+      if (!discordUser) continue;
+
+      const embed = new EmbedBuilder()
+        .setColor(BRAND_COLOR)
+        .setTitle(`🔔 ${notif.title}`.slice(0, 250))
+        .setDescription(notif.body.slice(0, 1000))
+        .setFooter({ text: `${FOOTER_TEXT} | Matikan DM dengan /notifikasi dm:off`, iconURL: FOOTER_ICON })
+        .setTimestamp(notif.createdAt);
+
+      const targetUrl = `${APP_URL}${notif.href?.startsWith("/") ? notif.href : "/dashboard"}`;
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setLabel("Buka di TaskPanel Web").setStyle(ButtonStyle.Link).setURL(targetUrl),
+      );
+
+      await discordUser.send({ embeds: [embed], components: [row] }).catch(() => {});
+    }
+  } catch (err) {
+    if (!isMissingTableError(err)) {
+      console.error("[Scheduler Notif Relay Error]", err);
+    }
+  }
+}
 
 /**
  * Inisialisasi seluruh cron jobs
@@ -443,8 +625,31 @@ export function startScheduler(client: Client) {
     },
   );
 
+  // 3. Next-Class & Exam Alert setiap 5 menit (tanpa mention/tag role)
+  cron.schedule(
+    "*/5 * * * *",
+    async () => {
+      await checkUpcomingClasses(client);
+    },
+    {
+      timezone: "Asia/Jakarta",
+    },
+  );
+
+  // 4. Web Notification -> Discord DM Relay setiap 2 menit
+  cron.schedule(
+    "*/2 * * * *",
+    async () => {
+      await relayPendingNotifications(client);
+    },
+    {
+      timezone: "Asia/Jakarta",
+    },
+  );
+
   // Run initial check on startup
   setTimeout(() => {
     checkApproachingDeadlines(client);
+    checkUpcomingClasses(client);
   }, 10000);
 }

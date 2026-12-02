@@ -1,6 +1,16 @@
-import { GuildMember } from "discord.js";
-import { Kelas, Prodi } from "../types.js";
-import { prisma } from "./prisma.js";
+import { GuildMember, User as DiscordUser } from "discord.js";
+import { Kelas, Prodi, TaskStatus } from "../types.js";
+import { isMissingTableError, prisma } from "./prisma.js";
+
+export const VALID_TASK_STATUSES: TaskStatus[] = ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
+
+export const STATUS_LABELS: Record<TaskStatus, string> = {
+  TODO: "📌 TODO",
+  WAITING: "⏸️ Waiting List",
+  IN_PROGRESS: "⏳ In Progress",
+  NEED_REVIEW: "👀 Need Review",
+  DONE: "✅ Selesai (Done)",
+};
 
 export const PRODI_LABELS: Record<Prodi, string> = {
   INFORMATIKA: "Informatika (Surakarta)",
@@ -111,3 +121,114 @@ export async function resolveOrCreateCourse(
     },
   });
 }
+
+/**
+ * Ensures a User record exists in PostgreSQL for a Discord user, linking by `id` or `discordId`.
+ */
+export async function ensureBotUser(
+  discordUser: Pick<DiscordUser, "id" | "username" | "displayAvatarURL">,
+  defaults?: { prodi?: Prodi; kelas?: Kelas | null; isPrivileged?: boolean },
+) {
+  const existing = await findBotUser(discordUser.id);
+  if (existing) return existing;
+
+  return prisma.user.create({
+    data: {
+      id: discordUser.id,
+      discordId: discordUser.id,
+      username: discordUser.username,
+      avatar: typeof discordUser.displayAvatarURL === "function" ? discordUser.displayAvatarURL() : null,
+      prodi: defaults?.prodi ?? null,
+      kelas: defaults?.kelas ?? null,
+      roles: defaults?.isPrivileged ? ["PJ_KELAS"] : ["STUDENT"],
+    },
+  });
+}
+
+/**
+ * Normalizes user-supplied URLs to http/https only, rejecting dangerous schemes.
+ */
+export function normalizeSafeHttpUrl(url?: string | null): string | null {
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return null;
+  if (trimmed.startsWith("//") || /[\u0000-\u001F\u007F]/.test(trimmed)) return null;
+
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Updates a task status cleanly for both `/tugas-status` and interactive Discord buttons:
+ * - CLASS tasks update per-user `TaskUserProgress` (or fallback to `Task.status` for PJ/Admin if table missing)
+ * - PERSONAL / GROUP tasks update `Task.status` directly after permission verification.
+ */
+export async function updateTaskStatusForUser(
+  taskId: string,
+  userId: string,
+  nextStatus: TaskStatus,
+  canManageClass: boolean,
+) {
+  const task = await prisma.task.findUnique({
+    where: { id: taskId },
+    include: {
+      course: true,
+      members: { select: { userId: true } },
+    },
+  });
+
+  if (!task) {
+    return { ok: false as const, error: "Tugas tidak ditemukan." };
+  }
+
+  const isClassTask = task.scope === "CLASS";
+  const isOwner = task.createdById === userId;
+  const isGroupMember = task.scope === "GROUP" && (isOwner || task.members.some((m) => m.userId === userId));
+
+  if (!isClassTask && !isOwner && !isGroupMember && task.assignedTo !== userId && !canManageClass) {
+    return { ok: false as const, error: "Kamu tidak memiliki izin mengubah status tugas ini." };
+  }
+
+  if (isClassTask) {
+    try {
+      await prisma.taskUserProgress.upsert({
+        where: { taskId_userId: { taskId: task.id, userId } },
+        create: { taskId: task.id, userId, status: nextStatus },
+        update: { status: nextStatus },
+      });
+    } catch (err) {
+      if (isMissingTableError(err) && canManageClass) {
+        await prisma.task.update({ where: { id: task.id }, data: { status: nextStatus } });
+      } else {
+        throw err;
+      }
+    }
+  } else {
+    await prisma.task.update({
+      where: { id: task.id },
+      data: { status: nextStatus },
+    });
+  }
+
+  await prisma.taskActivity
+    .create({
+      data: {
+        taskId: task.id,
+        userId,
+        action: "STATUS_CHANGED",
+        oldValue: task.status,
+        newValue: nextStatus,
+      },
+    })
+    .catch(() => {});
+
+  return { ok: true as const, task };
+}
+

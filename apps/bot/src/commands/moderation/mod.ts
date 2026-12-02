@@ -28,7 +28,8 @@ const command: Command = {
         { name: "➤ Slowmode (Mod Only)", value: "`/slowmode` atau `a!slowmode [time|off]`" },
         { name: "➤ Mute (Mod Only)", value: "`/mute` atau `a!mute @user [time]`" },
         { name: "➤ Unmute (Mod Only)", value: "`/unmute` atau `a!unmute @user`" },
-        { name: "➤ Lock (Mod Only)", value: "`/lock` atau `a!lock [on|off]`" }
+        { name: "➤ Lock (Mod Only)", value: "`/lock` atau `a!lock [on|off]`" },
+        { name: "➤ Mod Log (Admin)", value: "`/modlog channel:#channel` atau `nonaktifkan:true`" }
       )
       .setImage(FOOTER_ICON)
       .setTimestamp()

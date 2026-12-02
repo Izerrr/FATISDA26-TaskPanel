@@ -1,17 +1,15 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import { Command, TaskStatus } from "../../types.js";
-import { deferReply, isSlash, reply } from "../../lib/context.js";
+import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { APP_URL, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
-import { isMissingTableError, prisma } from "../../lib/prisma.js";
-import { findBotUser, hasTaskPanelPrivilege } from "../../lib/academic.js";
-
-const STATUS_LABELS: Record<TaskStatus, string> = {
-  TODO: "📌 TODO",
-  WAITING: "⏸️ Waiting List",
-  IN_PROGRESS: "⏳ In Progress",
-  NEED_REVIEW: "👀 Need Review",
-  DONE: "✅ Selesai (Done)",
-};
+import { prisma } from "../../lib/prisma.js";
+import {
+  STATUS_LABELS,
+  ensureBotUser,
+  hasTaskPanelPrivilege,
+  memberHasDiscordAdminPerm,
+  updateTaskStatusForUser,
+} from "../../lib/academic.js";
 
 const command: Command = {
   name: "tugas-status",
@@ -42,7 +40,7 @@ const command: Command = {
     ),
 
   async run(_client, context, args) {
-    const authorId = isSlash(context) ? context.user.id : context.author.id;
+    const author = getAuthor(context);
     const statusInput = (isSlash(context)
       ? context.options.getString("status", true)
       : args[1]?.toUpperCase() || "DONE") as TaskStatus;
@@ -65,9 +63,9 @@ const command: Command = {
     await deferReply(context);
 
     try {
-      const dbUser = await findBotUser(authorId);
-      const userId = dbUser?.id ?? authorId;
-      const canManageClass = hasTaskPanelPrivilege(dbUser?.roles);
+      const dbUser = await ensureBotUser(author);
+      const userId = dbUser.id;
+      const canManageClass = memberHasDiscordAdminPerm(context.member) || hasTaskPanelPrivilege(dbUser.roles);
 
       const candidates = await prisma.task.findMany({
         where: {
@@ -79,10 +77,7 @@ const command: Command = {
             { scope: "GROUP", OR: [{ createdById: userId }, { members: { some: { userId } } }] },
           ],
         },
-        include: {
-          course: true,
-          members: { select: { userId: true } },
-        },
+        select: { id: true, title: true },
         take: 5,
       });
 
@@ -101,50 +96,14 @@ const command: Command = {
         return;
       }
 
-      const target = candidates[0];
-      const isClassTask = target.scope === "CLASS";
-      const isOwner = target.createdById === userId;
-      const isGroupMember = target.scope === "GROUP" && (isOwner || target.members.some((m) => m.userId === userId));
-
-      if (!isClassTask && !isOwner && !isGroupMember && target.assignedTo !== userId && !canManageClass) {
-        await reply(context, { content: "❌ Kamu tidak punya izin mengubah status tugas ini." });
+      const result = await updateTaskStatusForUser(candidates[0].id, userId, statusInput, canManageClass);
+      if (!result.ok) {
+        await reply(context, { content: `❌ ${result.error}` });
         return;
       }
 
-      // Selaras dengan Web V4: tugas CLASS memperbarui progress per-user (TaskUserProgress),
-      // sedangkan PERSONAL / GROUP memperbarui status tugas bersama.
-      if (isClassTask) {
-        try {
-          await prisma.taskUserProgress.upsert({
-            where: { taskId_userId: { taskId: target.id, userId } },
-            create: { taskId: target.id, userId, status: statusInput },
-            update: { status: statusInput },
-          });
-        } catch (err) {
-          if (isMissingTableError(err) && canManageClass) {
-            await prisma.task.update({ where: { id: target.id }, data: { status: statusInput } });
-          } else {
-            throw err;
-          }
-        }
-      } else {
-        await prisma.task.update({
-          where: { id: target.id },
-          data: { status: statusInput },
-        });
-      }
-
-      await prisma.taskActivity
-        .create({
-          data: {
-            taskId: target.id,
-            userId,
-            action: "STATUS_CHANGED",
-            oldValue: target.status,
-            newValue: statusInput,
-          },
-        })
-        .catch(() => {});
+      const target = result.task;
+      const isClassTask = target.scope === "CLASS";
 
       const embed = new EmbedBuilder()
         .setColor(statusInput === "DONE" ? 0x10b981 : BRAND_COLOR)

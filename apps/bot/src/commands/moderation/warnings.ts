@@ -1,6 +1,6 @@
 import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getAuthor, isSlash, reply } from "../../lib/context.js";
+import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
 import { getWarnings } from "../../lib/warnings.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
@@ -31,7 +31,9 @@ const command: Command = {
       return;
     }
 
-    const warnings = getWarnings(guild.id, userTarget.id);
+    await deferReply(context);
+
+    const warnings = await getWarnings(guild.id, userTarget.id);
 
     if (warnings.length === 0) {
       await reply(context, { content: `**${userTarget.username} has no warnings**` });

@@ -26,10 +26,15 @@ export async function loadCommands(client: ExtendedClient) {
 
       // Cek apakah data & fungsi eksekusi ada
       const hasData = command && (command.data || command.name);
-      const hasExec = command && (typeof command.execute === "function" || typeof command.run === "function");
+      const hasExec =
+        command &&
+        (typeof command.execute === "function" ||
+          typeof command.run === "function" ||
+          typeof command.runContextMenu === "function");
 
       if (hasData && hasExec) {
         command.category ??= category;
+        command.kind ??= typeof command.runContextMenu === "function" ? "context" : "slash";
         const cmdName = command.data?.name || command.name;
 
         client.commands.set(cmdName, command);

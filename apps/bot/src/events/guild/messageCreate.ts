@@ -39,7 +39,7 @@ export const execute = async (message: Message, client: ExtendedClient) => {
 
   const command = client.commands.get(cmdName) ?? client.commands.find((c) => c.aliases?.includes(cmdName) ?? false);
 
-  if (!command) return;
+  if (!command || typeof command.run !== "function") return;
 
   try {
     await command.run(client, message, args);

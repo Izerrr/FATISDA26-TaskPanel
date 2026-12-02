@@ -58,7 +58,10 @@ const command: Command = {
     }
 
     const categories: Record<string, string[]> = {};
+    let slashCount = 0;
     client.commands.forEach((cmd) => {
+      if (cmd.kind === "context") return;
+      slashCount++;
       const cat = (cmd.category || "general").toLowerCase();
       (categories[cat] ??= []).push(`\`/${cmd.name}\``);
     });
@@ -73,7 +76,7 @@ const command: Command = {
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
       .setTitle(`📚 Menu Perintah FATISDA26 Assistant v${BOT_VERSION}`)
       .setDescription(
-        `Total **${client.commands.size}** perintah tersedia (Slash Command \`/\` atau Prefix \`a!\`).\n` +
+        `Total **${slashCount}** slash commands (+ menu klik-kanan pesan **Simpan ke TaskPanel**).\n` +
           "Gunakan `/help command:<nama>` untuk detail masing-masing perintah.",
       )
       .setColor(BRAND_COLOR)

@@ -2,6 +2,7 @@ import { PermissionFlagsBits, SlashCommandBuilder, TextChannel } from "discord.j
 import { Command } from "../../types.js";
 import { isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
+import { sendModLog } from "../../lib/modLog.js";
 
 const command: Command = {
   name: "clear",
@@ -37,6 +38,15 @@ const command: Command = {
     try {
       const deleted = await channel.bulkDelete(deleteAmount, true);
       await reply(context, { content: `I deleted \`${deleted.size}\` messages.` });
+      if (context.guild) {
+        await sendModLog({
+          guild: context.guild,
+          action: "Clear Messages",
+          moderator: isSlash(context) ? context.user : context.author,
+          details: `${deleted.size} pesan dihapus di #${channel.name}`,
+          color: 0x64748b,
+        });
+      }
     } catch (err) {
       await reply(context, { content: `Something went wrong... ${err}`, ephemeral: true });
     }

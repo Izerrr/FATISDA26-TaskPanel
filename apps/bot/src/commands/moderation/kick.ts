@@ -2,6 +2,7 @@ import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.
 import { Command } from "../../types.js";
 import { getAuthor, getStringArg, reply } from "../../lib/context.js";
 import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+import { sendModLog } from "../../lib/modLog.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 
 const command: Command = {
@@ -57,6 +58,14 @@ const command: Command = {
       .setTimestamp();
 
     await reply(context, { embeds: [embed] });
+    await sendModLog({
+      guild: targetMember.guild,
+      action: "Kick Member",
+      moderator: author,
+      target: targetMember.user,
+      reason,
+      color: 0xf97316,
+    });
   },
 };
 

@@ -1,8 +1,9 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getAuthor, isSlash, reply } from "../../lib/context.js";
+import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
 import { clearWarnings, getWarnings } from "../../lib/warnings.js";
+import { sendModLog } from "../../lib/modLog.js";
 
 const command: Command = {
   name: "deletewarns",
@@ -38,14 +39,24 @@ const command: Command = {
       return;
     }
 
-    const warnings = getWarnings(guild.id, userTarget.id);
+    await deferReply(context);
+
+    const warnings = await getWarnings(guild.id, userTarget.id);
     if (warnings.length === 0) {
       await reply(context, { content: `**${userTarget.username} has no warnings**` });
       return;
     }
 
-    clearWarnings(guild.id, userTarget.id);
+    await clearWarnings(guild.id, userTarget.id);
     await reply(context, { content: `✅ Cleared all warnings for **${userTarget.username}**` });
+    await sendModLog({
+      guild,
+      action: "Clear Warnings",
+      moderator: author,
+      target: userTarget,
+      details: `${warnings.length} riwayat warning dihapus`,
+      color: 0x10b981,
+    });
   },
 };
 

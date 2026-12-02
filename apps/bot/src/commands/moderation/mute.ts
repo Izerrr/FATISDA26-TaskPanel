@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { getAuthor, getStringArg, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+import { sendModLog } from "../../lib/modLog.js";
 
 const MAX_TIMEOUT_MS = 28 * 24 * 60 * 60 * 1000;
 
@@ -60,6 +61,15 @@ const command: Command = {
       await memberTarget.timeout(msVal, reason);
       await reply(context, {
         content: `🔇 <@${memberTarget.user.id}> telah di-timeout selama **${ms(msVal)}**.\n📝 Alasan: ${reason}`,
+      });
+      await sendModLog({
+        guild: memberTarget.guild,
+        action: "Mute (Timeout) Member",
+        moderator: author,
+        target: memberTarget.user,
+        reason,
+        details: `Durasi: ${ms(msVal)}`,
+        color: 0xf59e0b,
       });
     } catch {
       await reply(context, { content: "❌ Gagal menerapkan timeout ke member tersebut.", ephemeral: true });

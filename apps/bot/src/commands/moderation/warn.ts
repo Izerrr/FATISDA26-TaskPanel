@@ -1,8 +1,9 @@
 import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getAuthor, getStringArg, isSlash, reply } from "../../lib/context.js";
+import { deferReply, getAuthor, getStringArg, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
 import { addWarning } from "../../lib/warnings.js";
+import { sendModLog } from "../../lib/modLog.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 
 const command: Command = {
@@ -38,11 +39,13 @@ const command: Command = {
       return;
     }
 
+    await deferReply(context);
+
     const reason = getStringArg(context, args, "reason", 1) ?? "No reason provided";
-    const warnings = addWarning(guild.id, targetUser.id, {
+    const warnings = await addWarning(guild.id, targetUser.id, {
       reason,
       by: author.tag,
-      date: new Date().toLocaleDateString(),
+      date: new Date().toLocaleDateString("id-ID"),
     });
 
     const embed = new EmbedBuilder()
@@ -59,6 +62,15 @@ const command: Command = {
       .setTimestamp();
 
     await reply(context, { embeds: [embed] });
+    await sendModLog({
+      guild,
+      action: "Warn Member",
+      moderator: author,
+      target: targetUser,
+      reason,
+      details: `Total warnings saat ini: ${warnings.length}`,
+      color: 0xf59e0b,
+    });
   },
 };
 

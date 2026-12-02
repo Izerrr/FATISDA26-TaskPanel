@@ -1,4 +1,12 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  SlashCommandBuilder,
+  StringSelectMenuBuilder,
+  type MessageActionRowComponentBuilder,
+} from "discord.js";
 import { Command, Kelas, TaskStatus } from "../../types.js";
 import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
@@ -152,7 +160,7 @@ const command: Command = {
       const tasks = filteredTasks.slice(0, 12);
       const totalCount = filteredTasks.length;
 
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+      const buttonRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setLabel("Buka TaskPanel Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/tasks`),
       );
 
@@ -164,7 +172,7 @@ const command: Command = {
           .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
           .setTimestamp();
 
-        await reply(context, { embeds: [emptyEmbed], components: [row] });
+        await reply(context, { embeds: [emptyEmbed], components: [buttonRow] });
         return;
       }
 
@@ -210,7 +218,20 @@ const command: Command = {
         });
       }
 
-      await reply(context, { embeds: [embed], components: [row] });
+      const selectMenu = new StringSelectMenuBuilder()
+        .setCustomId("tugas:select")
+        .setPlaceholder("⚡ Pilih tugas untuk update status / cek subtugas...")
+        .addOptions(
+          tasks.slice(0, 25).map((t) => ({
+            label: t.title.slice(0, 95),
+            description: `${t.course?.code ?? "Umum"} • ${t.effectiveStatus}`.slice(0, 95),
+            value: t.id,
+          })),
+        );
+
+      const selectRow = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(selectMenu);
+
+      await reply(context, { embeds: [embed], components: [selectRow, buttonRow] });
     } catch (error) {
       console.error("[Command /tugas]", error);
       await reply(context, {

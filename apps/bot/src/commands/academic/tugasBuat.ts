@@ -1,11 +1,11 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder, User } from "discord.js";
 import { Command, Kelas, Prodi, TaskScope } from "../../types.js";
 import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
 import { parseWibDeadline } from "../../lib/dateParser.js";
 import {
-  findBotUser,
+  ensureBotUser,
   hasTaskPanelPrivilege,
   memberHasDiscordAdminPerm,
   resolveOrCreateCourse,
@@ -21,9 +21,7 @@ const command: Command = {
     .addStringOption((opt) =>
       opt.setName("judul").setDescription("Judul tugas (contoh: Tugas 2 Analisis Algoritma)").setRequired(true),
     )
-    .addStringOption((opt) =>
-      opt.setName("matkul").setDescription("Nama atau kode mata kuliah").setRequired(true),
-    )
+    .addStringOption((opt) => opt.setName("matkul").setDescription("Nama atau kode mata kuliah").setRequired(true))
     .addStringOption((opt) =>
       opt
         .setName("deadline")
@@ -67,18 +65,29 @@ const command: Command = {
     )
     .addStringOption((opt) =>
       opt.setName("deskripsi").setDescription("Instruksi atau catatan pengumpulan tugas (opsional)").setRequired(false),
-    ),
+    )
+    .addUserOption((opt) => opt.setName("anggota1").setDescription("Anggota kelompok 1 (khusus scope GROUP)").setRequired(false))
+    .addUserOption((opt) => opt.setName("anggota2").setDescription("Anggota kelompok 2 (khusus scope GROUP)").setRequired(false))
+    .addUserOption((opt) => opt.setName("anggota3").setDescription("Anggota kelompok 3 (khusus scope GROUP)").setRequired(false))
+    .addUserOption((opt) => opt.setName("anggota4").setDescription("Anggota kelompok 4 (khusus scope GROUP)").setRequired(false)),
 
   async run(_client, context, args) {
     const author = getAuthor(context);
 
     await deferReply(context);
 
-    const dbUser = await findBotUser(author.id);
-    const hasPrivilege = memberHasDiscordAdminPerm(context.member) || hasTaskPanelPrivilege(dbUser?.roles);
+    const hasDiscordAdmin = memberHasDiscordAdminPerm(context.member);
+    const dbUser = await ensureBotUser(author, { isPrivileged: hasDiscordAdmin });
+    const hasPrivilege = hasDiscordAdmin || hasTaskPanelPrivilege(dbUser.roles);
 
     const requestedScope = isSlash(context) ? (context.options.getString("scope") as TaskScope | null) : null;
-    const scope: TaskScope = requestedScope ?? (hasPrivilege ? "CLASS" : "PERSONAL");
+    const mentionedUsers: User[] = isSlash(context)
+      ? (["anggota1", "anggota2", "anggota3", "anggota4"] as const)
+          .map((key) => context.options.getUser(key))
+          .filter((u): u is User => Boolean(u && !u.bot && u.id !== author.id))
+      : Array.from(context.mentions.users.values()).filter((u) => !u.bot && u.id !== author.id);
+
+    const scope: TaskScope = requestedScope ?? (mentionedUsers.length > 0 ? "GROUP" : hasPrivilege ? "CLASS" : "PERSONAL");
 
     if (scope === "CLASS" && !hasPrivilege) {
       await reply(context, {
@@ -120,8 +129,8 @@ const command: Command = {
       return;
     }
 
-    const targetProdi: Prodi = prodiOpt || dbUser?.prodi || "INFORMATIKA";
-    const targetKelas: Kelas | null = (kelasOpt || dbUser?.kelas || null) as Kelas | null;
+    const targetProdi: Prodi = prodiOpt || dbUser.prodi || "INFORMATIKA";
+    const targetKelas: Kelas | null = (kelasOpt || dbUser.kelas || null) as Kelas | null;
 
     try {
       const targetGuildId = context.guildId || process.env.DISCORD_GUILD_ID || "1547427568599302287";
@@ -133,20 +142,25 @@ const command: Command = {
 
       const matchedCourse = await resolveOrCreateCourse(matkulInput, targetProdi, targetKelas);
 
-      let creatorId = dbUser?.id ?? author.id;
-      if (!dbUser) {
-        const createdUser = await prisma.user.create({
-          data: {
-            id: author.id,
-            discordId: author.id,
-            username: author.username,
-            prodi: targetProdi,
-            kelas: targetKelas,
-            roles: hasPrivilege ? ["PJ_KELAS"] : ["STUDENT"],
-          },
-        });
-        creatorId = createdUser.id;
-      }
+      const uniqueTeammateUsers = Array.from(new Map(mentionedUsers.map((u) => [u.id, u])).values());
+      const resolvedTeammates =
+        scope === "GROUP"
+          ? await Promise.all(
+              uniqueTeammateUsers.map((u) =>
+                ensureBotUser(u, { prodi: targetProdi, kelas: targetKelas }),
+              ),
+            )
+          : [];
+
+      const memberCreates =
+        scope === "GROUP"
+          ? [
+              { userId: dbUser.id, role: "LEADER" },
+              ...resolvedTeammates
+                .filter((m) => m.id !== dbUser.id)
+                .map((m) => ({ userId: m.id, role: "MEMBER" })),
+            ]
+          : [];
 
       const newTask = await prisma.task.create({
         data: {
@@ -158,15 +172,9 @@ const command: Command = {
           prodi: targetProdi,
           kelas: targetKelas,
           courseId: matchedCourse?.id || null,
-          createdById: creatorId,
+          createdById: dbUser.id,
           dueDate: parsedDueDate,
-          ...(scope === "GROUP"
-            ? {
-                members: {
-                  create: { userId: creatorId, role: "LEADER" },
-                },
-              }
-            : {}),
+          ...(memberCreates.length > 0 ? { members: { create: memberCreates } } : {}),
         },
         include: {
           course: true,
@@ -174,11 +182,27 @@ const command: Command = {
         },
       });
 
+      if (scope === "GROUP" && resolvedTeammates.length > 0) {
+        await prisma.notification
+          .createMany({
+            data: resolvedTeammates
+              .filter((m) => m.id !== dbUser.id)
+              .map((m) => ({
+                userId: m.id,
+                type: "GROUP_INVITE",
+                title: "Undangan Tugas Kelompok Baru",
+                body: `${author.username} menambahkanmu ke tugas kelompok "${newTask.title}"`,
+                href: "/dashboard/tasks?scope=GROUP",
+              })),
+          })
+          .catch(() => {});
+      }
+
       await prisma.taskActivity
         .create({
           data: {
             taskId: newTask.id,
-            userId: creatorId,
+            userId: dbUser.id,
             action: "CREATED",
             newValue: `Dibuat via Discord (${scope})`,
           },
@@ -187,11 +211,12 @@ const command: Command = {
 
       const dueTimestamp = Math.floor(parsedDueDate.getTime() / 1000);
       const courseStr = newTask.course ? `\`${newTask.course.code}\` ${newTask.course.name}` : matkulInput.trim();
+      const memberTags = uniqueTeammateUsers.map((u) => `<@${u.id}>`).join(", ");
       const scopeLabel =
         scope === "CLASS"
           ? `${targetProdi} (Kelas ${newTask.kelas ?? "Semua"})`
           : scope === "GROUP"
-            ? "Tugas Kelompok (bisa atur anggota di Web)"
+            ? `Tugas Kelompok (${1 + uniqueTeammateUsers.length} anggota)`
             : "Tugas Personal";
 
       const embed = new EmbedBuilder()
@@ -212,6 +237,7 @@ const command: Command = {
             value: `<t:${dueTimestamp}:F> (<t:${dueTimestamp}:R>)`,
             inline: false,
           },
+          ...(memberTags ? [{ name: "👥 Anggota Kelompok", value: `<@${author.id}>, ${memberTags}`, inline: false }] : []),
           ...(newTask.description ? [{ name: "📝 Catatan / Deskripsi", value: newTask.description }] : []),
         )
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })

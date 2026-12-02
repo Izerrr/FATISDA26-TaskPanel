@@ -2,6 +2,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { getAuthor, reply } from "../../lib/context.js";
 import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+import { sendModLog } from "../../lib/modLog.js";
 
 const command: Command = {
   name: "unmute",
@@ -37,6 +38,13 @@ const command: Command = {
     try {
       await memberTarget.timeout(null, `Unmute oleh ${author.tag}`);
       await reply(context, { content: `🔊 Timeout untuk <@${memberTarget.user.id}> telah dilepas.` });
+      await sendModLog({
+        guild: memberTarget.guild,
+        action: "Unmute Member",
+        moderator: author,
+        target: memberTarget.user,
+        color: 0x10b981,
+      });
     } catch {
       await reply(context, { content: "❌ Gagal melepas timeout member tersebut.", ephemeral: true });
     }
