@@ -77,8 +77,10 @@ const command: Command = {
       channelSummary = `• Notifier Prodi: **${prodiReady}/${chAudit.prodiSlots.length}**\n• Fitur Utama: **${reqReady}/${reqSlots.length}**`;
 
       const permReady = roleAudit.permissionRoles.filter((r) => Boolean(r.id)).length;
-      const mentionReady = roleAudit.mentionTargets.filter((m) => Boolean(m.id)).length;
-      roleSummary = `• Jabatan: **${permReady}/${roleAudit.permissionRoles.length}**\n• Mention Rombel: **${mentionReady}/${roleAudit.mentionTargets.length}**`;
+      const prodiRoleReady = roleAudit.prodiRoles.filter((r) => Boolean(r.id)).length;
+      const requiredKelas = roleAudit.kelasRoles.filter((k) => !k.optional);
+      const kelasReady = requiredKelas.filter((k) => Boolean(k.id)).length;
+      roleSummary = `• Jabatan: **${permReady}/${roleAudit.permissionRoles.length}**\n• Prodi: **${prodiRoleReady}/${roleAudit.prodiRoles.length}** | Kelas: **${kelasReady}/${requiredKelas.length}**`;
 
       const me = context.guild.members.me ?? (await context.guild.members.fetchMe().catch(() => null));
       if (me) {

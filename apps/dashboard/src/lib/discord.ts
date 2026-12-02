@@ -262,11 +262,26 @@ function mappedProdi(discordRoles: string[], dbRoles?: BotRolesConfig): Prodi | 
     return "SAINS_DATA";
   }
 
+  const universalKelasIds = new Set(
+    [
+      ...Object.values(dbRoles?.kelas ?? {}),
+      getRoleId("DISCORD_ROLE_KELAS_A"),
+      getRoleId("DISCORD_ROLE_KELAS_B"),
+      getRoleId("DISCORD_ROLE_KELAS_C"),
+      getRoleId("DISCORD_ROLE_KELAS_D"),
+      getRoleId("DISCORD_ROLE_KELAS_E"),
+    ].filter((id): id is string => Boolean(id?.trim())),
+  );
+  const inferred = new Set<Prodi>();
   for (const [key, roleId] of Object.entries(dbRoles?.prodiKelas ?? {})) {
-    if (!roleId?.trim() || !discordRoles.includes(roleId.trim())) continue;
-    if (key.startsWith("INFORMATIKA_PSDKU_KEBUMEN_")) return "INFORMATIKA_PSDKU_KEBUMEN";
-    if (key.startsWith("INFORMATIKA_")) return "INFORMATIKA";
-    if (key.startsWith("SAINS_DATA_")) return "SAINS_DATA";
+    const cleanId = roleId?.trim();
+    if (!cleanId || universalKelasIds.has(cleanId) || !discordRoles.includes(cleanId)) continue;
+    if (key.startsWith("INFORMATIKA_PSDKU_KEBUMEN_")) inferred.add("INFORMATIKA_PSDKU_KEBUMEN");
+    else if (key.startsWith("INFORMATIKA_")) inferred.add("INFORMATIKA");
+    else if (key.startsWith("SAINS_DATA_")) inferred.add("SAINS_DATA");
+  }
+  if (inferred.size === 1) {
+    return Array.from(inferred)[0];
   }
 
   return null;

@@ -30,18 +30,35 @@ describe("roles config & mappers", () => {
     assert.deepEqual(mapDiscordMemberRoles([], false, sampleCfg), ["STUDENT"]);
   });
 
-  it("maps Prodi and Kelas from direct and combined prodiKelas roles", () => {
+  it("maps Prodi and Kelas from universal or combined roles without misinferring shared class roles", () => {
     assert.equal(mapDiscordMemberProdi(["role_sd"], sampleCfg), "SAINS_DATA");
-    // Infer Prodi from combined role even if generic Prodi role isn't attached
+    // Universal Kelas role alone must NOT guess Prodi even if mistakenly aliased in prodiKelas
+    const sharedLeakCfg = resolveEffectiveRolesConfig(
+      {
+        kelas: { A: "role_kls_a" },
+        prodiKelas: { INFORMATIKA_A: "role_kls_a" },
+      },
+      {} as NodeJS.ProcessEnv,
+    );
+    assert.equal(mapDiscordMemberProdi(["role_kls_a"], sharedLeakCfg), null);
     assert.equal(mapDiscordMemberProdi(["role_if_b"], sampleCfg), "INFORMATIKA");
     assert.equal(mapDiscordMemberKelas(["role_if_b"], sampleCfg), "B");
     assert.equal(mapDiscordMemberKelas(["role_kls_a"], sampleCfg), "A");
   });
 
-  it("prefers Prodi-specific class role when resolving notifier mention", () => {
+  it("uses universal Kelas role across prodis and honors optional explicit overrides", () => {
+    const universalOnlyCfg = resolveEffectiveRolesConfig(
+      { kelas: { A: "role_kls_a", B: "role_kls_b" } },
+      {} as NodeJS.ProcessEnv,
+    );
+    assert.equal(resolveMentionRoleFromConfig(universalOnlyCfg, "INFORMATIKA", "A"), "role_kls_a");
+    assert.equal(resolveMentionRoleFromConfig(universalOnlyCfg, "SAINS_DATA", "A"), "role_kls_a");
+    assert.equal(resolveMentionRoleFromConfig(universalOnlyCfg, "INFORMATIKA_PSDKU_KEBUMEN", "A"), "role_kls_a");
+
     assert.equal(resolveMentionRoleFromConfig(sampleCfg, "INFORMATIKA", "B"), "role_if_b");
-    // Falls back to shared Kelas role when no combined Prodi+Kelas role exists
+    assert.equal(resolveMentionRoleFromConfig(sampleCfg, "SAINS_DATA", "A"), "role_sd_a");
     assert.equal(resolveMentionRoleFromConfig(sampleCfg, "INFORMATIKA", "A"), "role_kls_a");
+    assert.equal(resolveMentionRoleFromConfig(sampleCfg, "INFORMATIKA_PSDKU_KEBUMEN", "A"), "role_kls_a");
     assert.equal(resolveMentionRoleFromConfig(sampleCfg, "INFORMATIKA", "C"), null);
   });
 });

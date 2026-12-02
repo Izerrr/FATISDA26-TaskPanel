@@ -166,6 +166,30 @@ export async function updateGuildRoleSlot(
   return current;
 }
 
+export async function clearProdiKelasOverrides(
+  guildId: string,
+  updatedById?: string,
+): Promise<GuildRolesConfig> {
+  const current = await getGuildRolesConfig(guildId);
+  delete current.prodiKelas;
+
+  await prisma.systemSetting.upsert({
+    where: { key: configKey(guildId) },
+    create: {
+      key: configKey(guildId),
+      value: JSON.stringify(current),
+      description: `Konfigurasi role ID bot untuk guild ${guildId}`,
+      updatedById: updatedById ?? null,
+    },
+    update: {
+      value: JSON.stringify(current),
+      updatedById: updatedById ?? null,
+    },
+  });
+
+  return current;
+}
+
 export function hasEffectiveRoleMappings(cfg: EffectiveRolesConfig): boolean {
   return Boolean(cfg.admin || cfg.ketuaAngkatan || cfg.pjKelas || cfg.pjMatkul);
 }
@@ -196,12 +220,17 @@ export function mapDiscordMemberProdi(discordRoles: string[], cfg: EffectiveRole
     return "SAINS_DATA";
   }
 
-  // Fallback: infer Prodi from combined prodi-class role (e.g. INFORMATIKA_A)
+  // Fallback only for truly dedicated prodi+class roles (never shared universal Kelas A..E roles)
+  const universalKelasIds = new Set(Object.values(cfg.kelas).filter((id): id is string => Boolean(id)));
+  const inferred = new Set<Prodi>();
   for (const [key, roleId] of Object.entries(cfg.prodiKelas)) {
-    if (!roleId || !discordRoles.includes(roleId)) continue;
-    if (key.startsWith("INFORMATIKA_PSDKU_KEBUMEN_")) return "INFORMATIKA_PSDKU_KEBUMEN";
-    if (key.startsWith("INFORMATIKA_")) return "INFORMATIKA";
-    if (key.startsWith("SAINS_DATA_")) return "SAINS_DATA";
+    if (!roleId || universalKelasIds.has(roleId) || !discordRoles.includes(roleId)) continue;
+    if (key.startsWith("INFORMATIKA_PSDKU_KEBUMEN_")) inferred.add("INFORMATIKA_PSDKU_KEBUMEN");
+    else if (key.startsWith("INFORMATIKA_")) inferred.add("INFORMATIKA");
+    else if (key.startsWith("SAINS_DATA_")) inferred.add("SAINS_DATA");
+  }
+  if (inferred.size === 1) {
+    return Array.from(inferred)[0];
   }
 
   return null;
@@ -299,15 +328,20 @@ export async function resolveAllRoleAudit(guild: Guild) {
     label: `Kelas ${k}`,
     id: effective.kelas[k],
     fromDb: Boolean(dbCfg.kelas?.[k]),
+    optional: k === "E",
   }));
 
-  const mentionTargets = await Promise.all(
-    MENTION_CLASS_TARGETS.map(async (t) => ({
+  const explicitOverrides = MENTION_CLASS_TARGETS.map((t) => {
+    const key = `${t.prodi}_${t.kelas}`;
+    const specificId = effective.prodiKelas[key];
+    if (!specificId) return null;
+    return {
+      key,
       label: t.label,
-      id: await resolveMentionRoleId(t.prodi, t.kelas, guild.id, guild),
-      fromDb: Boolean(dbCfg.prodiKelas?.[`${t.prodi}_${t.kelas}`]),
-    })),
-  );
+      id: specificId,
+      fromDb: Boolean(dbCfg.prodiKelas?.[key]),
+    };
+  }).filter((item): item is { key: string; label: string; id: string; fromDb: boolean } => item !== null);
 
-  return { permissionRoles, prodiRoles, kelasRoles, mentionTargets, effective };
+  return { permissionRoles, prodiRoles, kelasRoles, explicitOverrides, effective };
 }

@@ -3,7 +3,7 @@ import { Command, Kelas, Prodi } from "../../types.js";
 import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 import { requirePermissions } from "../../lib/moderation.js";
-import { GuildRoleSlot, resolveAllRoleAudit, updateGuildRoleSlot } from "../../lib/roles.js";
+import { clearProdiKelasOverrides, GuildRoleSlot, resolveAllRoleAudit, updateGuildRoleSlot } from "../../lib/roles.js";
 import { syncAllGuildMembers } from "../../lib/sync.js";
 
 const command: Command = {
@@ -33,8 +33,8 @@ const command: Command = {
               { name: "Role Prodi Informatika", value: "informatika" },
               { name: "Role Prodi Sains Data", value: "sainsData" },
               { name: "Role Prodi PSDKU Kebumen", value: "psdkuKebumen" },
-              { name: "Role Kelas Umum (isi opsi kelas)", value: "kelas" },
-              { name: "Role Mention Prodi+Kelas (isi prodi & kelas)", value: "prodiKelas" },
+              { name: "Role Kelas Universal (isi opsi kelas)", value: "kelas" },
+              { name: "Override Khusus Prodi+Kelas (opsional)", value: "prodiKelas" },
             ),
         )
         .addRoleOption((opt) =>
@@ -43,7 +43,7 @@ const command: Command = {
         .addStringOption((opt) =>
           opt
             .setName("prodi")
-            .setDescription("Khusus untuk Role Mention Prodi+Kelas")
+            .setDescription("Hanya untuk Override Khusus Prodi+Kelas")
             .setRequired(false)
             .addChoices(
               { name: "Informatika", value: "INFORMATIKA" },
@@ -54,7 +54,7 @@ const command: Command = {
         .addStringOption((opt) =>
           opt
             .setName("kelas")
-            .setDescription("Wajib untuk Role Kelas Umum atau Prodi+Kelas")
+            .setDescription("Wajib untuk Role Kelas Universal atau Override")
             .setRequired(false)
             .addChoices(
               { name: "Kelas A", value: "A" },
@@ -82,14 +82,14 @@ const command: Command = {
               { name: "Role Prodi Informatika", value: "informatika" },
               { name: "Role Prodi Sains Data", value: "sainsData" },
               { name: "Role Prodi PSDKU Kebumen", value: "psdkuKebumen" },
-              { name: "Role Kelas Umum (isi opsi kelas)", value: "kelas" },
-              { name: "Role Mention Prodi+Kelas (isi prodi & kelas)", value: "prodiKelas" },
+              { name: "Role Kelas Universal (isi opsi kelas)", value: "kelas" },
+              { name: "Override Khusus Prodi+Kelas (opsional)", value: "prodiKelas" },
             ),
         )
         .addStringOption((opt) =>
           opt
             .setName("prodi")
-            .setDescription("Khusus untuk Role Mention Prodi+Kelas")
+            .setDescription("Hanya untuk Override Khusus Prodi+Kelas")
             .setRequired(false)
             .addChoices(
               { name: "Informatika", value: "INFORMATIKA" },
@@ -100,7 +100,7 @@ const command: Command = {
         .addStringOption((opt) =>
           opt
             .setName("kelas")
-            .setDescription("Wajib untuk Role Kelas Umum atau Prodi+Kelas")
+            .setDescription("Pilih kelas (kosongkan jika reset semua Override)")
             .setRequired(false)
             .addChoices(
               { name: "Kelas A", value: "A" },
@@ -131,19 +131,25 @@ const command: Command = {
 
       if (tipe === "kelas") {
         if (!kelas) {
-          await reply(context, { content: "❌ Untuk tipe `Role Kelas Umum`, wajib pilih opsi `kelas`.", ephemeral: true });
-          return;
-        }
-        await updateGuildRoleSlot(guild.id, `kelas:${kelas}`, pickedRole?.id ?? null, author.id);
-      } else if (tipe === "prodiKelas") {
-        if (!prodi || !kelas) {
           await reply(context, {
-            content: "❌ Untuk tipe `Role Mention Prodi+Kelas`, wajib pilih opsi `prodi` dan `kelas`.",
+            content: "❌ Untuk tipe `Role Kelas Universal`, wajib pilih opsi `kelas`.",
             ephemeral: true,
           });
           return;
         }
-        await updateGuildRoleSlot(guild.id, `prodiKelas:${prodi}:${kelas}`, pickedRole?.id ?? null, author.id);
+        await updateGuildRoleSlot(guild.id, `kelas:${kelas}`, pickedRole?.id ?? null, author.id);
+      } else if (tipe === "prodiKelas") {
+        if (sub === "reset" && (!prodi || !kelas)) {
+          await clearProdiKelasOverrides(guild.id, author.id);
+        } else if (!prodi || !kelas) {
+          await reply(context, {
+            content: "❌ Untuk tipe `Override Khusus Prodi+Kelas`, pilih `prodi` dan `kelas`.",
+            ephemeral: true,
+          });
+          return;
+        } else {
+          await updateGuildRoleSlot(guild.id, `prodiKelas:${prodi}:${kelas}`, pickedRole?.id ?? null, author.id);
+        }
       } else {
         await updateGuildRoleSlot(guild.id, tipe as GuildRoleSlot, pickedRole?.id ?? null, author.id);
       }
@@ -158,9 +164,9 @@ const command: Command = {
       return;
     }
 
-    const { permissionRoles, prodiRoles, kelasRoles, mentionTargets } = await resolveAllRoleAudit(guild);
-    const fmt = (id: string | null, fromDb = false) => {
-      if (!id) return "❌ *Belum diatur*";
+    const { permissionRoles, prodiRoles, kelasRoles, explicitOverrides } = await resolveAllRoleAudit(guild);
+    const fmt = (id: string | null, fromDb = false, optional = false) => {
+      if (!id) return optional ? "➖ *Opsional (belum diatur)*" : "❌ *Belum diatur*";
       const role = guild.roles.cache.get(id);
       const dbTag = fromDb ? " *(DB)*" : "";
       return role ? `✅ <@&${id}> (\`${id}\`)${dbTag}` : `⚠️ \`${id}\` *(tidak ditemukan)*`;
@@ -171,7 +177,7 @@ const command: Command = {
       .setTitle(`🎭 Audit Role ID Bot — ${guild.name}`)
       .setColor(BRAND_COLOR)
       .setDescription(
-        "Mapping ini dipakai untuk sinkronisasi jabatan Web/Bot & mention kelas pada **Notifier per Prodi**.\nGunakan `/role-setup set` untuk mengatur tanpa edit `.env`.",
+        "Notifier memakai arsitektur **1 Channel per Prodi + Role Kelas Universal** (`@Kelas A..E`).\nGunakan `/role-setup set` untuk menyimpan perubahan langsung ke database tanpa edit `.env`.",
       )
       .addFields(
         {
@@ -180,23 +186,26 @@ const command: Command = {
           inline: false,
         },
         {
-          name: "🎓 Role Prodi",
+          name: "🎓 Role Prodi (Sinkronisasi Prodi)",
           value: prodiRoles.map((r) => `• **${r.label}:** ${fmt(r.id, r.fromDb)}`).join("\n"),
           inline: false,
         },
         {
-          name: "🏫 Role Kelas Umum (Fallback)",
-          value: kelasRoles.map((r) => `• **${r.label}:** ${fmt(r.id, r.fromDb)}`).join("\n"),
-          inline: false,
-        },
-        {
-          name: "📢 Target Mention Notifier per Rombel",
-          value: mentionTargets.map((m) => `• **${m.label}:** ${fmt(m.id, m.fromDb)}`).join("\n"),
+          name: "🏫 Role Kelas Universal (Lintas Prodi & Tag Notifier)",
+          value: kelasRoles.map((r) => `• **${r.label}:** ${fmt(r.id, r.fromDb, r.optional)}`).join("\n"),
           inline: false,
         },
       )
       .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
       .setTimestamp();
+
+    if (explicitOverrides.length > 0) {
+      embed.addFields({
+        name: "🔀 Override Khusus Prodi+Kelas (Opsional)",
+        value: explicitOverrides.map((m) => `• **${m.label}:** ${fmt(m.id, m.fromDb)}`).join("\n"),
+        inline: false,
+      });
+    }
 
     await reply(context, { embeds: [embed], ephemeral: true });
   },
