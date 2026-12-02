@@ -17,14 +17,22 @@ const DAY_NAMES: Record<number, string> = {
   7: "Minggu",
 };
 
+const NUMBER_EMOJIS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"];
+
+function formatDotTime(time: string): string {
+  return time.trim().replace(":", ".");
+}
+
+type BroadcastTone = "casual_en" | "formal_id" | "concise";
+
 const command: Command = {
   name: "broadcast",
   aliases: ["wa", "reminder-wa"],
   category: "academic",
-  description: "Buat template reminder perkuliahan WhatsApp dan kirim langsung via WhatsApp Web",
+  description: "Buat template reminder perkuliahan WhatsApp yang siap salin",
   data: new SlashCommandBuilder()
     .setName("broadcast")
-    .setDescription("Buat template reminder perkuliahan WhatsApp dan kirim langsung via WhatsApp Web")
+    .setDescription("Buat template reminder perkuliahan WhatsApp sesuai format TaskPanel Web")
     .addStringOption((opt) =>
       opt
         .setName("hari")
@@ -66,6 +74,17 @@ const command: Command = {
     )
     .addStringOption((opt) =>
       opt
+        .setName("gaya")
+        .setDescription("Gaya bahasa template WhatsApp")
+        .setRequired(false)
+        .addChoices(
+          { name: "Casual English (Default PJ)", value: "casual_en" },
+          { name: "Formal Bahasa Indonesia", value: "formal_id" },
+          { name: "Super Ringkas", value: "concise" },
+        ),
+    )
+    .addStringOption((opt) =>
+      opt
         .setName("agama")
         .setDescription("Filter matkul Agama (default: Islam)")
         .setRequired(false)
@@ -80,20 +99,18 @@ const command: Command = {
         ),
     )
     .addStringOption((opt) =>
-      opt
-        .setName("catatan")
-        .setDescription("Catatan tambahan dari PJ / Pengurus kelas untuk dicantumkan di pesan")
-        .setRequired(false),
+      opt.setName("catatan").setDescription("Catatan tambahan PJ / Pengurus kelas").setRequired(false),
     ),
 
   async run(_client, context, args) {
     const authorId = isSlash(context) ? context.user.id : context.author.id;
 
-    let hariOpt = isSlash(context) ? (context.options.getString("hari") ?? "TOMORROW") : args[0]?.toUpperCase() || "TOMORROW";
-    let kelasOpt = isSlash(context) ? (context.options.getString("kelas") as Kelas | null) : (args[1]?.toUpperCase() as Kelas | null);
-    let prodiOpt = isSlash(context) ? (context.options.getString("prodi") as Prodi | null) : null;
+    const hariOpt = isSlash(context) ? (context.options.getString("hari") ?? "TOMORROW") : args[0]?.toUpperCase() || "TOMORROW";
+    const kelasOpt = isSlash(context) ? (context.options.getString("kelas") as Kelas | null) : (args[1]?.toUpperCase() as Kelas | null);
+    const prodiOpt = isSlash(context) ? (context.options.getString("prodi") as Prodi | null) : null;
+    const toneOpt = (isSlash(context) ? (context.options.getString("gaya") as BroadcastTone | null) : null) ?? "casual_en";
     const agamaOpt = isSlash(context) ? context.options.getString("agama") : null;
-    let noteOpt = isSlash(context) ? context.options.getString("catatan") : args.slice(2).join(" ");
+    const noteOpt = isSlash(context) ? context.options.getString("catatan") : args.slice(2).join(" ");
 
     await deferReply(context);
 
@@ -104,201 +121,222 @@ const command: Command = {
       const targetSemester = await getActiveSemester(dbUser?.semester);
       const examMode = await getExamModeConfig();
 
-      // Hitung hari target di WIB
-      const nowWib = new Date(Date.now() + 7 * 60 * 60 * 1000);
-      const currentJsDay = nowWib.getUTCDay(); // 0 = Minggu, 1 = Senin, ...
+      const WIB_MS = 7 * 60 * 60 * 1000;
+      const nowWib = new Date(Date.now() + WIB_MS);
+      const currentJsDay = nowWib.getUTCDay();
 
       let targetDayNumber = 1;
-      let targetDate = new Date(nowWib);
+      const targetWib = new Date(nowWib);
+      let isToday = false;
       let isTomorrow = true;
 
       if (hariOpt === "TODAY") {
+        isToday = true;
         isTomorrow = false;
         targetDayNumber = currentJsDay === 0 ? 7 : currentJsDay;
       } else if (hariOpt === "TOMORROW") {
+        isToday = false;
         isTomorrow = true;
         const tomorrowJsDay = (currentJsDay + 1) % 7;
         targetDayNumber = tomorrowJsDay === 0 ? 7 : tomorrowJsDay;
-        targetDate.setUTCDate(targetDate.getUTCDate() + 1);
+        targetWib.setUTCDate(targetWib.getUTCDate() + 1);
       } else {
         const parsed = parseInt(hariOpt, 10);
         if (!isNaN(parsed) && parsed >= 1 && parsed <= 7) {
           targetDayNumber = parsed;
-          isTomorrow = targetDayNumber === ((currentJsDay + 1) % 7 || 7);
-          // Set date offset relative to currentDay
-          const diffDays = (targetDayNumber - (currentJsDay === 0 ? 7 : currentJsDay) + 7) % 7;
-          targetDate.setUTCDate(targetDate.getUTCDate() + (diffDays === 0 ? 7 : diffDays));
+          const currentIso = currentJsDay === 0 ? 7 : currentJsDay;
+          const tomorrowIso = currentIso === 7 ? 1 : currentIso + 1;
+          isToday = targetDayNumber === currentIso;
+          isTomorrow = targetDayNumber === tomorrowIso;
+          const diffDays = (targetDayNumber - currentIso + 7) % 7;
+          targetWib.setUTCDate(targetWib.getUTCDate() + diffDays);
         }
       }
 
       const dayName = DAY_NAMES[targetDayNumber] || "Hari Ini";
-      const dateFormatted = targetDate.toLocaleDateString("id-ID", {
+      const dateFormatted = new Date(
+        Date.UTC(targetWib.getUTCFullYear(), targetWib.getUTCMonth(), targetWib.getUTCDate(), 12, 0, 0),
+      ).toLocaleDateString("id-ID", {
+        timeZone: "Asia/Jakarta",
         day: "numeric",
         month: "long",
         year: "numeric",
       });
 
-      // Target date range untuk check ujian & deadline tugas
-      const startOfDay = new Date(targetDate);
-      startOfDay.setUTCHours(0, 0, 0, 0);
-      const endOfDay = new Date(targetDate);
-      endOfDay.setUTCHours(23, 59, 59, 999);
+      const y = targetWib.getUTCFullYear();
+      const m = targetWib.getUTCMonth();
+      const d = targetWib.getUTCDate();
+      const dbStartDate = new Date(Date.UTC(y, m, d, 0, 0, 0, 0) - WIB_MS);
+      const dbEndDate = new Date(Date.UTC(y, m, d, 23, 59, 59, 999) - WIB_MS);
 
-      const dbStartDate = new Date(startOfDay.getTime() - 7 * 3600000);
-      const dbEndDate = new Date(endOfDay.getTime() - 7 * 3600000);
-
-      // 1. Ambil Jadwal Kuliah Reguler
-      const rawSchedules = await prisma.schedule.findMany({
-        where: {
-          prodi: targetProdi,
-          day: targetDayNumber,
-          semester: targetSemester,
-          kelas: targetKelas,
-        },
-        include: { course: true },
-        orderBy: { startTime: "asc" },
-      });
-
-      const schedules = rawSchedules.filter((s) => matchesAgamaCourse(s.courseName, agamaOpt));
-
-      // 2. Ambil Jadwal Ujian (jika ada pada hari itu)
-      const rawExams = await prisma.examSchedule.findMany({
-        where: {
-          prodi: targetProdi,
-          kelas: targetKelas,
-          semester: targetSemester,
-          date: {
-            gte: dbStartDate,
-            lte: dbEndDate,
+      const [rawSchedules, rawExams, tasksDueSoon] = await Promise.all([
+        prisma.schedule.findMany({
+          where: { prodi: targetProdi, day: targetDayNumber, semester: targetSemester, kelas: targetKelas },
+          include: { course: true },
+          orderBy: { startTime: "asc" },
+        }),
+        prisma.examSchedule.findMany({
+          where: { prodi: targetProdi, kelas: targetKelas, semester: targetSemester, date: { gte: dbStartDate, lte: dbEndDate } },
+          orderBy: { startTime: "asc" },
+        }),
+        prisma.task.findMany({
+          where: {
+            scope: "CLASS",
+            status: { in: ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW"] as TaskStatus[] },
+            prodi: targetProdi,
+            OR: [{ kelas: targetKelas }, { kelas: null }],
+            dueDate: { gte: dbStartDate, lte: new Date(dbEndDate.getTime() + 24 * 3600_000) },
           },
-        },
-        orderBy: { startTime: "asc" },
-      });
+          include: { course: true },
+          orderBy: { dueDate: "asc" },
+          take: 5,
+        }),
+      ]);
+
+      const filteredSchedules = rawSchedules.filter((s) => matchesAgamaCourse(s.courseName, agamaOpt));
+      const uniqueScheduleMap = new Map<string, (typeof rawSchedules)[number]>();
+      for (const s of filteredSchedules) {
+        const key = `${s.startTime}|${s.endTime}|${s.room ?? ""}|${s.courseName.toLowerCase().trim()}`;
+        if (!uniqueScheduleMap.has(key)) uniqueScheduleMap.set(key, s);
+      }
+      const schedules = Array.from(uniqueScheduleMap.values());
       const exams = rawExams.filter((e) => matchesAgamaCourse(e.courseName, agamaOpt));
 
-      // 3. Ambil Tugas Kelas yang tenggatnya pada hari target atau mendekati
-      const tasksDueSoon = await prisma.task.findMany({
-        where: {
-          scope: "CLASS",
-          status: { in: ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW"] as TaskStatus[] },
-          prodi: targetProdi,
-          OR: [{ kelas: targetKelas }, { kelas: null }],
-          dueDate: {
-            gte: dbStartDate,
-            lte: new Date(dbEndDate.getTime() + 24 * 3600000), // Termasuk H+1
-          },
-        },
-        include: { course: true },
-        orderBy: { dueDate: "asc" },
-        take: 5,
-      });
-
-      // Build Template Pesan WhatsApp
       const lines: string[] = [];
-      lines.push(`*Hello, Members of Class ${targetKelas}!* 👋🏻`);
-      lines.push(`How are u today? Hope you're doing well and ready for ${isTomorrow ? "tomorrow" : "today"}! ✨`);
-      lines.push("");
-      lines.push(`Berikut ini reminder kegiatan perkuliahan untuk *${dayName}, ${dateFormatted}*:`);
-      lines.push("");
 
-      // Ujian jika ada
+      if (toneOpt === "concise") {
+        const tagWhen = isToday ? "HARI INI" : isTomorrow ? "BESOK" : `${dayName.toUpperCase()} (${dateFormatted})`;
+        lines.push(`*[REMINDER KULIAH KELAS ${targetKelas} - ${tagWhen}]*`);
+        lines.push("");
+      } else if (toneOpt === "formal_id") {
+        lines.push(`Halo rekan-rekan *Kelas ${targetKelas}*! 👋🏻`);
+        lines.push("");
+        lines.push(`Sekadar mengingatkan jadwal kegiatan perkuliahan untuk *${dayName}, ${dateFormatted}*:`);
+        lines.push("");
+      } else {
+        lines.push(`*Hello, Members of Class ${targetKelas}!* 👋🏻`);
+        lines.push("");
+        lines.push(
+          isToday
+            ? "How are u today? Hope you're doing well and ready for today's class! ✨"
+            : `How are u today? Hope you're doing well and ready for ${isTomorrow ? "tomorrow" : `${dayName}, ${dateFormatted}`}! ✨`,
+        );
+        lines.push("");
+        lines.push(
+          isToday
+            ? `Just a little reminder, today (*${dayName}, ${dateFormatted}*) we have:`
+            : `Just a little reminder, ${isTomorrow ? "tomorrow" : `on *${dayName}, ${dateFormatted}*`} we have:`,
+        );
+        lines.push("");
+      }
+
       if (exams.length > 0) {
         lines.push(`🎯 *JADWAL UJIAN (${exams[0]?.type || "UTS/UAS"}):*`);
         exams.forEach((e, idx) => {
+          const badge = NUMBER_EMOJIS[idx] ?? `${idx + 1}.`;
           const bInfo = resolveCampusBuilding(e.room);
-          const bHint = bInfo?.name ? ` (${bInfo.name})` : "";
-          lines.push(`${idx + 1}. *${e.courseName}*`);
-          lines.push(`   ⏰ Jam: ${e.startTime} - ${e.endTime} WIB`);
-          lines.push(`   📍 Ruang: ${e.room}${bHint}`);
+          const roomHint = bInfo?.code !== "CAMPUS" && bInfo?.name ? `${e.room} (${bInfo.name})` : e.room;
+          lines.push(`${badge} 📚 *${e.courseName}*`);
+          lines.push(`⏰ ${formatDotTime(e.startTime)} - ${formatDotTime(e.endTime)} WIB`);
+          lines.push(`📍 ${roomHint || "TBA"}`);
+          if (idx < exams.length - 1) lines.push("");
         });
         lines.push("");
       }
 
-      // Perkuliahan reguler
       if (schedules.length > 0) {
-        lines.push(`📚 *Mata Kuliah:*`);
+        if (exams.length > 0) lines.push(`📚 *Jadwal Kuliah Reguler:*`);
         schedules.forEach((s, idx) => {
+          const badge = NUMBER_EMOJIS[idx] ?? `${idx + 1}.`;
           const courseName = s.course?.name || s.courseName;
           const bInfo = resolveCampusBuilding(s.room);
-          const bHint = bInfo?.name ? ` (${bInfo.name})` : "";
-          lines.push(`${idx + 1}. *${courseName}*`);
-          lines.push(`   ⏰ Jam: ${s.startTime} - ${s.endTime} WIB`);
-          lines.push(`   📍 Ruang: ${s.room || "-"}${bHint}`);
-          if (s.lecturer) lines.push(`   👨‍🏫 Dosen: ${s.lecturer}`);
+          const roomStr = s.room || "TBA";
+          const roomHint = bInfo?.code !== "CAMPUS" && bInfo?.name && !roomStr.toLowerCase().includes(bInfo.name.toLowerCase())
+            ? `${roomStr} (${bInfo.name})`
+            : roomStr;
+          lines.push(`${badge} 📚 *${courseName}*`);
+          lines.push(`⏰ ${formatDotTime(s.startTime)} - ${formatDotTime(s.endTime)} WIB`);
+          lines.push(`📍 ${roomHint}`);
+          if (s.lecturer) lines.push(`👨‍🏫 ${s.lecturer}`);
+          if (idx < schedules.length - 1) lines.push("");
         });
         lines.push("");
       } else if (exams.length === 0) {
-        lines.push(`🎉 *Tidak ada perkuliahan pada hari ini (Hari Libur).*`);
+        lines.push(`🎉 *Tidak ada jadwal perkuliahan pada hari ini.*`);
         lines.push("");
       }
 
-      // Tugas
       if (tasksDueSoon.length > 0) {
-        lines.push(`📌 *Tugas / Catatan Deadline:*`);
+        lines.push(toneOpt === "casual_en" ? `📝 *Task Reminder:*` : `📌 *Pengingat Tugas:*`);
         tasksDueSoon.forEach((t) => {
           const courseCode = t.course?.code ? `[${t.course.code}] ` : "";
           const dueStr = t.dueDate
             ? new Date(t.dueDate).toLocaleDateString("id-ID", {
+                timeZone: "Asia/Jakarta",
                 hour: "2-digit",
                 minute: "2-digit",
                 day: "numeric",
                 month: "short",
               })
             : "-";
-          lines.push(`• *${courseCode}${t.title}*`);
-          lines.push(`  Tenggat: ${dueStr} WIB`);
+          lines.push(`• *${courseCode}${t.title}* (Tenggat: ${dueStr} WIB)`);
         });
         lines.push("");
       }
 
-      // Catatan tambahan jika ada
       if (noteOpt && noteOpt.trim()) {
-        lines.push(`📢 *Pengumuman / Catatan PJ:*`);
-        lines.push(`${noteOpt.trim()}`);
+        lines.push(`📢 *Catatan PJ / Pengurus:*`);
+        lines.push(noteOpt.trim());
         lines.push("");
       }
 
       if (examMode.enabled && exams.length === 0) {
-        lines.push(`🎯 *Mode Ujian (${examMode.activeType}) sedang aktif di TaskPanel.*`);
+        lines.push(`🎯 _Mode Ujian (${examMode.activeType}) sedang aktif di TaskPanel._`);
         lines.push("");
       }
 
-      lines.push(`Tetap semangat and have a great day everyone! 🚀`);
-      lines.push(`_Sent via FATISDA26 TaskPanel v4.0_`);
+      if (toneOpt === "formal_id") {
+        lines.push(`Jangan lupa menyiapkan materi dan keperluan perkuliahan ya. Semangat! ✨`);
+      } else if (toneOpt === "casual_en") {
+        lines.push(`Don't forget to prepare everything you need, okay? 📖✨`);
+        lines.push(isToday ? `See you in class, everyone! 👋` : `See you tomorrow, everyone! 👋`);
+      }
 
-      const whatsappText = lines.join("\n");
-      const encodedWaUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
+      const whatsappText = lines.join("\n").trim();
+      const encodedWaUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
 
-      const waButton = new ButtonBuilder()
-        .setLabel("Kirim ke WhatsApp")
-        .setStyle(ButtonStyle.Link)
-        .setURL(encodedWaUrl);
+      const buttons: ButtonBuilder[] = [];
+      // Discord ButtonBuilder mewajibkan URL <= 512 karakter; hanya tampilkan link langsung bila muat.
+      const fitsWaUrl = encodedWaUrl.length <= 512;
+      if (fitsWaUrl) {
+        buttons.push(
+          new ButtonBuilder().setLabel("Kirim ke WhatsApp").setStyle(ButtonStyle.Link).setURL(encodedWaUrl),
+        );
+      }
+      buttons.push(
+        new ButtonBuilder()
+          .setLabel(fitsWaUrl ? "Buka Jadwal Web" : "Smart Broadcast Web")
+          .setStyle(ButtonStyle.Link)
+          .setURL(`${APP_URL}/dashboard/schedule`),
+      );
 
-      const webScheduleButton = new ButtonBuilder()
-        .setLabel("Buka Jadwal TaskPanel")
-        .setStyle(ButtonStyle.Link)
-        .setURL(`${APP_URL}/dashboard/schedule`);
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
 
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(waButton, webScheduleButton);
+      const headerNote = fitsWaUrl
+        ? `Klik tombol **Kirim ke WhatsApp** di bawah atau salin teks berikut:`
+        : `Salin template lengkap di bawah ini ke WhatsApp *(jadwal lengkap terlalu panjang untuk URL tombol Discord >512 karakter)*:`;
+
+      const safeText = whatsappText.replace(/```/g, "'''");
+      const embedBody = safeText.length > 3800 ? `${safeText.slice(0, 3780)}\n...[terpotong]...` : safeText;
 
       const embed = new EmbedBuilder()
         .setColor(BRAND_COLOR)
-        .setTitle(`💬 Template Reminder WhatsApp — ${getProdiLabel(targetProdi)} Kelas ${targetKelas}`)
-        .setDescription(
-          `Template pengingat perkuliahan untuk **${dayName}, ${dateFormatted}** siap disebarkan!\n\n` +
-            `👉 **Klik tombol [Kirim ke WhatsApp]** di bawah untuk membuka WhatsApp Web / Mobile secara instan dengan teks otomatis terisi, atau salin teks berikut:`,
-        )
-        .addFields({
-          name: "📋 Salin Teks WhatsApp:",
-          value: `\`\`\`text\n${whatsappText.length > 1000 ? whatsappText.slice(0, 990) + "\n...[dipotong]..." : whatsappText}\`\`\``,
-        })
+        .setTitle(`💬 Broadcast WhatsApp — ${getProdiLabel(targetProdi)} Kelas ${targetKelas} (${dayName}, ${dateFormatted})`)
+        .setDescription(`${headerNote}\n\n\`\`\`text\n${embedBody}\n\`\`\``)
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
         .setTimestamp();
 
-      await reply(context, {
-        embeds: [embed],
-        components: [row],
-      });
+      await reply(context, { embeds: [embed], components: [row] });
     } catch (error) {
       console.error("[Command /broadcast]", error);
       await reply(context, {
@@ -310,4 +348,3 @@ const command: Command = {
 };
 
 export default command;
-

@@ -1,26 +1,30 @@
 import { EmbedBuilder, Guild, GuildMember } from "discord.js";
 import { APP_URL, AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "./constants.js";
+import { resolveConfiguredChannelId } from "./channels.js";
 
-const CHANNEL_IDS = {
-  welcome: process.env.WELCOME_CHANNEL_ID || process.env.DISCORD_CHANNEL_ID_WELCOME || "",
-  rules: process.env.RULES_CHANNEL_ID || "",
-  info: process.env.INFO_CHANNEL_ID || "",
-  roles: process.env.ROLES_CHANNEL_ID || "",
-  chat: process.env.CHAT_CHANNEL_ID || "",
-};
+export async function resolveWelcomeChannelId(guild: Guild): Promise<string | null> {
+  return resolveConfiguredChannelId(guild, "welcome");
+}
 
-export function createWelcomeEmbed(member: GuildMember, guild: Guild): EmbedBuilder {
-  const rulesChannel = CHANNEL_IDS.rules ? guild.channels.cache.get(CHANNEL_IDS.rules) : null;
-  const infoChannel = CHANNEL_IDS.info ? guild.channels.cache.get(CHANNEL_IDS.info) : null;
-  const rolesChannel = CHANNEL_IDS.roles ? guild.channels.cache.get(CHANNEL_IDS.roles) : null;
-  const chatChannel = CHANNEL_IDS.chat ? guild.channels.cache.get(CHANNEL_IDS.chat) : null;
+export async function createWelcomeEmbed(member: GuildMember, guild: Guild): Promise<EmbedBuilder> {
+  const [rulesId, infoId, rolesId, chatId] = await Promise.all([
+    resolveConfiguredChannelId(guild, "rules"),
+    resolveConfiguredChannelId(guild, "info"),
+    resolveConfiguredChannelId(guild, "roles"),
+    resolveConfiguredChannelId(guild, "chat"),
+  ]);
+
+  const rulesRef = rulesId ? `<#${rulesId}>` : "**#rules**";
+  const infoRef = infoId ? `<#${infoId}>` : "**#info**";
+  const rolesRef = rolesId ? `<#${rolesId}>` : "**#roles**";
+  const chatRef = chatId ? `<#${chatId}>` : "**#general**";
 
   const lines = [
     `Selamat datang di server **${guild.name}**! 🎉`,
     "",
-    `✅ Baca peraturan di ${rulesChannel ?? "**#rules**"} dan pengumuman di ${infoChannel ?? "**#info**"}.`,
-    `🎭 Pastikan role Prodi & Kelas sudah sesuai${rolesChannel ? ` di ${rolesChannel}` : ""} agar jadwal otomatis sinkron.`,
-    `💬 Mulai diskusi bersama teman angkatan di ${chatChannel ?? "**#general**"}.`,
+    `✅ Baca peraturan di ${rulesRef} dan pengumuman di ${infoRef}.`,
+    `🎭 Pastikan role Prodi & Kelas sudah sesuai di ${rolesRef} agar jadwal otomatis sinkron.`,
+    `💬 Mulai diskusi bersama teman angkatan di ${chatRef}.`,
     "",
     `🎓 **TaskPanel Web v4.0:** [Buka Dashboard](${APP_URL}/dashboard)`,
     `⚡ Coba slash command: \`/panel\`, \`/jadwal\`, \`/tugas\`, \`/vault\`, \`/profil\`, dan \`/help\`.`,
@@ -35,5 +39,3 @@ export function createWelcomeEmbed(member: GuildMember, guild: Guild): EmbedBuil
     .setTimestamp()
     .setColor(BRAND_COLOR);
 }
-
-export { CHANNEL_IDS };

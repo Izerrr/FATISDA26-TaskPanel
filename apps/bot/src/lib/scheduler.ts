@@ -7,6 +7,7 @@ import { formatRoomWithLocation } from "./campusBuildings.js";
 import { getWibDayBounds } from "./dateParser.js";
 import { getActiveSemester, getExamModeConfig } from "./settings.js";
 import { matchesAgamaCourse } from "./academic.js";
+import { resolveBriefingChannelId } from "./channels.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -21,20 +22,8 @@ const DAY_NAMES: Record<number, string> = {
 // Cache to prevent duplicate deadline notifications: key format = `${taskId}:${tier}`
 const sentAlerts = new Set<string>();
 
-export function getTargetChannelId(prodi?: string | null, kelas?: string | null): string | null {
-  if (prodi && kelas) {
-    const specific = process.env[`DISCORD_CHANNEL_ID_${prodi}_${kelas}`]?.trim();
-    if (specific) return specific;
-  }
-  if (prodi) {
-    const byProdi = process.env[`DISCORD_CHANNEL_ID_${prodi}`]?.trim();
-    if (byProdi) return byProdi;
-  }
-  if (kelas) {
-    const byKelas = process.env[`DISCORD_CHANNEL_ID_KELAS_${kelas}`]?.trim();
-    if (byKelas) return byKelas;
-  }
-  return process.env.DISCORD_CHANNEL_ID_JADWAL?.trim() || process.env.DISCORD_CHANNEL_ID_TUGAS?.trim() || null;
+export async function getTargetChannelId(prodi?: string | null, kelas?: string | null): Promise<string | null> {
+  return resolveBriefingChannelId(prodi, kelas);
 }
 
 export function getRoleIdToMention(prodi?: string | null, kelas?: string | null): string | null {
@@ -95,11 +84,14 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
 
   const classTargets = customTargets && customTargets.length > 0 ? customTargets : defaultTargets;
 
+  const missingChannels: string[] = [];
+  const defaultGuildId = process.env.DISCORD_GUILD_ID || client.guilds.cache.first()?.id;
+
   for (const target of classTargets) {
     try {
-      const channelId = target.channelId || getTargetChannelId(target.prodi, target.kelas);
+      const channelId = target.channelId || (await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId));
       if (!channelId) {
-        console.warn(`[Scheduler] Channel ID untuk ${target.prodi} Kelas ${target.kelas} belum diatur di environment variable.`);
+        missingChannels.push(`${target.prodi} ${target.kelas}`);
         result.skipped++;
         continue;
       }
@@ -245,6 +237,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
         const taskLines = tasksDueSoon.map((t) => {
           const dueStr = t.dueDate
             ? new Date(t.dueDate).toLocaleDateString("id-ID", {
+                timeZone: "Asia/Jakarta",
                 hour: "2-digit",
                 minute: "2-digit",
                 day: "numeric",
@@ -289,6 +282,12 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
     }
   }
 
+  if (missingChannels.length > 0) {
+    console.log(
+      `ℹ️ [Scheduler] ${missingChannels.length} target belum punya Channel ID (${missingChannels.join(", ")}). Atur via /channel-setup di Discord.`,
+    );
+  }
+
   return result;
 }
 
@@ -301,6 +300,7 @@ export async function checkApproachingDeadlines(client: Client) {
   try {
     const fetchActiveTasks = async (includeSubtasks: boolean): Promise<Array<{
       id: string;
+      guildId: string;
       title: string;
       description: string | null;
       prodi: Prodi | null;
@@ -355,7 +355,7 @@ export async function checkApproachingDeadlines(client: Client) {
       const alertKey = `${task.id}:${alertTier}`;
       if (sentAlerts.has(alertKey)) continue;
 
-      const targetChannelId = getTargetChannelId(task.prodi, task.kelas);
+      const targetChannelId = await resolveBriefingChannelId(task.prodi, task.kelas, task.guildId);
       if (!targetChannelId) continue;
 
       const channel = (await client.channels.fetch(targetChannelId).catch(() => null)) as TextChannel | null;
@@ -365,6 +365,7 @@ export async function checkApproachingDeadlines(client: Client) {
       const mentionHeader = roleId ? `<@&${roleId}> ` : "";
 
       const dueFormatted = new Date(task.dueDate).toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -441,8 +442,9 @@ export async function checkUpcomingClasses(client: Client) {
       { prodi: "INFORMATIKA_PSDKU_KEBUMEN", kelas: "A" },
     ];
 
+    const defaultGuildId = process.env.DISCORD_GUILD_ID || client.guilds.cache.first()?.id;
     for (const target of targets) {
-      const channelId = getTargetChannelId(target.prodi, target.kelas);
+      const channelId = await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId);
       if (!channelId) continue;
 
       const channel = (await client.channels.fetch(channelId).catch(() => null)) as TextChannel | null;

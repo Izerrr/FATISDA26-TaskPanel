@@ -1,38 +1,62 @@
 import { joinVoiceChannel } from "@discordjs/voice";
-import { SlashCommandBuilder } from "discord.js";
+import { GuildMember, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { reply } from "../../lib/context.js";
-
-// Deployment-specific — moved out of source into env so this isn't hardcoded
-// per-server. Falls back to the original channel ID if unset.
-const TARGET_VOICE_ID = process.env.STAY_VOICE_CHANNEL_ID ?? "1420739800268279928";
+import { deferReply, reply } from "../../lib/context.js";
+import { resolveConfiguredChannelId } from "../../lib/channels.js";
 
 const command: Command = {
   name: "stay",
   category: "utility",
   description: "Membuat bot masuk dan standby di Voice Channel secara permanen",
-  data: new SlashCommandBuilder().setName("stay").setDescription("Membuat bot masuk dan standby di Voice Channel secara permanen"),
+  data: new SlashCommandBuilder()
+    .setName("stay")
+    .setDescription("Membuat bot masuk dan standby di Voice Channel secara permanen"),
 
-  async run(client, context) {
+  async run(_client, context) {
     const guild = context.guild;
+    const member = context.member as GuildMember | null;
     if (!guild) return;
+
+    await deferReply(context);
+
+    const configuredId = await resolveConfiguredChannelId(guild, "stay_voice");
+    const targetVoiceId = configuredId || member?.voice?.channelId || null;
+
+    if (!targetVoiceId) {
+      await reply(context, {
+        content:
+          "❌ Belum ada Voice Channel standby yang diatur.\n" +
+          "Masuk ke voice channel dulu lalu ketik `/stay`, atau atur permanen lewat `/channel-setup set tipe:stay_voice`.",
+        ephemeral: true,
+      });
+      return;
+    }
+
+    const voiceChannel = guild.channels.cache.get(targetVoiceId) ?? (await guild.channels.fetch(targetVoiceId).catch(() => null));
+    if (!voiceChannel || !voiceChannel.isVoiceBased()) {
+      await reply(context, {
+        content: `❌ Channel ID \`${targetVoiceId}\` tidak ditemukan atau bukan Voice Channel.`,
+        ephemeral: true,
+      });
+      return;
+    }
 
     try {
       joinVoiceChannel({
-        channelId: TARGET_VOICE_ID,
+        channelId: voiceChannel.id,
         guildId: guild.id,
         adapterCreator: guild.voiceAdapterCreator,
-        selfDeaf: true, // Hemat resource panel Pterodactyl
+        selfDeaf: true,
         selfMute: true,
       });
 
       await reply(context, {
-        content: "🔊 **Bot Stay Mode:** Berhasil masuk dan standby di Voice Channel.",
+        content: `🔊 **Bot Stay Mode:** Berhasil masuk dan standby di **${voiceChannel.name}**.`,
       });
     } catch (error) {
       console.error(error);
       await reply(context, {
-        content: "❌ Gagal memasuki Voice Channel. Pastikan bot punya izin!",
+        content: "❌ Gagal memasuki Voice Channel. Pastikan bot punya izin Connect!",
         ephemeral: true,
       });
     }

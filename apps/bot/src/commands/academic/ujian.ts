@@ -218,6 +218,7 @@ const command: Command = {
         const dateStr =
           e.dateStr ||
           new Date(e.date).toLocaleDateString("id-ID", {
+            timeZone: "Asia/Jakarta",
             weekday: "long",
             day: "numeric",
             month: "short",
