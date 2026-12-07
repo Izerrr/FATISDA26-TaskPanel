@@ -23,7 +23,7 @@ export function TopNav({
 
   return (
     <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-liquid-border bg-white/95 px-3 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#0E1525]/95 sm:h-16 sm:px-4 md:px-6">
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         {onToggleMobileMenu && (
           <button
             type="button"
@@ -47,7 +47,7 @@ export function TopNav({
           </button>
         )}
 
-        <div className="hidden md:block">
+        <div className="hidden md:block shrink-0">
           <p className="text-[11px] font-bold uppercase tracking-wider text-liquid-text-secondary dark:text-slate-400">
             FTSDUAENAM
           </p>
@@ -61,7 +61,7 @@ export function TopNav({
           </span>
         </div>
 
-        <div className="hidden lg:flex">
+        <div className="hidden min-w-0 flex-1 lg:flex">
           <NextClassPill />
         </div>
       </div>
