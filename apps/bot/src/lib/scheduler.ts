@@ -430,7 +430,6 @@ export async function checkApproachingDeadlines(client: Client) {
 }
 
 let schedulerStarted = false;
-let lastNotifPollAt = new Date();
 
 function parseTimeToMinutes(timeStr: string): number | null {
   const m = timeStr.trim().match(/^(\d{1,2})[:.](\d{2})/);
@@ -555,64 +554,11 @@ export async function checkUpcomingClasses(client: Client) {
 }
 
 /**
- * Meneruskan notifikasi Web baru (TASK_COMMENT, DISCUSSION_REPLY, GROUP_INVITE, VAULT_APPROVED) ke DM Discord.
+ * DM notification relay dinonaktifkan secara global agar tidak spam;
+ * notifikasi dikirim melalui channel notifier server Discord dan TaskPanel Web.
  */
-export async function relayPendingNotifications(client: Client) {
-  try {
-    const notifications = await prisma.notification.findMany({
-      where: {
-        isRead: false,
-        createdAt: { gt: lastNotifPollAt },
-        user: { discordId: { not: null } },
-      },
-      include: {
-        user: { select: { discordId: true } },
-      },
-      orderBy: { createdAt: "asc" },
-      take: 25,
-    });
-
-    if (notifications.length === 0) return;
-    lastNotifPollAt = notifications[notifications.length - 1].createdAt;
-
-    const discordIds = Array.from(
-      new Set(notifications.map((n) => n.user.discordId).filter((id): id is string => Boolean(id))),
-    );
-    const optOutRows = await prisma.systemSetting.findMany({
-      where: { key: { in: discordIds.map((id) => `bot_dm_optout:${id}`) } },
-      select: { key: true, value: true },
-    });
-    const optedOut = new Set(
-      optOutRows.filter((r) => r.value === "true").map((r) => r.key.replace("bot_dm_optout:", "")),
-    );
-
-    for (const notif of notifications) {
-      const discordId = notif.user.discordId;
-      if (!discordId || optedOut.has(discordId) || sentAlerts.has(`notif:${notif.id}`)) continue;
-      sentAlerts.add(`notif:${notif.id}`);
-
-      const discordUser = await client.users.fetch(discordId).catch(() => null);
-      if (!discordUser) continue;
-
-      const embed = new EmbedBuilder()
-        .setColor(BRAND_COLOR)
-        .setTitle(`🔔 ${notif.title}`.slice(0, 250))
-        .setDescription(notif.body.slice(0, 1000))
-        .setFooter({ text: `${FOOTER_TEXT} | Matikan DM dengan /notifikasi dm:off`, iconURL: FOOTER_ICON })
-        .setTimestamp(notif.createdAt);
-
-      const targetUrl = `${APP_URL}${notif.href?.startsWith("/") ? notif.href : "/dashboard"}`;
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setLabel("Buka di TaskPanel Web").setStyle(ButtonStyle.Link).setURL(targetUrl),
-      );
-
-      await discordUser.send({ embeds: [embed], components: [row] }).catch(() => {});
-    }
-  } catch (err) {
-    if (!isMissingTableError(err)) {
-      console.error("[Scheduler Notif Relay Error]", err);
-    }
-  }
+export async function relayPendingNotifications(_client: Client) {
+  return;
 }
 
 /**
@@ -654,17 +600,6 @@ export function startScheduler(client: Client) {
     "*/5 * * * *",
     async () => {
       await checkUpcomingClasses(client);
-    },
-    {
-      timezone: "Asia/Jakarta",
-    },
-  );
-
-  // 4. Web Notification -> Discord DM Relay setiap 2 menit
-  cron.schedule(
-    "*/2 * * * *",
-    async () => {
-      await relayPendingNotifications(client);
     },
     {
       timezone: "Asia/Jakarta",

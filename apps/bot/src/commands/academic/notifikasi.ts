@@ -9,17 +9,10 @@ const command: Command = {
   name: "notifikasi",
   aliases: ["notif"],
   category: "academic",
-  description: "Lihat notifikasi Web terbaru atau atur relay DM otomatis dari TaskPanel",
+  description: "Lihat notifikasi Web TaskPanel terbaru kamu",
   data: new SlashCommandBuilder()
     .setName("notifikasi")
-    .setDescription("Cek notifikasi TaskPanel Web & atur DM otomatis di Discord")
-    .addStringOption((opt) =>
-      opt
-        .setName("dm")
-        .setDescription("Nyalakan atau matikan relay notifikasi Web ke DM Discord kamu")
-        .setRequired(false)
-        .addChoices({ name: "Aktifkan DM Notifikasi", value: "on" }, { name: "Matikan DM Notifikasi", value: "off" }),
-    ),
+    .setDescription("Cek notifikasi TaskPanel Web terbaru kamu"),
 
   async run(_client, context) {
     if (!isSlash(context)) {
@@ -30,27 +23,12 @@ const command: Command = {
     }
 
     const author = getAuthor(context);
-    const dmChoice = context.options.getString("dm");
 
     await deferReply(context, true);
 
     try {
-      const optOutKey = `bot_dm_optout:${author.id}`;
-      if (dmChoice === "on" || dmChoice === "off") {
-        const disableDm = dmChoice === "off";
-        await prisma.systemSetting.upsert({
-          where: { key: optOutKey },
-          create: { key: optOutKey, value: disableDm ? "true" : "false", description: "Discord DM Notification Preference" },
-          update: { value: disableDm ? "true" : "false" },
-        });
-      }
+      const dbUser = await findBotUser(author.id);
 
-      const [dbUser, optOutRow] = await Promise.all([
-        findBotUser(author.id),
-        prisma.systemSetting.findUnique({ where: { key: optOutKey } }).catch(() => null),
-      ]);
-
-      const dmEnabled = optOutRow?.value !== "true";
       const notifications = dbUser
         ? await prisma.notification
             .findMany({
@@ -69,8 +47,8 @@ const command: Command = {
         .setTitle("🔔 Pusat Notifikasi TaskPanel")
         .setColor(BRAND_COLOR)
         .setDescription(
-          `Status Relay DM Discord: **${dmEnabled ? "🟢 Aktif" : "🔕 Nonaktif"}**\n` +
-            `Gunakan \`/notifikasi dm:off\` atau \`/notifikasi dm:on\` untuk mengubah preferensi DM.`,
+          "Relay DM Discord: **🔕 Dinonaktifkan untuk semua user**\n" +
+            "Semua pengingat kuliah, tugas, dan informasi dikirim melalui **channel server Discord** & **TaskPanel Web**.",
         )
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
         .setTimestamp();
