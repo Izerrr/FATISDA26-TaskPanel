@@ -152,7 +152,7 @@ export function detectClassesInText(text: string): string[] {
   const t = text.toLowerCase();
 
   // Multi class like "kelas a b", "kelas a dan b", "kelas a, b", "kelas a b c"
-  const multiClassRegex = /\b(?:kelas|kls)\s+([a-d])(?:\s*(?:dan|sama|&|\+|,|\s)\s*([a-d]))+/gi;
+  const multiClassRegex = /\b(?:kelas|kls)\s+[a-e](?:\s*(?:dan|sama|&|\+|,)\s*[a-e]|\s+[a-e])+/gi;
   let match: RegExpExecArray | null;
   while ((match = multiClassRegex.exec(t)) !== null) {
     const full = match[0];

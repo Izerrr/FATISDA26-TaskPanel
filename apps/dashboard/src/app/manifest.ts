@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TaskPanel FATISDA 2026",
+    name: "TaskPanel FTSDUAENAM",
     short_name: "TaskPanel",
-    description: "Panel Tugas, Jadwal Kuliah & UTS/UAS Mahasiswa FATISDA UNS 2026",
+    description: "Panel Tugas, Jadwal Kuliah & UTS/UAS Mahasiswa FTSDUAENAM",
     id: "/dashboard",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#f8fafc",
-    theme_color: "#0284c7",
+    background_color: "#f5f7fa",
+    theme_color: "#1d4ed8",
     icons: [
       {
         src: "/icons/icon-192.png",

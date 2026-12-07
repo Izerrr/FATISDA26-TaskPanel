@@ -179,7 +179,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                     onClick={() => setUsername(discordHandleCandidate)}
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-semibold transition ${
                       username === discordHandleCandidate
-                        ? "bg-indigo-600 text-white shadow-2xs"
+                        ? "bg-indigo-600 text-white shadow-sm"
                         : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }`}
                   >
@@ -192,7 +192,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                     onClick={() => setUsername(emailHandleCandidate)}
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-semibold transition ${
                       username === emailHandleCandidate
-                        ? "bg-sky-600 text-white shadow-2xs"
+                        ? "bg-sky-600 text-white shadow-sm"
                         : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }`}
                   >
@@ -291,7 +291,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-4 py-2 text-xs font-bold text-white shadow-xs hover:brightness-95 active:scale-95 disabled:opacity-60 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-95 active:scale-95 disabled:opacity-60 transition"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
               <span>{saving ? "Menyimpan..." : "Simpan Profil"}</span>

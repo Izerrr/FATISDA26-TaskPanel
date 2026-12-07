@@ -3,17 +3,32 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --accent: 29 78 216;
+    --accent-hover: 30 64 175;
+    --accent-soft: #eff6ff;
+    --bg-canvas: #f5f7fa;
+    --surface-card: #ffffff;
+    --border-subtle: rgba(15, 23, 42, 0.08);
+  }
+
   html {
     min-height: 100%;
     max-width: 100%;
     overflow-x: hidden;
-    background-color: #f2f2f7;
+    background-color: var(--bg-canvas);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
   html.dark {
-    background-color: #020617;
+    --accent: 59 130 246;
+    --accent-hover: 37 99 235;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --bg-canvas: #070b14;
+    --surface-card: #0e1525;
+    --border-subtle: rgba(148, 163, 184, 0.12);
+    background-color: var(--bg-canvas);
     color-scheme: dark;
   }
 
@@ -28,7 +43,8 @@
       -apple-system,
       BlinkMacSystemFont,
       sans-serif;
-    @apply bg-liquid-bg text-liquid-text antialiased;
+    background-color: var(--bg-canvas);
+    @apply text-liquid-text antialiased;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-synthesis: none;
@@ -36,7 +52,7 @@
   }
 
   html.dark body {
-    background-color: #020617;
+    background-color: var(--bg-canvas);
     color: #f1f5f9;
   }
 
@@ -48,7 +64,7 @@
   }
 
   ::selection {
-    background: rgba(0, 119, 182, 0.14);
+    background: rgba(29, 78, 216, 0.16);
   }
 
   ::-webkit-scrollbar {
@@ -84,9 +100,9 @@
   }
 
   html.dark .glass {
-    background-color: rgba(15, 23, 42, 0.75);
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    background-color: rgba(14, 21, 37, 0.82);
+    border-color: rgba(148, 163, 184, 0.12);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
   }
 
   .label {
@@ -121,46 +137,36 @@ html.dark [data-rfd-placeholder-context-id] {
   background-color: rgba(30, 41, 59, 0.5) !important;
 }
 
-/* Synchronized, Smooth Linear Theme Transition (matching izerworks.my.id) */
-html,
-body,
-aside,
-header,
-main,
-nav,
-section,
-.glass {
-  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+/* Subtle accordion grid animation */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 220ms ease;
 }
 
-aside,
-aside *,
-aside *::before,
-aside *::after,
-.sidebar-drawer,
-.sidebar-drawer *,
-.sidebar-drawer *::before,
-.sidebar-drawer *::after {
-  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              fill 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 
+.accordion-grid > .accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Synchronized Theme Transition scoped only during active theme switch (keeps transform/width crisp) */
 html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
-  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              fill 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              fill 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              stroke 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
   transition-delay: 0s !important;
 }
 
@@ -190,21 +196,9 @@ html.theme-transitioning *::after {
     animation: none !important;
   }
 
-  html,
-  body,
-  aside,
-  header,
-  main,
-  nav,
-  section,
-  .glass,
-  aside *,
-  aside *::before,
-  aside *::after,
+  .accordion-grid,
   .sidebar-drawer,
-  .sidebar-drawer *,
-  .sidebar-drawer *::before,
-  .sidebar-drawer *::after,
+  aside,
   html.theme-transitioning,
   html.theme-transitioning *,
   html.theme-transitioning *::before,

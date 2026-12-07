@@ -50,6 +50,18 @@ function configKey(guildId: string): string {
   return `bot_roles:${guildId}`;
 }
 
+export function getAuthorizedGuildIds(env: NodeJS.ProcessEnv = process.env): string[] {
+  const raw = [env.DISCORD_GUILD_ID, ...(env.DISCORD_ALLOWED_GUILD_IDS?.split(",") ?? [])];
+  return Array.from(new Set(raw.map((id) => id?.trim()).filter((id): id is string => Boolean(id))));
+}
+
+export function isAuthorizedGuild(guildId?: string | null, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (!guildId) return false;
+  const allowed = getAuthorizedGuildIds(env);
+  if (allowed.length === 0) return false;
+  return allowed.includes(guildId);
+}
+
 function readEnvValue(env: NodeJS.ProcessEnv, ...keys: string[]): string | null {
   for (const key of keys) {
     const val = env[key]?.trim();

@@ -10,6 +10,8 @@ import { useVault, type VaultData, type VaultResourceLink } from "@/hooks/useVau
 import { useVaultSuggestions } from "@/hooks/useVaultSuggestions";
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
 import type { Course } from "@/types";
+import { formatCourseCode } from "@/lib/course-code";
+import { normalizeSafeHttpUrl } from "@/lib/url-safety";
 import { formatWibShort } from "@/lib/datetime";
 
 const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -144,8 +146,8 @@ export default function VaultCmsPage() {
       setTimeout(() => {
         closeEditModal();
       }, 900);
-    } catch (err: any) {
-      setSaveMessage({ text: err.message || "Terjadi kesalahan", type: "error" });
+    } catch (err: unknown) {
+      setSaveMessage({ text: err instanceof Error ? err.message : "Terjadi kesalahan", type: "error" });
     } finally {
       setIsSaving(false);
     }
@@ -211,7 +213,7 @@ export default function VaultCmsPage() {
         </section>
 
         {/* PJ Instructions Banner */}
-        <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/40 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-slate-800 p-5 shadow-xs">
+        <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/40 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-slate-800 p-5 shadow-sm">
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
               <Sparkles className="h-5 w-5" />
@@ -233,7 +235,7 @@ export default function VaultCmsPage() {
 
         {/* Pending Student Vault Suggestions Queue */}
         {pendingSuggestions.length > 0 && (
-          <div className="rounded-2xl border border-amber-200/80 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-4 space-y-3 shadow-xs">
+          <div className="rounded-2xl border border-amber-200/80 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-4 space-y-3 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-amber-600 dark:text-amber-400" />
@@ -260,14 +262,23 @@ export default function VaultCmsPage() {
                         <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
                           {sug.type}
                         </span>
-                        <a
-                          href={sug.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-sky-600 dark:text-sky-400 hover:underline truncate"
-                        >
-                          {sug.title} ↗
-                        </a>
+                        {(() => {
+                          const safeSugUrl = normalizeSafeHttpUrl(sug.url);
+                          return safeSugUrl ? (
+                            <a
+                              href={safeSugUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-sky-600 dark:text-sky-400 hover:underline truncate"
+                            >
+                              {sug.title} ↗
+                            </a>
+                          ) : (
+                            <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">
+                              {sug.title}
+                            </span>
+                          );
+                        })()}
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                         Oleh {sug.author?.name || sug.author?.username || "Mahasiswa"}
@@ -311,17 +322,17 @@ export default function VaultCmsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari mata kuliah atau kode matkul..."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2.5 pl-10 pr-4 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-xs placeholder:text-slate-400"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2.5 pl-10 pr-4 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-sm placeholder:text-slate-400"
             />
           </div>
 
           {/* Semester Filter */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-xs overflow-x-auto">
+          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-sm overflow-x-auto">
             <span className="px-2 text-xs font-semibold text-slate-400">Semester:</span>
             <button
               type="button"
               onClick={() => setSelectedSemester("ALL")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${selectedSemester === "ALL" ? "bg-sky-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"}`}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${selectedSemester === "ALL" ? "bg-sky-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"}`}
             >
               Semua
             </button>
@@ -330,7 +341,7 @@ export default function VaultCmsPage() {
                 key={sem}
                 type="button"
                 onClick={() => setSelectedSemester(sem)}
-                className={`h-7 min-w-[28px] px-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center shrink-0 ${selectedSemester === sem ? "bg-sky-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"}`}
+                className={`h-7 min-w-[28px] px-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center shrink-0 ${selectedSemester === sem ? "bg-sky-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"}`}
               >
                 {sem}
               </button>
@@ -364,12 +375,12 @@ export default function VaultCmsPage() {
                 const hasCommunity = Boolean(vault?.communityUrl);
 
                 return (
-                  <div key={course.id} className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition hover:border-sky-400/50 hover:shadow-sm">
+                  <div key={course.id} className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm transition hover:border-sky-400/50 hover:shadow-sm">
                     <div>
                       {/* Top Header */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">{course.code}</span>
+                          <span className="rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(course.code, course.name)}</span>
                           {course.kelas && <span className="rounded-lg border border-blue-200/50 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">Kelas {course.kelas}</span>}
                         </div>
 
@@ -448,12 +459,15 @@ export default function VaultCmsPage() {
                     <div className="mt-4 border-t border-slate-100 dark:border-slate-800/80 pt-3 flex items-center justify-between text-[11px]">
                       <span className="text-[11px] text-slate-400 dark:text-slate-500">{vault?.updatedAt ? `Update: ${formatWibShort(vault.updatedAt)}` : "Belum pernah diset"}</span>
 
-                      {hasDrive && vault?.driveUrl && (
-                        <a href={vault.driveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-                          <span>Buka Drive</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
+                      {(() => {
+                        const safeVaultDrive = normalizeSafeHttpUrl(vault?.driveUrl);
+                        return hasDrive && safeVaultDrive ? (
+                          <a href={safeVaultDrive} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                            <span>Buka Drive</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                 );
@@ -470,7 +484,7 @@ export default function VaultCmsPage() {
               <div className="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg border border-sky-200/60 dark:border-sky-900/40 bg-sky-50 dark:bg-sky-950/50 px-2.5 py-1 text-[11px] font-bold text-sky-600 dark:text-sky-300">{editingCourse.code}</span>
+                    <span className="rounded-lg border border-blue-200/60 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 text-[11px] font-bold text-blue-700 dark:text-blue-300">{formatCourseCode(editingCourse.code, editingCourse.name)}</span>
                     {editingCourse.kelas && <span className="rounded-lg border border-blue-200/50 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">Kelas {editingCourse.kelas}</span>}
                   </div>
                   <h2 className="mt-1.5 text-base font-bold text-slate-900 dark:text-slate-100">Edit Vault: {editingCourse.name}</h2>
@@ -491,11 +505,14 @@ export default function VaultCmsPage() {
                       <HardDrive className="h-3.5 w-3.5 text-blue-500" />
                       <span>Link Google Drive Materi Kuliah</span>
                     </span>
-                    {driveUrl && (
-                      <a href={driveUrl.startsWith("http") ? driveUrl : `https://${driveUrl}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-blue-500 hover:underline">
-                        Tes Link <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
+                    {(() => {
+                      const safeTest = normalizeSafeHttpUrl(driveUrl);
+                      return safeTest ? (
+                        <a href={safeTest} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-blue-500 hover:underline">
+                          Tes Link <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ) : null;
+                    })()}
                   </label>
                   <input
                     type="text"
@@ -514,11 +531,14 @@ export default function VaultCmsPage() {
                       <FolderGit2 className="h-3.5 w-3.5 text-purple-500" />
                       <span>Link Modul Praktikum Lab</span>
                     </span>
-                    {modulUrl && (
-                      <a href={modulUrl.startsWith("http") ? modulUrl : `https://${modulUrl}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-purple-500 hover:underline">
-                        Tes Link <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
+                    {(() => {
+                      const safeTest = normalizeSafeHttpUrl(modulUrl);
+                      return safeTest ? (
+                        <a href={safeTest} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-purple-500 hover:underline">
+                          Tes Link <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ) : null;
+                    })()}
                   </label>
                   <input
                     type="text"
@@ -537,11 +557,14 @@ export default function VaultCmsPage() {
                       <FileText className="h-3.5 w-3.5 text-emerald-500" />
                       <span>Link Silabus & RPS</span>
                     </span>
-                    {silabusUrl && (
-                      <a href={silabusUrl.startsWith("http") ? silabusUrl : `https://${silabusUrl}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-emerald-500 hover:underline">
-                        Tes Link <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
+                    {(() => {
+                      const safeTest = normalizeSafeHttpUrl(silabusUrl);
+                      return safeTest ? (
+                        <a href={safeTest} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-emerald-500 hover:underline">
+                          Tes Link <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ) : null;
+                    })()}
                   </label>
                   <input
                     type="text"
@@ -560,11 +583,14 @@ export default function VaultCmsPage() {
                       <MessageCircle className="h-3.5 w-3.5 text-teal-500" />
                       <span>Link Grup WA / Discord Mata Kuliah (Opsional)</span>
                     </span>
-                    {communityUrl && (
-                      <a href={communityUrl.startsWith("http") ? communityUrl : `https://${communityUrl}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-teal-500 hover:underline">
-                        Tes Link <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
+                    {(() => {
+                      const safeTest = normalizeSafeHttpUrl(communityUrl);
+                      return safeTest ? (
+                        <a href={safeTest} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[10px] text-teal-500 hover:underline">
+                          Tes Link <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ) : null;
+                    })()}
                   </label>
                   <input
                     type="text"

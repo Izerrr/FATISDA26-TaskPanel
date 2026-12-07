@@ -6,6 +6,7 @@ import { AlertCircle, Check, CheckCircle2, Clock3, ExternalLink, FileText, Folde
 
 import { useVault, type VaultResourceLink } from "@/hooks/useVault";
 import { useVaultSuggestions } from "@/hooks/useVaultSuggestions";
+import { normalizeSafeHttpUrl } from "@/lib/url-safety";
 import type { Course } from "@/types";
 
 interface Props {
@@ -151,8 +152,8 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
       setTimeout(() => {
         setModalOpen(false);
       }, 800);
-    } catch (err: any) {
-      setSaveMessage({ text: err.message || "Gagal menyimpan", type: "error" });
+    } catch (err: unknown) {
+      setSaveMessage({ text: err instanceof Error ? err.message : "Gagal menyimpan", type: "error" });
     } finally {
       setIsSaving(false);
     }
@@ -235,7 +236,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
               setSugSuccess(null);
               setSuggestOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 shadow-xs hover:bg-amber-100 dark:hover:bg-amber-900/40 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 shadow-sm hover:bg-amber-100 dark:hover:bg-amber-900/40 transition cursor-pointer"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Usulkan Materi</span>
@@ -246,13 +247,13 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
               <button
                 type="button"
                 onClick={openModal}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition"
               >
                 <Pencil className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                 <span>Edit Vault</span>
               </button>
 
-              <Link href="/dashboard/vault-cms" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 text-xs font-semibold shadow-xs transition">
+              <Link href="/dashboard/vault-cms" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition">
                 <Settings className="h-3.5 w-3.5" />
                 <span>Buka CMS Vault</span>
               </Link>
@@ -284,12 +285,13 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
           {resources.map((item) => {
             const Icon = typeIcon[item.type] || HardDrive;
             const tone = typeColor[item.type] || typeColor.OTHER;
-            const isAvailable = Boolean(item.url);
+            const safeItemUrl = normalizeSafeHttpUrl(item.url);
+            const isAvailable = Boolean(safeItemUrl);
 
             return (
               <div
                 key={item.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border p-4 shadow-xs transition ${
+                className={`group relative flex flex-col justify-between rounded-2xl border p-4 shadow-sm transition ${
                   isAvailable
                     ? "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-400/50 hover:shadow-md hover:-translate-y-0.5"
                     : "border-dashed border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 opacity-80"
@@ -317,8 +319,8 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  {isAvailable ? (
-                    <a href={item.url!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                  {safeItemUrl ? (
+                    <a href={safeItemUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
                       <span>Buka Repository</span>
                       <ExternalLink className="h-3 w-3" />
                     </a>
@@ -339,7 +341,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Crowdsourced Material Suggestions Queue */}
       {suggestions.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock3 className="h-4 w-4 text-amber-500" />
@@ -362,14 +364,23 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                       <span className="rounded bg-slate-200/70 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-200">
                         {sug.type}
                       </span>
-                      <a
-                        href={sug.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-sky-600 dark:text-sky-400 hover:underline truncate"
-                      >
-                        {sug.title} ↗
-                      </a>
+                      {(() => {
+                        const safeSugUrl = normalizeSafeHttpUrl(sug.url);
+                        return safeSugUrl ? (
+                          <a
+                            href={safeSugUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-sky-600 dark:text-sky-400 hover:underline truncate"
+                          >
+                            {sug.title} ↗
+                          </a>
+                        ) : (
+                          <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">
+                            {sug.title}
+                          </span>
+                        );
+                      })()}
                       <span
                         className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
                           sug.status === "APPROVED"
@@ -419,7 +430,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Suggest Material Modal (Crowdsourced by Students) */}
       {suggestOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
@@ -505,7 +516,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Quick Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
@@ -525,11 +536,14 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                     <HardDrive className="h-3.5 w-3.5 text-blue-500" />
                     <span>Link Google Drive Folder Materi</span>
                   </span>
-                  {driveUrl && (
-                    <a href={driveUrl.startsWith("http") ? driveUrl : `https://${driveUrl}`} target="_blank" rel="noreferrer" className="text-[10px] text-blue-500 hover:underline">
-                      Tes Link ↗
-                    </a>
-                  )}
+                  {(() => {
+                    const safeTest = normalizeSafeHttpUrl(driveUrl);
+                    return safeTest ? (
+                      <a href={safeTest} target="_blank" rel="noopener noreferrer" className="text-[10px] text-blue-500 hover:underline">
+                        Tes Link ↗
+                      </a>
+                    ) : null;
+                  })()}
                 </label>
                 <input
                   type="text"
@@ -547,11 +561,14 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                     <FolderGit2 className="h-3.5 w-3.5 text-purple-500" />
                     <span>Link Modul Praktikum Lab</span>
                   </span>
-                  {modulUrl && (
-                    <a href={modulUrl.startsWith("http") ? modulUrl : `https://${modulUrl}`} target="_blank" rel="noreferrer" className="text-[10px] text-purple-500 hover:underline">
-                      Tes Link ↗
-                    </a>
-                  )}
+                  {(() => {
+                    const safeTest = normalizeSafeHttpUrl(modulUrl);
+                    return safeTest ? (
+                      <a href={safeTest} target="_blank" rel="noopener noreferrer" className="text-[10px] text-purple-500 hover:underline">
+                        Tes Link ↗
+                      </a>
+                    ) : null;
+                  })()}
                 </label>
                 <input
                   type="text"
@@ -569,11 +586,14 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                     <FileText className="h-3.5 w-3.5 text-emerald-500" />
                     <span>Link Silabus & RPS</span>
                   </span>
-                  {silabusUrl && (
-                    <a href={silabusUrl.startsWith("http") ? silabusUrl : `https://${silabusUrl}`} target="_blank" rel="noreferrer" className="text-[10px] text-emerald-500 hover:underline">
-                      Tes Link ↗
-                    </a>
-                  )}
+                  {(() => {
+                    const safeTest = normalizeSafeHttpUrl(silabusUrl);
+                    return safeTest ? (
+                      <a href={safeTest} target="_blank" rel="noopener noreferrer" className="text-[10px] text-emerald-500 hover:underline">
+                        Tes Link ↗
+                      </a>
+                    ) : null;
+                  })()}
                 </label>
                 <input
                   type="text"

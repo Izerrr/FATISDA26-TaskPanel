@@ -35,26 +35,38 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Belum masuk" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const members: MemberInput[] = Array.isArray(body?.members) ? body.members : [];
+    const currentUser = await prisma.user.findUnique({
+      where: { id: currentUserId },
+      select: { id: true, nim: true, prodi: true, kelas: true, roles: true },
+    });
+
+    if (!currentUser) {
+      return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+    }
+
+    const body = await req.json().catch(() => null);
+    const rawMembers: unknown[] = Array.isArray(body?.members) ? body.members : [];
+    const members: MemberInput[] = rawMembers
+      .filter((m): m is MemberInput => Boolean(m && typeof m === "object" && typeof (m as MemberInput).name === "string" && (m as MemberInput).name.trim().length > 0))
+      .slice(0, 50);
 
     if (members.length === 0) {
       return NextResponse.json({ matched: [], unmatched: [] });
     }
+
+    const prodiScope = currentUser.prodi ? { prodi: currentUser.prodi } : {};
 
     // 1. Kumpulkan semua NIM yang valid
     const cleanNims = members
       .map((m) => m.nim?.trim().toUpperCase())
       .filter((n): n is string => Boolean(n && n.length >= 4));
 
-    // 2. Cari calon user berdasarkan NIM atau prefix email
+    // 2. Cari calon user berdasarkan NIM eksplisit dalam lingkup prodi yang sama
     const usersByNim = cleanNims.length > 0
       ? await prisma.user.findMany({
           where: {
-            OR: [
-              { nim: { in: cleanNims, mode: "insensitive" } },
-              ...cleanNims.map((n) => ({ email: { startsWith: n, mode: "insensitive" as const } })),
-            ],
+            nim: { in: cleanNims, mode: "insensitive" },
+            ...prodiScope,
           },
           select: {
             id: true,
@@ -62,7 +74,6 @@ export async function POST(req: NextRequest) {
             username: true,
             nim: true,
             avatar: true,
-            email: true,
           },
         })
       : [];
@@ -83,18 +94,12 @@ export async function POST(req: NextRequest) {
       reason: string;
     }> = [];
 
-    // Ambil daftar user dalam prodi/kelas jika relevan untuk pencarian nama
-    const currentUser = await prisma.user.findUnique({
-      where: { id: currentUserId },
-      select: { id: true, nim: true, prodi: true, kelas: true },
-    });
-
     for (const member of members) {
       const sourceNim = member.nim?.trim().toUpperCase();
       const sourceName = member.name.trim();
 
       // Jika member adalah diri sendiri (berdasarkan NIM atau currentUserId), lewati karena pembuat sudah otomatis jadi ketua
-      if (currentUser?.nim && sourceNim && currentUser.nim.toUpperCase() === sourceNim) {
+      if (currentUser.nim && sourceNim && currentUser.nim.toUpperCase() === sourceNim) {
         continue;
       }
 
@@ -105,27 +110,23 @@ export async function POST(req: NextRequest) {
         username: string;
         nim: string | null;
         avatar: string | null;
-        email?: string | null;
       };
       let foundUser: ResolvedCandidate | undefined = usersByNim.find(
-        (u) =>
-          Boolean(sourceNim) &&
-          ((u.nim && u.nim.trim().toUpperCase() === sourceNim) ||
-            (u.email && sourceNim ? u.email.toUpperCase().startsWith(sourceNim) : false)),
+        (u) => Boolean(sourceNim && u.nim && u.nim.trim().toUpperCase() === sourceNim),
       );
 
-      // Prioritas 2: Kecocokan Nama / Username jika NIM tidak ketemu
+      // Prioritas 2: Kecocokan Nama / Username dalam prodi yang sama jika NIM tidak ketemu
       if (!foundUser && sourceName.length >= 3) {
         const normSourceName = normalizeStr(sourceName);
         const sourceWords = extractWords(sourceName);
 
-        // Cari kandidat berdasarkan nama atau username
         const candidates = await prisma.user.findMany({
           where: {
+            ...prodiScope,
             OR: [
               { name: { contains: sourceName, mode: "insensitive" } },
-              ...sourceWords.map((w) => ({ name: { contains: w, mode: "insensitive" as const } })),
-              ...sourceWords.map((w) => ({ username: { contains: w, mode: "insensitive" as const } })),
+              ...sourceWords.slice(0, 5).map((w) => ({ name: { contains: w, mode: "insensitive" as const } })),
+              ...sourceWords.slice(0, 5).map((w) => ({ username: { contains: w, mode: "insensitive" as const } })),
             ],
           },
           select: {

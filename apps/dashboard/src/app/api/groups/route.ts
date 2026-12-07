@@ -162,10 +162,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Gagal memuat data kelompok kelas dari Google Spreadsheet.",
+        error: "Gagal memuat data kelompok kelas dari Google Spreadsheet.",
       },
       { status: 500 },
     );
@@ -204,11 +201,14 @@ export async function PUT(request: NextRequest) {
       ["ADMIN", "OWNER", "KETUA_ANGKATAN"].includes(r),
     );
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ success: false, error: "Payload tidak valid." }, { status: 400 });
+    }
     const targetProdi: Prodi = isSuperManager && VALID_PRODI.includes(body.prodi) ? body.prodi : (user.prodi as Prodi);
     const targetKelas: Kelas = isSuperManager && VALID_KELAS.includes(body.kelas) ? body.kelas : (user.kelas as Kelas);
     const targetSemester: number =
-      isSuperManager && typeof body.semester === "number" && body.semester >= 1 && body.semester <= 8
+      isSuperManager && typeof body.semester === "number" && Number.isInteger(body.semester) && body.semester >= 1 && body.semester <= 8
         ? body.semester
         : (user.semester ?? 1);
 
@@ -272,7 +272,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal menyimpan pengaturan kelompok kelas.",
+        error: "Gagal menyimpan pengaturan kelompok kelas.",
       },
       { status: 500 },
     );

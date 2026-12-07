@@ -16,6 +16,13 @@ const command: Command = {
     .setDescription("Lihat profil TaskPanel v4.0, status tautan Google UNS + Discord, dan statistik tugas"),
 
   async run(_client, context) {
+    if (!isSlash(context)) {
+      await reply(context, {
+        content: "🔒 Demi menjaga privasi data akademikmu, gunakan slash command `/profil` (bukan prefix).",
+      });
+      return;
+    }
+
     const author = getAuthor(context);
     await deferReply(context, true);
 

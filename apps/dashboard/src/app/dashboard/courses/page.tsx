@@ -9,6 +9,7 @@ import { useRole } from "@/hooks/useRole";
 import { useTasks } from "@/hooks/useTasks";
 import { useGuild } from "@/components/providers/GuildProvider";
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
+import { formatCourseCode } from "@/lib/course-code";
 import type { Course } from "@/types";
 
 export default function CoursesPage() {
@@ -57,9 +58,9 @@ export default function CoursesPage() {
 
         {/* PJ & Admin Shortcut Banner */}
         {canManageVault && (
-          <div className="flex flex-col gap-3 rounded-2xl border border-sky-300/80 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 p-4 sm:flex-row sm:items-center sm:justify-between shadow-xs">
+          <div className="flex flex-col gap-3 rounded-2xl border border-sky-300/80 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 p-4 sm:flex-row sm:items-center sm:justify-between shadow-sm">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
                 <FolderGit2 className="h-4 w-4" />
               </span>
               <div>
@@ -67,7 +68,7 @@ export default function CoursesPage() {
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">Kelola tautan Google Drive materi, modul praktikum, dan silabus RPS melalui CMS Vault.</p>
               </div>
             </div>
-            <Link href="/dashboard/vault-cms" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 text-xs font-semibold shadow-xs transition shrink-0">
+            <Link href="/dashboard/vault-cms" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition shrink-0">
               <span>Buka CMS Vault</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </Link>
@@ -75,7 +76,7 @@ export default function CoursesPage() {
         )}
 
         {/* Vault Feature Banner */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/50 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-slate-800 p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/50 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-slate-800 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-sm">
               <FolderGit2 className="h-5 w-5" />
@@ -86,13 +87,13 @@ export default function CoursesPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-xs border border-sky-100 dark:border-slate-700 text-blue-600 dark:text-blue-400">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-sm border border-sky-100 dark:border-slate-700 text-blue-600 dark:text-blue-400">
               <HardDrive className="h-3.5 w-3.5" /> Drive
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-xs border border-purple-100 dark:border-slate-700 text-purple-600 dark:text-purple-400">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-sm border border-purple-100 dark:border-slate-700 text-purple-600 dark:text-purple-400">
               <FolderGit2 className="h-3.5 w-3.5" /> Modul
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-xs border border-emerald-100 dark:border-slate-700 text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-sm border border-emerald-100 dark:border-slate-700 text-emerald-600 dark:text-emerald-400">
               <FileText className="h-3.5 w-3.5" /> RPS
             </span>
           </div>
@@ -105,7 +106,7 @@ export default function CoursesPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari mata kuliah atau kode matkul..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-3 pl-10 pr-4 text-sm text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-xs placeholder:text-slate-400"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-3 pl-10 pr-4 text-sm text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-sm placeholder:text-slate-400"
           />
         </div>
 
@@ -136,7 +137,7 @@ export default function CoursesPage() {
                   <Link
                     key={course.id}
                     href={`/dashboard/courses/${course.id}`}
-                    className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-md hover:ring-2 hover:ring-sky-500/10"
+                    className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-md hover:ring-2 hover:ring-sky-500/10"
                   >
                     <div>
                       {/* Top Row */}
@@ -146,7 +147,7 @@ export default function CoursesPage() {
                             <BookOpen className="h-4 w-4" />
                           </div>
 
-                          <span className="rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">{course.code}</span>
+                          <span className="rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(course.code, course.name)}</span>
 
                           {course.kelas && <span className="rounded-lg border border-blue-200/50 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">Kelas {course.kelas}</span>}
                         </div>

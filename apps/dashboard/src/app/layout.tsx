@@ -16,39 +16,39 @@ const inter = Inter({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f7fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#070b14" },
   ],
   width: "device-width",
   initialScale: 1,
 };
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://fatisda26-taskpanel.vercel.app";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://ftsduaenam.web.id";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "TaskPanel FATISDA 2026 - Task & Schedule Workspace",
-    template: "%s | TaskPanel FATISDA 2026",
+    default: "TaskPanel FTSDUAENAM - Task & Schedule Workspace",
+    template: "%s | TaskPanel FTSDUAENAM",
   },
   description:
-    "Platform all-in-one mahasiswa Fakultas Teknologi Informasi dan Sains Data (FATISDA) UNS 2026: manajemen tugas kuliah, jadwal harian, jadwal ujian UTS & UAS, serta vault materi terintegrasi.",
+    "Platform all-in-one mahasiswa FTSDUAENAM (FATISDA UNS Angkatan 2026): manajemen tugas kuliah, jadwal harian, jadwal ujian UTS & UAS, serta vault materi terintegrasi.",
   applicationName: "TaskPanel",
-  authors: [{ name: "FATISDA 2026 Tech Team" }],
+  authors: [{ name: "FTSDUAENAM Tech Team" }],
   generator: "Next.js",
   keywords: [
-    "FATISDA",
+    "FTSDUAENAM",
     "FATISDA UNS",
     "TaskPanel",
     "Jadwal Kuliah UNS",
-    "Jadwal UTS FATISDA",
-    "Jadwal UAS FATISDA",
+    "Jadwal UTS FTSDUAENAM",
+    "Jadwal UAS FTSDUAENAM",
     "Informatika UNS",
     "Sains Data UNS",
     "Manajemen Tugas Mahasiswa",
   ],
-  creator: "FATISDA UNS 2026",
-  publisher: "FATISDA UNS",
+  creator: "FTSDUAENAM",
+  publisher: "FTSDUAENAM",
   formatDetection: {
     email: false,
     address: false,
@@ -73,25 +73,25 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     url: appUrl,
-    siteName: "TaskPanel FATISDA",
-    title: "TaskPanel FATISDA 2026 - Task & Schedule Workspace",
+    siteName: "TaskPanel FTSDUAENAM",
+    title: "TaskPanel FTSDUAENAM - Task & Schedule Workspace",
     description:
-      "Platform all-in-one mahasiswa Fakultas Teknologi Informasi dan Sains Data (FATISDA) UNS 2026: manajemen tugas kuliah, jadwal harian, jadwal ujian UTS & UAS, serta vault materi terintegrasi.",
+      "Platform all-in-one mahasiswa FTSDUAENAM: manajemen tugas kuliah, jadwal harian, jadwal ujian UTS & UAS, serta vault materi terintegrasi.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "TaskPanel FATISDA 2026 Preview",
+        alt: "TaskPanel FTSDUAENAM Preview",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TaskPanel FATISDA 2026 - Task & Schedule Workspace",
+    title: "TaskPanel FTSDUAENAM - Task & Schedule Workspace",
     description:
-      "Platform all-in-one mahasiswa Fakultas Teknologi Informasi dan Sains Data (FATISDA) UNS 2026: manajemen tugas, jadwal kuliah, UTS & UAS, dan vault materi.",
+      "Platform all-in-one mahasiswa FTSDUAENAM: manajemen tugas, jadwal kuliah, UTS & UAS, dan vault materi.",
     images: ["/og-image.png"],
   },
   appleWebApp: {

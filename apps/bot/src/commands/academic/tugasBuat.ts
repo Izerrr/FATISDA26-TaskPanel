@@ -10,6 +10,7 @@ import {
   memberHasDiscordAdminPerm,
   resolveOrCreateCourse,
 } from "../../lib/academic.js";
+import { getAuthorizedGuildIds, isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "tugas-buat",
@@ -76,7 +77,7 @@ const command: Command = {
 
     await deferReply(context);
 
-    const hasDiscordAdmin = memberHasDiscordAdminPerm(context.member);
+    const hasDiscordAdmin = isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(context.member);
     const dbUser = await ensureBotUser(author, { isPrivileged: hasDiscordAdmin });
     const hasPrivilege = hasDiscordAdmin || hasTaskPanelPrivilege(dbUser.roles);
 
@@ -116,6 +117,12 @@ const command: Command = {
       return;
     }
 
+    const cleanJudul = judul.trim().slice(0, 120);
+    if (!cleanJudul) {
+      await reply(context, { content: "❌ Judul tugas tidak boleh kosong.", ephemeral: true });
+      return;
+    }
+
     const parsedDueDate = parseWibDeadline(deadlineInput);
     if (!parsedDueDate) {
       await reply(context, {
@@ -133,14 +140,23 @@ const command: Command = {
     const targetKelas: Kelas | null = (kelasOpt || dbUser.kelas || null) as Kelas | null;
 
     try {
-      const targetGuildId = context.guildId || process.env.DISCORD_GUILD_ID || "1547427568599302287";
+      const targetGuildId = isAuthorizedGuild(context.guildId)
+        ? context.guildId!
+        : getAuthorizedGuildIds()[0];
+      if (!targetGuildId) {
+        await reply(context, { content: "❌ Server TaskPanel belum terkonfigurasi.", ephemeral: true });
+        return;
+      }
       await prisma.guild.upsert({
         where: { id: targetGuildId },
-        create: { id: targetGuildId, name: context.guild?.name || "FATISDA UNS 2026" },
+        create: {
+          id: targetGuildId,
+          name: (isAuthorizedGuild(context.guildId) ? context.guild?.name : null) || "FTSDUAENAM",
+        },
         update: {},
       });
 
-      const matchedCourse = await resolveOrCreateCourse(matkulInput, targetProdi, targetKelas);
+      const matchedCourse = await resolveOrCreateCourse(matkulInput.trim().slice(0, 100), targetProdi, targetKelas);
 
       const uniqueTeammateUsers = Array.from(new Map(mentionedUsers.map((u) => [u.id, u])).values());
       const resolvedTeammates =
@@ -165,8 +181,8 @@ const command: Command = {
       const newTask = await prisma.task.create({
         data: {
           guildId: targetGuildId,
-          title: judul.trim(),
-          description: deskripsi?.trim() || null,
+          title: cleanJudul,
+          description: deskripsi?.trim().slice(0, 2000) || null,
           status: "TODO",
           scope,
           prodi: targetProdi,

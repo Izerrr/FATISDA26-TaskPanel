@@ -18,12 +18,14 @@ export async function PATCH(
     }
 
     const [user, task, existingSubtask] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId }, select: { id: true, roles: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { id: true, prodi: true, kelas: true, roles: true } }),
       prisma.task.findUnique({
         where: { id: params.id },
         select: {
           id: true,
           scope: true,
+          prodi: true,
+          kelas: true,
           createdById: true,
           assignedTo: true,
           members: { select: { userId: true } },
@@ -38,11 +40,14 @@ export async function PATCH(
       return NextResponse.json({ error: "Sub-tugas tidak ditemukan" }, { status: 404 });
     }
 
-    if (!canManageTaskSubtasks(task, user.id, user.roles)) {
+    if (!canManageTaskSubtasks(task, user.id, user)) {
       return NextResponse.json({ error: "Tidak memiliki izin mengubah sub-tugas" }, { status: 403 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
     const updateData: { title?: string; isDone?: boolean; assigneeId?: string | null } = {};
 
     if (typeof body.title === "string" && body.title.trim()) {
@@ -58,7 +63,25 @@ export async function PATCH(
         ...task.members.map((m) => m.userId),
       ]);
       const rawAssignee = typeof body.assigneeId === "string" && body.assigneeId.trim() ? body.assigneeId.trim() : null;
-      updateData.assigneeId = rawAssignee && (task.scope === "CLASS" || validMemberIds.has(rawAssignee)) ? rawAssignee : null;
+      if (!rawAssignee) {
+        updateData.assigneeId = null;
+      } else if (task.scope === "CLASS") {
+        const exists = await prisma.user.findFirst({
+          where: {
+            id: rawAssignee,
+            ...(task.prodi ? { prodi: task.prodi } : {}),
+            ...(task.kelas ? { kelas: task.kelas } : {}),
+          },
+          select: { id: true },
+        });
+        updateData.assigneeId = exists ? exists.id : null;
+      } else {
+        updateData.assigneeId = validMemberIds.has(rawAssignee) ? rawAssignee : null;
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: "Tidak ada perubahan yang dikirim" }, { status: 400 });
     }
 
     const subtask = await prisma.taskSubtask.update({
@@ -90,12 +113,14 @@ export async function DELETE(
     }
 
     const [user, task, existingSubtask] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId }, select: { id: true, roles: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { id: true, prodi: true, kelas: true, roles: true } }),
       prisma.task.findUnique({
         where: { id: params.id },
         select: {
           id: true,
           scope: true,
+          prodi: true,
+          kelas: true,
           createdById: true,
           assignedTo: true,
           members: { select: { userId: true } },
@@ -110,7 +135,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Sub-tugas tidak ditemukan" }, { status: 404 });
     }
 
-    if (!canManageTaskSubtasks(task, user.id, user.roles)) {
+    if (!canManageTaskSubtasks(task, user.id, user)) {
       return NextResponse.json({ error: "Tidak memiliki izin menghapus sub-tugas" }, { status: 403 });
     }
 

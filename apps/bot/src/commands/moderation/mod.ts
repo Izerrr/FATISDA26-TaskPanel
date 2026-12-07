@@ -14,14 +14,15 @@ const command: Command = {
 
     const embed = new EmbedBuilder()
       .setColor(BRAND_COLOR)
-      .setTitle("Hello There! ")
+      .setTitle("🛡️ Daftar Perintah Moderasi")
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setDescription("Command Mod yang bisa digunakan.")
+      .setDescription("Command moderasi server yang tersedia.")
       .setThumbnail(FOOTER_ICON)
       .addFields(
         { name: "➤ Ban (Mod Only)", value: "`/ban` atau `a!ban @user [reason]`" },
         { name: "➤ Clear (Mod Only)", value: "`/clear` atau `a!clear [amount]`" },
         { name: "➤ Kick (Mod Only)", value: "`/kick` atau `a!kick @user [reason]`" },
+        { name: "➤ Nickname (Mod Only)", value: "`/nickname` atau `a!nickname @user [name]`" },
         { name: "➤ Warn (Mod Only)", value: "`/warn` atau `a!warn @user [reason]`" },
         { name: "➤ Warnings (Mod Only)", value: "`/warnings` atau `a!warnings @user`" },
         { name: "➤ Delete Warns (Mod Only)", value: "`/deletewarns` atau `a!deletewarns @user`" },

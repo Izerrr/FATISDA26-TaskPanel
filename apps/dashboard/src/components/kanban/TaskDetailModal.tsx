@@ -21,8 +21,9 @@ import {
   Loader2
 } from "lucide-react";
 import type { Task, TaskStatus, TaskSubtask, Course, Role } from "@/types";
+import { formatCourseCode } from "@/lib/course-code";
 import { formatDueDate, getUrgency } from "@/lib/due-date";
-import { canManageTaskSubtasks } from "@/lib/task-access";
+import { canManageTargetScope, canManageTaskSubtasks, type TaskViewerContext } from "@/lib/task-access";
 import { formatWib } from "@/lib/datetime";
 import { TaskCommentSection } from "./TaskCommentSection";
 import useSWR from "swr";
@@ -32,6 +33,7 @@ interface TaskDetailModalProps {
   courses: Course[];
   roles: Role[] | string[];
   userId?: string;
+  user?: TaskViewerContext | null;
   onClose: () => void;
   onEdit?: (task: Task) => void;
   onDelete?: (task: Task) => void;
@@ -52,7 +54,13 @@ interface ActivityItem {
   };
 }
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
+const fetcher = async (url: string) => {
+  const r = await fetch(url);
+  if (!r.ok) {
+    throw new Error("Gagal memuat riwayat aktivitas");
+  }
+  return r.json();
+};
 
 const statusOptions: { value: TaskStatus; label: string; bg: string; text: string; ring: string }[] = [
   { value: "TODO", label: "Todo", bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-700 dark:text-slate-300", ring: "ring-slate-300 dark:ring-slate-600" },
@@ -67,6 +75,7 @@ export function TaskDetailModal({
   courses,
   roles,
   userId,
+  user,
   onClose,
   onEdit,
   onDelete,
@@ -114,12 +123,12 @@ export function TaskDetailModal({
   if (!task) return null;
 
   const urgency = getUrgency(task.dueDate);
-  const canManageClass = roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(String(r)));
+  const viewerCtx: TaskViewerContext = user ?? { roles: roles.map(String) };
   const isOwner = task.createdById === userId;
   const isGroupMember = task.scope === "GROUP" && (isOwner || Boolean(task.members?.some((m) => m.userId === userId)));
-  const canModify = isOwner || isGroupMember || (task.scope === "CLASS" && canManageClass);
+  const canModify = isOwner || isGroupMember || (task.scope === "CLASS" && canManageTargetScope(viewerCtx, task.prodi, task.kelas));
 
-  const canManageSubtasks = userId ? canManageTaskSubtasks(task, userId, roles.map(String)) : false;
+  const canManageSubtasks = userId ? canManageTaskSubtasks(task, userId, viewerCtx) : false;
   const doneSubtasks = subtasks.filter((s) => s.isDone).length;
   const subtaskPct = subtasks.length > 0 ? Math.round((doneSubtasks / subtasks.length) * 100) : 0;
 
@@ -264,7 +273,7 @@ export function TaskDetailModal({
             {task.course && (
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
                 <BookOpen className="h-3 w-3" />
-                {task.course.code}
+                {formatCourseCode(task.course.code, task.course.name)}
               </span>
             )}
 
@@ -343,7 +352,7 @@ export function TaskDetailModal({
             </h2>
             {task.course && (
               <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                {task.course.code} · {task.course.name}
+                {formatCourseCode(task.course.code, task.course.name)} · {task.course.name}
               </p>
             )}
           </div>
@@ -364,7 +373,7 @@ export function TaskDetailModal({
                     disabled={statusUpdating}
                     className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-all ${
                       isCurrent
-                        ? `${opt.bg} ${opt.text} ring-2 ${opt.ring} shadow-xs font-extrabold`
+                        ? `${opt.bg} ${opt.text} ring-2 ${opt.ring} shadow-sm font-extrabold`
                         : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
@@ -394,7 +403,7 @@ export function TaskDetailModal({
                   <span>{formatWib(task.dueDate, { dateStyle: "full", timeStyle: "short" })} WIB</span>
                 </div>
               </div>
-              <span className="self-start sm:self-auto rounded-full bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold shadow-xs">
+              <span className="self-start sm:self-auto rounded-full bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold shadow-sm">
                 {formatDueDate(task.dueDate)}
               </span>
             </div>
@@ -429,7 +438,7 @@ export function TaskDetailModal({
                   return (
                     <div
                       key={m.id}
-                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs shadow-2xs"
+                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs shadow-sm"
                     >
                       {m.user.avatar ? (
                         <img src={m.user.avatar} alt={displayName} className="h-5 w-5 rounded-full object-cover" />

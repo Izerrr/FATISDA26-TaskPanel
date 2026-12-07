@@ -12,6 +12,7 @@ import { APP_URL, AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEX
 import { prisma } from "../../lib/prisma.js";
 import { ensureBotUser, hasTaskPanelPrivilege, memberHasDiscordAdminPerm } from "../../lib/academic.js";
 import { smartParseTaskWithGemini } from "../../lib/aiTaskParser.js";
+import { getAuthorizedGuildIds, isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "ai-tugas",
@@ -58,7 +59,9 @@ const command: Command = {
 
       const parsed = await smartParseTaskWithGemini(rawText, courses);
       const member = context.guild?.members.cache.get(author.id);
-      const canClassTask = hasTaskPanelPrivilege(dbUser.roles) || memberHasDiscordAdminPerm(member);
+      const canClassTask =
+        hasTaskPanelPrivilege(dbUser.roles) ||
+        (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(member));
 
       let effectiveScope: TaskScope = parsed.scope;
       let scopeWarning = "";
@@ -68,9 +71,23 @@ const command: Command = {
       }
 
       const saveParsedTask = async () => {
+        const targetGuildId = isAuthorizedGuild(context.guildId)
+          ? context.guildId!
+          : getAuthorizedGuildIds()[0];
+        if (!targetGuildId) {
+          throw new Error("Server TaskPanel belum terkonfigurasi.");
+        }
+        await prisma.guild.upsert({
+          where: { id: targetGuildId },
+          create: {
+            id: targetGuildId,
+            name: (isAuthorizedGuild(context.guildId) ? context.guild?.name : null) || "FTSDUAENAM",
+          },
+          update: {},
+        });
         const created = await prisma.task.create({
           data: {
-            guildId: context.guild?.id || process.env.DISCORD_GUILD_ID || "default-guild",
+            guildId: targetGuildId,
             title: parsed.title,
             description: parsed.description,
             scope: effectiveScope,

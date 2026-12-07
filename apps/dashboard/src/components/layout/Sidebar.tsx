@@ -4,17 +4,38 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, FolderGit2, GraduationCap, LayoutDashboard, LogOut, MessageSquare, RefreshCw, Settings2, Sparkles, UserRound, Users, X } from "lucide-react";
-import { signOut } from "next-auth/react";
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  FolderGit2,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RefreshCw,
+  Settings2,
+  Sparkles,
+  Sun,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
+import { signOutAndCleanup } from "@/lib/client-session-cleanup";
 
 import type { Course, User } from "@/types";
 
 import { SidebarInstallButton } from "@/components/pwa/InstallPrompt";
 import { useSessionManager } from "@/components/providers/SessionManager";
+import { useTheme } from "@/components/providers/ThemeProvider";
 import { TaskPanelLogo } from "@/components/ui/TaskPanelLogo";
 import { useAgamaPreference } from "@/hooks/useAgamaPreference";
 import { useExamMode } from "@/hooks/useExamMode";
 import { matchesAgamaFilter } from "@/lib/schedule/constants";
+import { formatCourseCode } from "@/lib/course-code";
 
 const FeedbackModal = dynamic(
   () => import("@/components/dashboard/FeedbackModal").then((m) => m.FeedbackModal),
@@ -27,105 +48,63 @@ interface SidebarProps {
   guildId: string | null;
   mobileOpen?: boolean;
   onClose?: () => void;
+  desktopCollapsed?: boolean;
+  onToggleDesktopCollapse?: () => void;
 }
 
 const navItems = [
-  {
-    href: "/dashboard",
-    label: "Overview",
-    icon: LayoutDashboard,
-  },
-  {
-    href: "/dashboard/tasks",
-    label: "Tugas",
-    icon: ClipboardList,
-  },
-  {
-    href: "/dashboard/schedule",
-    label: "Jadwal Kuliah",
-    icon: CalendarDays,
-  },
-  {
-    href: "/dashboard/schedule/exam",
-    label: "Jadwal UTS / UAS",
-    icon: GraduationCap,
-  },
-  {
-    href: "/dashboard/courses",
-    label: "Mata Kuliah & Vault",
-    icon: BookOpen,
-  },
-  {
-    href: "/dashboard/class",
-    label: "Ruang Kelas",
-    icon: Users,
-  },
-  {
-    href: "/dashboard/profile",
-    label: "Profil Saya",
-    icon: UserRound,
-  },
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/tasks", label: "Tugas", icon: ClipboardList },
+  { href: "/dashboard/schedule", label: "Jadwal Kuliah", icon: CalendarDays },
+  { href: "/dashboard/schedule/exam", label: "Jadwal UTS / UAS", icon: GraduationCap },
+  { href: "/dashboard/courses", label: "Mata Kuliah & Vault", icon: BookOpen },
+  { href: "/dashboard/class", label: "Ruang Kelas", icon: Users },
+  { href: "/dashboard/profile", label: "Profil Saya", icon: UserRound },
 ] as const;
 
 function getProdiLabel(prodi: User["prodi"]) {
   switch (prodi) {
     case "INFORMATIKA":
       return "Informatika";
-
     case "SAINS_DATA":
       return "Sains Data";
-
     case "INFORMATIKA_PSDKU_KEBUMEN":
       return "Informatika PSDKU Kebumen";
-
     default:
       return null;
   }
 }
 
 function getRoleLabels(user: User | null) {
-  if (!user) {
-    return ["Mahasiswa"];
-  }
-
+  if (!user) return ["Mahasiswa"];
   const roles = user.roles ?? [];
-
   const labels: string[] = [];
-
-  if (roles.includes("OWNER")) {
-    labels.push("Owner");
-  }
-
-  if (roles.includes("ADMIN")) {
-    labels.push("Administrator");
-  }
-
-  if (roles.includes("KETUA_ANGKATAN")) {
-    labels.push("Ketua Angkatan");
-  }
-
-  if (roles.includes("PJ_KELAS")) {
-    labels.push("PJ Kelas");
-  }
-
-  if (roles.includes("PJ_MATKUL")) {
-    labels.push("PJ Mata Kuliah");
-  }
-
-  if (labels.length === 0) {
-    labels.push("Mahasiswa");
-  }
-
+  if (roles.includes("OWNER")) labels.push("Owner");
+  if (roles.includes("ADMIN")) labels.push("Administrator");
+  if (roles.includes("KETUA_ANGKATAN")) labels.push("Ketua Angkatan");
+  if (roles.includes("PJ_KELAS")) labels.push("PJ Kelas");
+  if (roles.includes("PJ_MATKUL")) labels.push("PJ Mata Kuliah");
+  if (labels.length === 0) labels.push("Mahasiswa");
   return labels;
 }
 
-export function Sidebar({ courses, user, guildId, mobileOpen = false, onClose }: SidebarProps) {
+export function Sidebar({
+  courses,
+  user,
+  guildId,
+  mobileOpen = false,
+  onClose,
+  desktopCollapsed = false,
+  onToggleDesktopCollapse,
+}: SidebarProps) {
   const [prefAgama] = useAgamaPreference();
+  const { theme, toggleTheme } = useTheme();
 
   const visibleCourses = useMemo(() => {
     if (prefAgama === "all" || prefAgama === "semua") return courses;
     return courses.filter((c) => matchesAgamaFilter(c.name, prefAgama));
   }, [courses, prefAgama]);
+
   const pathname = usePathname();
   const { triggerSync } = useSessionManager();
 
@@ -134,10 +113,9 @@ export function Sidebar({ courses, user, guildId, mobileOpen = false, onClose }:
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const prodiLabel = getProdiLabel(user?.prodi ?? null);
-
   const profileLabel = [prodiLabel, user?.kelas ? `Kelas ${user.kelas}` : null].filter(Boolean).join(" · ");
-
   const roleLabels = getRoleLabels(user);
+
   const canManageVault = (user?.roles || []).some((r) => ["ADMIN", "OWNER", "PJ_KELAS", "PJ_MATKUL", "KETUA_ANGKATAN"].includes(r as string));
   const canAccessAnalytics = (user?.roles || []).some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN"].includes(r as string));
   const canAccessSettings = (user?.roles || []).some((r) => ["ADMIN", "OWNER"].includes(r as string));
@@ -145,11 +123,16 @@ export function Sidebar({ courses, user, guildId, mobileOpen = false, onClose }:
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [mobileOpen, onClose]);
 
   const [updatingKelas, setUpdatingKelas] = useState(false);
@@ -174,39 +157,28 @@ export function Sidebar({ courses, user, guildId, mobileOpen = false, onClose }:
   }
 
   async function handleSync() {
-    if (syncing) {
-      return;
-    }
-
+    if (syncing) return;
     try {
       setSyncing(true);
       setSyncMessage("");
       void triggerSync("Menyelaraskan dengan Discord...");
 
-      // 1. Sync akun profil sendiri langsung dari Discord
-      const meResponse = await fetch("/api/me/sync", {
-        method: "POST",
-      });
-
+      const meResponse = await fetch("/api/me/sync", { method: "POST" });
       const meData = await meResponse.json();
-
       if (!meResponse.ok) {
         throw new Error(meData.error ?? "Sinkronisasi gagal.");
       }
 
-      // 2. Hanya Admin/Owner yang memicu full guild member sync
       if (guildId && canAccessSettings) {
-        await fetch(`/api/guilds/${guildId}/sync`, {
-          method: "POST",
-        }).catch(() => null);
+        await fetch(`/api/guilds/${guildId}/sync`, { method: "POST" }).catch(() => null);
       }
 
       const prodiName = meData.user?.prodi ? meData.user.prodi.replace(/_/g, " ") : null;
-      if (prodiName) {
-        setSyncMessage(`Profil tersinkron: ${prodiName}${meData.user.kelas ? ` Kelas ${meData.user.kelas}` : ""}`);
-      } else {
-        setSyncMessage("Profil diperbarui dari Discord.");
-      }
+      setSyncMessage(
+        prodiName
+          ? `Profil tersinkron: ${prodiName}${meData.user.kelas ? ` Kelas ${meData.user.kelas}` : ""}`
+          : "Profil diperbarui dari Discord.",
+      );
 
       await triggerSync("Menyegarkan data profil...", true);
     } catch (error) {
@@ -216,291 +188,427 @@ export function Sidebar({ courses, user, guildId, mobileOpen = false, onClose }:
     }
   }
 
-  const sidebarContent = (
-    <div className="flex h-full w-full md:w-72 flex-col overflow-y-auto bg-transparent">
-      {/* Brand */}
-      <div className="flex items-center justify-between border-b border-liquid-border px-6 py-5 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <TaskPanelLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
-
-          <div>
-            <p className="font-bold text-liquid-text dark:text-slate-100">TaskPanel</p>
-            <p className="text-[11px] text-liquid-text-secondary dark:text-slate-400">FATISDA 2026</p>
-          </div>
-        </div>
-
-        {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-liquid-text-secondary hover:bg-slate-100 hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 md:hidden"
-            aria-label="Tutup menu navigasi"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        )}
-      </div>
-
-      {/* Context & Profile */}
-      <div className="px-4 pt-5">
-        <div className="relative mt-2 overflow-hidden rounded-2xl border border-sky-200/90 bg-sky-50/70 p-3.5 shadow-xs dark:border-sky-900/50 dark:bg-slate-800/80">
-          {/* Ambient gradient layer for light mode that smoothly fades with opacity */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-100/60 via-transparent to-blue-100/40 opacity-100 transition-opacity duration-400 dark:opacity-0" />
-
-          <div className="relative z-10">
-            <div className="flex items-center gap-3">
-              {user?.avatar ? (
-                <img src={user.avatar} alt={user.name || user.username} className="h-10 w-10 shrink-0 rounded-xl object-cover ring-2 ring-sky-400/40 dark:ring-sky-500/30" />
-              ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent text-sm font-bold text-white shadow-sm">{(user?.name ?? user?.username ?? "U").charAt(0).toUpperCase()}</div>
-              )}
-
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-400">Welcome back,</p>
-                <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{user?.name || user?.username || "Mahasiswa"}</p>
-                {user?.username && (
-                  <p className="truncate text-[10px] font-mono text-slate-500 dark:text-slate-400">@{user.username.replace(/^@+/, "")}</p>
-                )}
+  function renderSidebarBody(isCollapsedRail: boolean) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-y-auto overflow-x-hidden bg-transparent">
+        {/* Brand Header */}
+        <div
+          className={`flex items-center border-b border-liquid-border dark:border-slate-800/80 transition-all duration-200 ${
+            isCollapsedRail ? "justify-center px-3 py-4" : "justify-between px-5 py-4"
+          }`}
+        >
+          <Link href="/dashboard" onClick={onClose} className="flex items-center gap-3 min-w-0">
+            <TaskPanelLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
+            {!isCollapsedRail && (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-liquid-text dark:text-slate-100">TaskPanel</p>
+                <p className="truncate text-[10px] font-semibold tracking-wider text-liquid-text-secondary dark:text-slate-400">
+                  FTSDUAENAM
+                </p>
               </div>
-            </div>
+            )}
+          </Link>
 
-            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{profileLabel || "Profil belum tersinkron"}</p>
-
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {roleLabels.map((role) => (
-                <span key={role} className="rounded-full border border-sky-200/80 bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-sky-700 shadow-xs dark:border-sky-800/60 dark:bg-slate-900 dark:text-sky-300">
-                  {role}
-                </span>
-              ))}
-            </div>
-
+          {!isCollapsedRail && onToggleDesktopCollapse && (
             <button
               type="button"
-              onClick={handleSync}
-              disabled={syncing}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-300/90 bg-white py-2 text-xs font-bold text-sky-700 shadow-xs hover:bg-sky-50 hover:border-sky-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-sky-800/80 dark:bg-slate-800/90 dark:text-sky-300 dark:hover:bg-slate-700"
+              onClick={onToggleDesktopCollapse}
+              className="hidden md:flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              aria-label="Kecilkan sidebar"
+              title="Kecilkan sidebar"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-              <span>{syncing ? "Menyelaraskan..." : "Sync Discord"}</span>
+              <PanelLeftClose className="h-4 w-4" />
             </button>
+          )}
 
-            {syncMessage && <p className="mt-1.5 px-1 text-[10px] leading-4 text-liquid-text-secondary dark:text-slate-400">{syncMessage}</p>}
-
-            {!user?.kelas && (
-              <div className="mt-3 rounded-xl border border-sky-200/80 dark:border-sky-900/50 bg-sky-50/70 dark:bg-sky-950/30 p-2.5">
-                <p className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">Pilih Kelas Kamu:</p>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {(["A", "B", "C", "D", "E"] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      disabled={updatingKelas}
-                      onClick={() => handleSelectKelas(k)}
-                      className="rounded-lg border border-sky-300/80 dark:border-sky-700/80 bg-white dark:bg-slate-800 px-2.5 py-1 text-[10px] font-bold text-sky-700 dark:text-sky-200 shadow-xs hover:bg-sky-500 hover:text-white dark:hover:bg-sky-500 dark:hover:text-white transition active:scale-95 disabled:opacity-50"
-                    >
-                      Kls {k}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="px-4 pt-5">
-        <p className="label px-2">Menu</p>
-
-        <div className="mt-2 space-y-1">
-          {navItems
-            .filter((item) => (item.href === "/dashboard/schedule/exam" ? Boolean(examMode?.enabled) : true))
-            .map((item) => {
-            const Icon = item.icon;
-
-            const isActive =
-              item.href === "/dashboard"
-                ? pathname === "/dashboard"
-                : item.href === "/dashboard/schedule"
-                ? pathname === "/dashboard/schedule" || pathname.startsWith("/dashboard/schedule/grand")
-                : pathname.startsWith(item.href);
-
-            const isExamLink = item.href === "/dashboard/schedule/exam";
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${isActive ? "bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-400" : "text-liquid-text-secondary hover:bg-black/[0.03] hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"}`}
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {isExamLink && examMode.enabled && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-                    {examMode.activeType}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-liquid-text-secondary hover:bg-slate-100 hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 md:hidden"
+              aria-label="Tutup menu navigasi"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
 
-        {(canManageVault || canAccessAnalytics || canAccessSettings) && (
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
-            <div className="flex items-center justify-between px-2 mb-1">
-              <p className="label">Pengelola</p>
-              <span className="rounded bg-sky-500/10 px-1.5 py-0.5 text-[9px] font-bold text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">ADMIN</span>
-            </div>
-            {canManageVault && (
-              <Link
-                href="/dashboard/vault-cms"
-                onClick={onClose}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  pathname.startsWith("/dashboard/vault-cms")
-                    ? "bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-400"
-                    : "text-liquid-text-secondary hover:bg-black/[0.03] hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                }`}
-              >
-                <FolderGit2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
-                <span>Kelola Course Vault</span>
-              </Link>
-            )}
-            {canAccessAnalytics && (
-              <Link
-                href="/dashboard/analytics"
-                onClick={onClose}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  pathname.startsWith("/dashboard/analytics")
-                    ? "bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-400"
-                    : "text-liquid-text-secondary hover:bg-black/[0.03] hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                }`}
-              >
-                <BarChart3 className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-                <span>Analytics &amp; Statistik</span>
-              </Link>
-            )}
-            {canAccessSettings && (
-              <Link
-                href="/dashboard/admin/settings"
-                onClick={onClose}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  pathname.startsWith("/dashboard/admin/settings")
-                    ? "bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-400"
-                    : "text-liquid-text-secondary hover:bg-black/[0.03] hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                }`}
-              >
-                <Settings2 className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <span>Pengaturan Sistem</span>
-              </Link>
-            )}
+        {/* Expand button inside collapsed rail */}
+        {isCollapsedRail && onToggleDesktopCollapse && (
+          <div className="hidden md:flex justify-center px-2 pt-3">
+            <button
+              type="button"
+              onClick={onToggleDesktopCollapse}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 text-slate-500 transition hover:bg-blue-50 hover:text-liquid-accent dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-400"
+              aria-label="Perluas sidebar"
+              title="Perluas sidebar"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
           </div>
         )}
-      </nav>
 
-      {/* Courses */}
-      <div className="px-4 py-5">
-        <div className="flex items-center justify-between px-2">
-          <p className="label">Mata Kuliah</p>
-          <span className="text-[10px] font-semibold text-liquid-text-tertiary dark:text-slate-400">{visibleCourses.length}</span>
-        </div>
+        {/* Profile Summary Card (expanded only) */}
+        {!isCollapsedRail && (
+          <div className="px-4 pt-4">
+            <div className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/60 p-3.5 shadow-sm dark:border-blue-900/40 dark:bg-slate-800/70">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-100/50 via-transparent to-indigo-100/30 opacity-100 dark:opacity-0" />
 
-        <div className="mt-2 space-y-1">
-          {visibleCourses.length === 0 ? (
-            <p className="px-3 text-xs italic text-liquid-text-secondary dark:text-slate-400">Belum ada data mata kuliah.</p>
-          ) : (
-            visibleCourses.map((course) => (
-              <Link
-                key={course.id}
-                href={`/dashboard/courses/${course.id}`}
-                onClick={onClose}
-                className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-liquid-text-secondary transition hover:bg-slate-50 hover:text-liquid-accent dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-sky-400"
-              >
-                <BookOpen className="h-4 w-4 shrink-0 text-liquid-text-tertiary transition-colors group-hover:text-liquid-accent dark:text-slate-500 dark:group-hover:text-sky-400" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-200 dark:group-hover:text-sky-400">{course.name}</p>
-                  <p className="text-[11px] text-liquid-text-secondary dark:text-slate-400">{course.code}</p>
+              <div className="relative z-10">
+                <div className="flex items-center gap-3">
+                  {user?.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.name || user.username}
+                      className="h-10 w-10 shrink-0 rounded-xl object-cover ring-2 ring-blue-500/25 dark:ring-blue-400/30"
+                    />
+                  ) : (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent text-sm font-bold text-white shadow-sm">
+                      {(user?.name ?? user?.username ?? "U").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold text-liquid-accent dark:text-blue-400">Welcome back,</p>
+                    <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
+                      {user?.name || user?.username || "Mahasiswa"}
+                    </p>
+                    {user?.username && (
+                      <p className="truncate text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                        @{user.username.replace(/^@+/, "")}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </Link>
-            ))
+
+                <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {profileLabel || "Profil belum tersinkron"}
+                </p>
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {roleLabels.map((role) => (
+                    <span
+                      key={role}
+                      className="rounded-full border border-blue-200/80 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-liquid-accent shadow-sm dark:border-blue-800/60 dark:bg-slate-900 dark:text-blue-300"
+                    >
+                      {role}
+                    </span>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSync}
+                  disabled={syncing}
+                  className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-blue-200/90 bg-white py-2 text-xs font-bold text-liquid-accent shadow-sm transition hover:bg-blue-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-blue-900/60 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+                  <span>{syncing ? "Menyelaraskan..." : "Sync Discord"}</span>
+                </button>
+
+                {syncMessage && (
+                  <p className="mt-1.5 px-1 text-[10px] leading-4 text-liquid-text-secondary dark:text-slate-400">
+                    {syncMessage}
+                  </p>
+                )}
+
+                {!user?.kelas && (
+                  <div className="mt-3 rounded-xl border border-blue-200/80 bg-white/80 p-2.5 dark:border-blue-900/50 dark:bg-slate-900/60">
+                    <p className="text-[11px] font-semibold text-blue-900 dark:text-blue-300">Pilih Kelas Kamu:</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {(["A", "B", "C", "D", "E"] as const).map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          disabled={updatingKelas}
+                          onClick={() => handleSelectKelas(k)}
+                          className="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-[10px] font-bold text-liquid-accent shadow-sm transition hover:bg-liquid-accent hover:text-white active:scale-95 disabled:opacity-50 dark:border-blue-800 dark:bg-slate-800 dark:text-blue-200 dark:hover:bg-blue-600"
+                        >
+                          Kls {k}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Navigation */}
+        <nav className={isCollapsedRail ? "px-2.5 pt-3" : "px-4 pt-4"}>
+          {!isCollapsedRail && <p className="label px-2">Menu</p>}
+
+          <div className="mt-2 space-y-1">
+            {navItems
+              .filter((item) => (item.href === "/dashboard/schedule/exam" ? Boolean(examMode?.enabled) : true))
+              .map((item) => {
+                const Icon = item.icon;
+                const isActive =
+                  item.href === "/dashboard"
+                    ? pathname === "/dashboard"
+                    : item.href === "/dashboard/schedule"
+                      ? pathname === "/dashboard/schedule" || pathname.startsWith("/dashboard/schedule/grand")
+                      : pathname.startsWith(item.href);
+
+                const isExamLink = item.href === "/dashboard/schedule/exam";
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onClose}
+                    title={item.label}
+                    className={`flex min-h-[42px] items-center rounded-xl text-sm font-medium transition-all duration-150 ${
+                      isCollapsedRail ? "justify-center px-2 py-2" : "justify-between gap-3 px-3 py-2.5"
+                    } ${
+                      isActive
+                        ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                    }`}
+                  >
+                    <span className={`flex items-center min-w-0 ${isCollapsedRail ? "justify-center" : "gap-3"}`}>
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {!isCollapsedRail && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {!isCollapsedRail && isExamLink && examMode.enabled && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                        {examMode.activeType}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+          </div>
+
+          {(canManageVault || canAccessAnalytics || canAccessSettings) && (
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
+              {!isCollapsedRail && (
+                <div className="flex items-center justify-between px-2 mb-1">
+                  <p className="label">Pengelola</p>
+                  <span className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-liquid-accent dark:bg-blue-500/20 dark:text-blue-400">
+                    ADMIN
+                  </span>
+                </div>
+              )}
+              {canManageVault && (
+                <Link
+                  href="/dashboard/vault-cms"
+                  onClick={onClose}
+                  title="Kelola Course Vault"
+                  className={`flex min-h-[42px] items-center rounded-xl text-sm font-medium transition-all duration-150 ${
+                    isCollapsedRail ? "justify-center px-2 py-2" : "gap-3 px-3 py-2.5"
+                  } ${
+                    pathname.startsWith("/dashboard/vault-cms")
+                      ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                  }`}
+                >
+                  <FolderGit2 className="h-4 w-4 shrink-0 text-liquid-accent dark:text-blue-400" />
+                  {!isCollapsedRail && <span>Kelola Course Vault</span>}
+                </Link>
+              )}
+              {canAccessAnalytics && (
+                <Link
+                  href="/dashboard/analytics"
+                  onClick={onClose}
+                  title="Analytics & Statistik"
+                  className={`flex min-h-[42px] items-center rounded-xl text-sm font-medium transition-all duration-150 ${
+                    isCollapsedRail ? "justify-center px-2 py-2" : "gap-3 px-3 py-2.5"
+                  } ${
+                    pathname.startsWith("/dashboard/analytics")
+                      ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                  }`}
+                >
+                  <BarChart3 className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                  {!isCollapsedRail && <span>Analytics &amp; Statistik</span>}
+                </Link>
+              )}
+              {canAccessSettings && (
+                <Link
+                  href="/dashboard/admin/settings"
+                  onClick={onClose}
+                  title="Pengaturan Sistem"
+                  className={`flex min-h-[42px] items-center rounded-xl text-sm font-medium transition-all duration-150 ${
+                    isCollapsedRail ? "justify-center px-2 py-2" : "gap-3 px-3 py-2.5"
+                  } ${
+                    pathname.startsWith("/dashboard/admin/settings")
+                      ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                  }`}
+                >
+                  <Settings2 className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  {!isCollapsedRail && <span>Pengaturan Sistem</span>}
+                </Link>
+              )}
+            </div>
+          )}
+        </nav>
+
+        {/* Courses (expanded only) */}
+        {!isCollapsedRail && (
+          <div className="px-4 py-4">
+            <div className="flex items-center justify-between px-2">
+              <p className="label">Mata Kuliah</p>
+              <span className="text-[10px] font-semibold text-liquid-text-secondary dark:text-slate-400">
+                {visibleCourses.length}
+              </span>
+            </div>
+
+            <div className="mt-2 space-y-1">
+              {visibleCourses.length === 0 ? (
+                <p className="px-3 text-xs italic text-liquid-text-secondary dark:text-slate-400">
+                  Belum ada data mata kuliah.
+                </p>
+              ) : (
+                visibleCourses.map((course) => (
+                  <Link
+                    key={course.id}
+                    href={`/dashboard/courses/${course.id}`}
+                    onClick={onClose}
+                    className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-liquid-accent dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-blue-400"
+                  >
+                    <BookOpen className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-liquid-accent dark:text-slate-500 dark:group-hover:text-blue-400" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-200 dark:group-hover:text-blue-400">
+                        {course.name}
+                      </p>
+                      <p className="text-[11px] text-liquid-text-secondary dark:text-slate-400">
+                        {formatCourseCode(course.code, course.name)}
+                      </p>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Actions */}
+        <div className={`mt-auto border-t border-liquid-border dark:border-slate-800/80 ${isCollapsedRail ? "p-2.5 space-y-2" : "p-4"}`}>
+          {isCollapsedRail ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(true)}
+                title="Lapor Bug & Masukan Beta"
+                aria-label="Lapor Bug & Masukan Beta"
+                className="flex h-10 w-full items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50/70 text-amber-700 transition hover:bg-amber-100/80 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
+              >
+                <Sparkles className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => signOutAndCleanup("/login")}
+                title="Keluar"
+                aria-label="Keluar"
+                className="flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-800 dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </>
+          ) : (
+            <>
+              {/* Theme toggle accessible directly on mobile drawer */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="mb-2 flex min-h-[40px] w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800 md:hidden"
+              >
+                <span className="flex items-center gap-2">
+                  {theme === "dark" ? (
+                    <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5 text-slate-600" />
+                  )}
+                  <span>{theme === "dark" ? "Mode Terang" : "Mode Gelap"}</span>
+                </span>
+                <span className="text-[10px] text-slate-400">{theme === "dark" ? "Light" : "Dark"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onClose?.();
+                  setFeedbackOpen(true);
+                }}
+                className="mb-2.5 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs font-semibold text-amber-800 shadow-sm transition hover:bg-amber-100/80 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Lapor Bug &amp; Masukan Beta</span>
+              </button>
+
+              <SidebarInstallButton />
+
+              <div className="my-2" />
+
+              <button
+                type="button"
+                onClick={() => signOutAndCleanup("/login")}
+                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-800 dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+              >
+                <LogOut className="h-4 w-4" />
+                Keluar
+              </button>
+
+              <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-slate-400 dark:text-slate-500">
+                <Link href="/terms" onClick={onClose} className="hover:text-slate-600 dark:hover:text-slate-300 transition underline underline-offset-2">
+                  T&amp;C
+                </Link>
+                <span>•</span>
+                <Link href="/privacy" onClick={onClose} className="hover:text-slate-600 dark:hover:text-slate-300 transition underline underline-offset-2">
+                  Privasi
+                </Link>
+                <span>•</span>
+                <span>v4.1</span>
+              </div>
+            </>
           )}
         </div>
       </div>
-
-      {/* Bottom */}
-      <div className="mt-auto border-t border-liquid-border p-4 dark:border-slate-800">
-        <button
-          type="button"
-          onClick={() => {
-            onClose?.();
-            setFeedbackOpen(true);
-          }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100/80 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50 shadow-2xs mb-2.5"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-          <span>Lapor Bug &amp; Masukan Beta</span>
-        </button>
-
-        <SidebarInstallButton />
-
-        <div className="my-2" />
-
-        <button
-          type="button"
-          onClick={() =>
-            signOut({
-              callbackUrl: "/login",
-            })
-          }
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-800 dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
-        >
-          <LogOut className="h-4 w-4" />
-          Keluar
-        </button>
-
-        <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-slate-400 dark:text-slate-500">
-          <Link
-            href="/terms"
-            onClick={onClose}
-            className="hover:text-slate-600 dark:hover:text-slate-300 transition underline underline-offset-2"
-          >
-            T&amp;C
-          </Link>
-          <span>•</span>
-          <Link
-            href="/privacy"
-            onClick={onClose}
-            className="hover:text-slate-600 dark:hover:text-slate-300 transition underline underline-offset-2"
-          >
-            Privasi
-          </Link>
-          <span>•</span>
-          <span>v4.1</span>
-        </div>
-      </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <>
-      {/* Desktop static sidebar */}
-      <aside className="hidden h-full w-72 shrink-0 border-r border-liquid-border bg-white dark:border-slate-800 dark:bg-slate-900 md:block">{sidebarContent}</aside>
+      {/* Desktop collapsible sidebar */}
+      <aside
+        className={`hidden h-full shrink-0 border-r border-liquid-border bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-slate-800/80 dark:bg-[#0E1525] md:block ${
+          desktopCollapsed ? "w-[72px]" : "w-72"
+        }`}
+      >
+        {renderSidebarBody(desktopCollapsed)}
+      </aside>
 
-      {/* Mobile drawer with subtle slide-in animation & backdrop fade */}
-      <div className={`fixed inset-0 z-50 flex md:hidden transition-all duration-300 ${mobileOpen ? "visible pointer-events-auto" : "invisible pointer-events-none"}`} role="dialog" aria-modal="true">
-        {/* Backdrop overlay */}
-        <div className={`fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity duration-300 ease-out ${mobileOpen ? "opacity-100" : "opacity-0"}`} onClick={onClose} aria-hidden="true" />
+      {/* Mobile drawer with smooth GPU-accelerated slide & backdrop fade */}
+      <div
+        className={`fixed inset-0 z-50 flex md:hidden transition-all duration-300 ${
+          mobileOpen ? "visible pointer-events-auto" : "invisible pointer-events-none"
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu navigasi"
+      >
+        <div
+          className={`fixed inset-0 bg-slate-950/55 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+            mobileOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={onClose}
+          aria-hidden="true"
+        />
 
-        {/* Drawer content */}
-        <div className={`sidebar-drawer relative z-10 h-full w-72 max-w-[85vw] shadow-2xl transform transition-transform duration-300 ease-out bg-white dark:bg-slate-900 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>{sidebarContent}</div>
+        <div
+          className={`sidebar-drawer relative z-10 h-full w-72 max-w-[85vw] bg-white shadow-2xl transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform dark:bg-[#0E1525] ${
+            mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-full opacity-95"
+          }`}
+        >
+          {renderSidebarBody(false)}
+        </div>
       </div>
 
-      {feedbackOpen && (
-        <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-      )}
+      {feedbackOpen && <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
     </>
   );
 }

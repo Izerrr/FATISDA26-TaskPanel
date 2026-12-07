@@ -69,7 +69,8 @@ const command: Command = {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            username: "FATISDA Feedback Bot",
+            username: "FTSDUAENAM Feedback Bot",
+            allowed_mentions: { parse: [] },
             embeds: [
               {
                 title: `[Feedback Discord] ${category}`,

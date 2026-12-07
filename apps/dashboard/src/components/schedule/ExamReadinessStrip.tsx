@@ -9,6 +9,7 @@ import {
   type ExamReadinessItemState,
   type VaultMatchSummary,
 } from "@/lib/exam-readiness";
+import { normalizeSafeHttpUrl } from "@/lib/url-safety";
 
 interface ExamReadinessStripProps {
   examId: string;
@@ -89,9 +90,9 @@ export function ExamReadinessStrip({
       {/* Vault links & Quick Study Task */}
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200/60 pt-2 dark:border-slate-700/60">
         <div className="flex flex-wrap items-center gap-1">
-          {material.driveUrl && (
+          {normalizeSafeHttpUrl(material.driveUrl) && (
             <a
-              href={material.driveUrl}
+              href={normalizeSafeHttpUrl(material.driveUrl)!}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300 transition"
@@ -100,9 +101,9 @@ export function ExamReadinessStrip({
               Drive
             </a>
           )}
-          {material.modulUrl && (
+          {normalizeSafeHttpUrl(material.modulUrl) && (
             <a
-              href={material.modulUrl}
+              href={normalizeSafeHttpUrl(material.modulUrl)!}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-700 hover:bg-violet-500/20 dark:text-violet-300 transition"
@@ -111,9 +112,9 @@ export function ExamReadinessStrip({
               Modul
             </a>
           )}
-          {material.silabusUrl && (
+          {normalizeSafeHttpUrl(material.silabusUrl) && (
             <a
-              href={material.silabusUrl}
+              href={normalizeSafeHttpUrl(material.silabusUrl)!}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300 transition"
@@ -122,7 +123,7 @@ export function ExamReadinessStrip({
               Silabus
             </a>
           )}
-          {!material.driveUrl && !material.modulUrl && !material.silabusUrl && (
+          {!normalizeSafeHttpUrl(material.driveUrl) && !normalizeSafeHttpUrl(material.modulUrl) && !normalizeSafeHttpUrl(material.silabusUrl) && (
             <Link
               href={vaultHref}
               className="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-200 dark:bg-slate-700/60 dark:text-slate-300 transition"

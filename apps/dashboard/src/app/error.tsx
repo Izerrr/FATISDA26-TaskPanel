@@ -18,7 +18,7 @@ export default function ErrorBoundary({
   return (
     <div className="min-h-screen flex items-center justify-center bg-liquid-bg dark:bg-slate-950 px-4 text-slate-800 dark:text-slate-200">
       <div className="w-full max-w-md text-center py-12">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 shadow-xs mb-6 text-amber-600 dark:text-amber-400">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 shadow-sm mb-6 text-amber-600 dark:text-amber-400">
           <AlertTriangle className="h-7 w-7" />
         </div>
 
@@ -42,7 +42,7 @@ export default function ErrorBoundary({
           <button
             type="button"
             onClick={() => reset()}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-sky-600 dark:bg-sky-500 px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-sky-700 dark:hover:bg-sky-400 transition active:scale-95 cursor-pointer"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-liquid-accent px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-liquid-accent-hover transition active:scale-95 cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
             <span>Coba Muat Ulang</span>

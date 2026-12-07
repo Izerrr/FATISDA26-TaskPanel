@@ -37,7 +37,13 @@ export interface CourseDiscussionItem {
   updatedAt: string;
 }
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
+const fetcher = async (url: string) => {
+  const r = await fetch(url);
+  if (!r.ok) {
+    throw new Error("Gagal memuat diskusi");
+  }
+  return r.json();
+};
 
 export function useDiscussions(courseId?: string | null, courseName?: string | null) {
   const params = new URLSearchParams();

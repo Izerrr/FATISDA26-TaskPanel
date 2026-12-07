@@ -31,7 +31,7 @@ export default {
 
       if (!interaction.isChatInputCommand()) return;
 
-      const command = client.commands?.get(interaction.commandName) as any;
+      const command = client.commands?.get(interaction.commandName);
       if (!command) return;
 
       if (typeof command.execute === "function") {

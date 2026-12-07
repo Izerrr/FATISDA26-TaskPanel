@@ -1,29 +1,28 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getStringArg, isSlash, reply } from "../../lib/context.js";
-import { requirePermissions } from "../../lib/moderation.js";
+import { getStringArg, reply } from "../../lib/context.js";
+import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 
 const command: Command = {
   name: "dm",
   category: "utility",
-  description: "Mengirimkan pesan langsung (DM) ke user tertentu lewat bot",
+  description: "Mengirimkan pesan langsung (DM) ke member server lewat bot",
   data: new SlashCommandBuilder()
     .setName("dm")
-    .setDescription("Mengirimkan pesan langsung (DM) ke user tertentu")
-    .addUserOption((option) => option.setName("target").setDescription("User target").setRequired(true))
-    .addStringOption((option) => option.setName("pesan").setDescription("Isi pesan yang ingin dikirim").setRequired(true))
+    .setDescription("Mengirimkan pesan langsung (DM) ke member server")
+    .addUserOption((option) => option.setName("target").setDescription("Member target di server ini").setRequired(true))
+    .addStringOption((option) => option.setName("pesan").setDescription("Isi pesan yang ingin dikirim").setMaxLength(1800).setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
-  async run(client, context, args) {
+  async run(_client, context, args) {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageMessages))) return;
+    if (!context.guild) return;
 
-    const targetUser = isSlash(context)
-      ? context.options.getUser("target")
-      : context.mentions.users.first() ?? client.users.cache.get(args[0]);
-    const messageContent = getStringArg(context, args, "pesan", 1);
+    const targetMember = await resolveTargetMember(context, args);
+    const messageContent = getStringArg(context, args, "pesan", 1)?.trim().slice(0, 1800);
 
-    if (!targetUser) {
-      await reply(context, { content: "❌ User tidak ditemukan. Berikan mention atau ID yang valid.", ephemeral: true });
+    if (!targetMember || targetMember.user.bot) {
+      await reply(context, { content: "❌ Member tidak ditemukan di server ini.", ephemeral: true });
       return;
     }
     if (!messageContent) {
@@ -32,11 +31,11 @@ const command: Command = {
     }
 
     try {
-      await targetUser.send(messageContent);
-      await reply(context, { content: `✅ Sukses mengirimkan DM ke **${targetUser.tag}**.`, ephemeral: true });
+      await targetMember.user.send({ content: messageContent, allowedMentions: { parse: [] } });
+      await reply(context, { content: `✅ Sukses mengirimkan DM ke **${targetMember.user.tag}**.`, ephemeral: true });
     } catch {
       await reply(context, {
-        content: `❌ Gagal mengirimkan DM ke ${targetUser.tag} (Mungkin DM mereka ditutup).`,
+        content: `❌ Gagal mengirimkan DM ke ${targetMember.user.tag} (Mungkin DM mereka ditutup).`,
         ephemeral: true,
       });
     }

@@ -1,16 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
-import { resolveDiscordTaskRoute, sendDiscordNotification } from "@/lib/discord";
+import { fetchUserGuilds, isValidDiscordSnowflake, resolveDiscordTaskRoute, sendDiscordNotification } from "@/lib/discord";
 import { resolveCourseId } from "@/lib/course-resolver";
 import { formatWib, parseWibDateInput } from "@/lib/datetime";
 import { getAuthSecret } from "@/lib/auth-secret";
-import { isMissingTableError } from "@/lib/task-access";
+import { canManageTargetScope, hasSuperManagerRole, isMissingTableError } from "@/lib/task-access";
+import { formatCourseCode } from "@/lib/course-code";
 import { notifyUsers } from "@/lib/notifications";
-import type { Prisma } from "@prisma/client";
+import { Kelas, Prodi, type Prisma } from "@prisma/client";
 type TaskScope = "PERSONAL" | "CLASS" | "GROUP";
 type TaskStatus = "TODO" | "WAITING" | "IN_PROGRESS" | "NEED_REVIEW" | "DONE";
 const VALID_TASK_STATUSES: TaskStatus[] = ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
+const VALID_PRODIS = new Set<string>(Object.values(Prodi));
+const VALID_KELAS = new Set<string>(Object.values(Kelas));
+const LEGACY_KNOWN_GUILDS = ["1547427568599302287", "1509522755928985622", "882584293409456139"];
 
 export async function GET(req: NextRequest) {
   try {
@@ -26,9 +30,8 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
 
-    const guildId = searchParams.get("guildId");
-    const configuredGuildId = process.env.DISCORD_GUILD_ID || "1547427568599302287";
-    const targetGuildId = (guildId && guildId.trim()) || configuredGuildId;
+    const requestedGuildId = searchParams.get("guildId")?.trim() || null;
+    const configuredGuildId = process.env.DISCORD_GUILD_ID?.trim() || "1547427568599302287";
 
     const user = await prisma.user.findUnique({
       where: {
@@ -42,39 +45,57 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const canViewAllClassTasks = Boolean(user?.roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r)));
+    if (!user) {
+      return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+    }
 
-    // Filter tugas kelas:
-    // Jika admin/pengurus (PJ Kelas/PJ Matkul/Ketua/Admin) -> tampilkan semua tugas kelas di server ini
-    // Jika mahasiswa biasa:
-    // - Prodi: jika user punya prodi, tampilkan tugas prodinya + tugas umum (prodi: null).
-    // - Kelas: jika user punya kelas, tampilkan tugas kelasnya + tugas umum (kelas: null).
-    // Jika prodi atau kelas belum tersinkron di Discord, jangan kunci / hilangkan tugasnya agar papan tidak kosong.
-    const classTaskFilter: any = {
+    const allowedGuildIds = new Set([configuredGuildId, ...LEGACY_KNOWN_GUILDS]);
+    const safeRequestedGuildId =
+      requestedGuildId &&
+      isValidDiscordSnowflake(requestedGuildId) &&
+      (allowedGuildIds.has(requestedGuildId) || hasSuperManagerRole(user.roles))
+        ? requestedGuildId
+        : null;
+
+    const canViewAllClassTasks = hasSuperManagerRole(user.roles);
+
+    // Tugas kelas di-scope berdasarkan prodi & kelas milik user (atau super-manager).
+    // Jika user belum mengisi profil prodi & kelas, hanya tugas umum (prodi: null, kelas: null) yang ditampilkan.
+    const classTaskFilter: Prisma.TaskWhereInput = {
       scope: "CLASS",
     };
 
     if (!canViewAllClassTasks) {
-      const filterConditions: any[] = [];
+      const filterConditions: Prisma.TaskWhereInput[] = [];
 
-      if (user?.prodi) {
+      if (user.prodi) {
         filterConditions.push({
           OR: [{ prodi: null }, { prodi: user.prodi }],
         });
+      } else {
+        filterConditions.push({ prodi: null });
       }
 
-      if (user?.kelas) {
+      if (user.kelas) {
         filterConditions.push({
           OR: [{ kelas: null }, { kelas: user.kelas }],
         });
+      } else {
+        filterConditions.push({ kelas: null });
       }
 
-      if (filterConditions.length > 0) {
-        classTaskFilter.AND = filterConditions;
-      }
+      classTaskFilter.AND = filterConditions;
     }
 
-    const candidateGuildIds = Array.from(new Set([targetGuildId, configuredGuildId, "1547427568599302287", "1509522755928985622", "882584293409456139"].filter(Boolean) as string[]));
+    const candidateGuildIds = Array.from(
+      new Set(
+        [
+          safeRequestedGuildId,
+          configuredGuildId,
+          ...LEGACY_KNOWN_GUILDS,
+        ].filter((id): id is string => Boolean(id)),
+      ),
+    );
     const guildCondition = { in: candidateGuildIds };
 
     const buildTaskInclude = (includeSubtasks: boolean) => ({
@@ -186,15 +207,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Belum masuk" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
 
     const { guildId, title, description, assignedTo, dueDate, status, scope, prodi, kelas, courseId, memberIds, subtasks } = body;
 
-    const configuredGuildId = process.env.DISCORD_GUILD_ID || "1547427568599302287";
-    const targetGuildId = (typeof guildId === "string" && guildId.trim() ? guildId.trim() : null) || configuredGuildId;
+    const configuredGuildId = process.env.DISCORD_GUILD_ID?.trim() || "1547427568599302287";
+    const requestedGuildId = typeof guildId === "string" && guildId.trim() ? guildId.trim() : null;
+    if (requestedGuildId && !isValidDiscordSnowflake(requestedGuildId)) {
+      return NextResponse.json({ error: "ID server Discord tidak valid" }, { status: 400 });
+    }
+    const targetGuildId = requestedGuildId || configuredGuildId;
 
     if (typeof title !== "string" || !title.trim()) {
       return NextResponse.json({ error: "Judul tugas wajib diisi" }, { status: 400 });
+    }
+    if (title.trim().length > 200) {
+      return NextResponse.json({ error: "Judul tugas maksimal 200 karakter" }, { status: 400 });
+    }
+    if (typeof description === "string" && description.trim().length > 4000) {
+      return NextResponse.json({ error: "Deskripsi tugas maksimal 4000 karakter" }, { status: 400 });
     }
 
     const user = await prisma.user.findUnique({
@@ -205,6 +239,16 @@ export async function POST(req: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+    }
+
+    const allowedGuildIds = new Set([configuredGuildId, ...LEGACY_KNOWN_GUILDS]);
+    if (!allowedGuildIds.has(targetGuildId) && !hasSuperManagerRole(user.roles)) {
+      const userGuilds = token?.accessToken
+        ? await fetchUserGuilds(token.accessToken as string).catch(() => [])
+        : [];
+      if (!userGuilds.some((g) => g.id === targetGuildId)) {
+        return NextResponse.json({ error: "Kamu bukan anggota server tersebut" }, { status: 403 });
+      }
     }
 
     const taskScope: TaskScope = scope === "CLASS" ? "CLASS" : scope === "GROUP" ? "GROUP" : "PERSONAL";
@@ -223,9 +267,65 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanMemberIds = Array.isArray(memberIds)
-      ? Array.from(new Set(memberIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0 && id !== user.id)))
+    let resolvedProdi: Prodi | null = user.prodi ?? null;
+    if (prodi !== undefined && prodi !== null && prodi !== "" && prodi !== "ALL") {
+      if (typeof prodi !== "string" || !VALID_PRODIS.has(prodi)) {
+        return NextResponse.json({ error: "Program studi tidak valid" }, { status: 400 });
+      }
+      resolvedProdi = prodi as Prodi;
+    } else if (prodi === null || prodi === "" || prodi === "ALL") {
+      resolvedProdi = taskScope === "CLASS" ? null : user.prodi ?? null;
+    }
+
+    let resolvedKelas: Kelas | null = user.kelas ?? null;
+    if (kelas !== undefined && kelas !== null && kelas !== "" && kelas !== "ALL") {
+      if (typeof kelas !== "string" || !VALID_KELAS.has(kelas)) {
+        return NextResponse.json({ error: "Kelas tidak valid" }, { status: 400 });
+      }
+      resolvedKelas = kelas as Kelas;
+    } else if (kelas === null || kelas === "" || kelas === "ALL") {
+      resolvedKelas = taskScope === "CLASS" ? null : user.kelas ?? null;
+    }
+
+    const targetProdi = taskScope === "CLASS" ? resolvedProdi : (user.prodi ?? null);
+    const targetKelas = taskScope === "CLASS" ? resolvedKelas : (user.kelas ?? null);
+
+    if (taskScope === "CLASS" && !canManageTargetScope(user, targetProdi, targetKelas)) {
+      return NextResponse.json(
+        { error: "Kamu hanya dapat membuat tugas kelas untuk prodi dan kelasmu sendiri" },
+        { status: 403 },
+      );
+    }
+
+    const rawMemberIds = Array.isArray(memberIds)
+      ? Array.from(new Set(memberIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0 && id !== user.id))).slice(0, 30)
       : [];
+
+    let cleanMemberIds: string[] = [];
+    if (taskScope === "GROUP" && rawMemberIds.length > 0) {
+      const validMembers = await prisma.user.findMany({
+        where: {
+          id: { in: rawMemberIds },
+          ...(!hasSuperManagerRole(user.roles) && user.prodi ? { prodi: user.prodi } : {}),
+        },
+        select: { id: true },
+      });
+      cleanMemberIds = validMembers.map((m) => m.id);
+    }
+
+    const validMemberIdSet = new Set([user.id, ...cleanMemberIds]);
+    let safeAssignedTo: string | null = null;
+    if (typeof assignedTo === "string" && assignedTo.trim()) {
+      const candidateAssignee = assignedTo.trim();
+      if (taskScope === "PERSONAL") {
+        safeAssignedTo = candidateAssignee === user.id ? user.id : null;
+      } else if (taskScope === "GROUP") {
+        safeAssignedTo = validMemberIdSet.has(candidateAssignee) ? candidateAssignee : null;
+      } else {
+        const assigneeExists = await prisma.user.findUnique({ where: { id: candidateAssignee }, select: { id: true } });
+        safeAssignedTo = assigneeExists ? assigneeExists.id : null;
+      }
+    }
 
     await prisma.guild.upsert({
       where: {
@@ -233,18 +333,14 @@ export async function POST(req: NextRequest) {
       },
       create: {
         id: targetGuildId,
-        name: "FATISDA UNS 2026",
+        name: "FTSDUAENAM UNS",
       },
       update: {},
     });
 
-    const targetProdi = prodi ?? user.prodi ?? null;
-    const targetKelas = kelas === "ALL" || kelas === "" ? null : (kelas ?? user.kelas ?? null);
-
     // Safely resolve courseId (handles DB courses, schedule synthetic IDs, and prevents constraint conflicts)
-    const validCourseId = await resolveCourseId(courseId, targetProdi ?? "INFORMATIKA", targetKelas ?? null);
+    const validCourseId = await resolveCourseId(typeof courseId === "string" ? courseId : null, targetProdi ?? "INFORMATIKA", targetKelas ?? null);
 
-    const validMemberIdSet = new Set([user.id, ...cleanMemberIds]);
     const cleanSubtasks = Array.isArray(subtasks)
       ? subtasks
           .filter(
@@ -267,7 +363,7 @@ export async function POST(req: NextRequest) {
         guildId: targetGuildId,
         title: title.trim(),
         description: typeof description === "string" && description.trim() ? description.trim() : null,
-        assignedTo: typeof assignedTo === "string" && assignedTo ? assignedTo : null,
+        assignedTo: safeAssignedTo,
         dueDate: parseWibDateInput(dueDate),
         status: taskScope === "CLASS" ? "TODO" : taskStatus,
         scope: taskScope,
@@ -359,9 +455,9 @@ export async function POST(req: NextRequest) {
      * Tugas bertipe PERSONAL bersifat privat dan TIDAK dikirim ke Discord.
      */
     if (task.scope === "CLASS") {
-      const targetProdi = task.prodi ?? user.prodi;
-      const targetKelas = task.kelas ?? user.kelas;
-      const { roleIdToMention } = await resolveDiscordTaskRoute(guildId, targetProdi, targetKelas);
+      const notifyProdi = task.prodi ?? user.prodi;
+      const notifyKelas = task.kelas ?? user.kelas;
+      const { roleIdToMention } = await resolveDiscordTaskRoute(targetGuildId, notifyProdi, notifyKelas);
 
       const dueDateFormatted = task.dueDate
         ? `${formatWib(task.dueDate, {
@@ -373,23 +469,49 @@ export async function POST(req: NextRequest) {
           })} WIB`
         : "Tidak ada deadline";
 
-      const prodiNameFormatted = targetProdi ? targetProdi.replace(/_/g, " ") : "";
+      const prodiNameFormatted = notifyProdi ? notifyProdi.replace(/_/g, " ") : "";
 
       const embedLines = [
         `### 📌 ${task.title}`,
         task.description ? `> ${task.description}\n` : "",
-        `📚 **Mata Kuliah:** ${task.course ? `${task.course.code} (${task.course.name})` : "Umum"}`,
+        `📚 **Mata Kuliah:** ${task.course ? `${formatCourseCode(task.course.code, task.course.name)} (${task.course.name})` : "Umum"}`,
         `⏰ **Deadline:** ${dueDateFormatted}`,
-        `🏷️ **Tipe:** Tugas Kelas (${prodiNameFormatted} ${targetKelas ?? "-"})`,
+        `🏷️ **Tipe:** Tugas Kelas (${prodiNameFormatted} ${notifyKelas ?? "-"})`,
         `👤 **Dibuat oleh:** ${user.discordId ? `<@${user.discordId}>` : user.username}`,
       ].filter(Boolean);
 
-      await sendDiscordNotification(guildId, embedLines.join("\n"), {
+      await sendDiscordNotification(targetGuildId, embedLines.join("\n"), {
         roleIdToMention,
-        mentionText: `📢 Pengumuman tugas baru untuk ${prodiNameFormatted} Kelas ${targetKelas ?? ""}!`,
-        prodi: targetProdi,
-        kelas: targetKelas,
+        mentionText: `📢 Pengumuman tugas baru untuk ${prodiNameFormatted} Kelas ${notifyKelas ?? ""}!`,
+        prodi: notifyProdi,
+        kelas: notifyKelas,
       });
+
+      // Notify classmates via in-app & native browser notification pipeline
+      try {
+        const classmates = await prisma.user.findMany({
+          where: {
+            id: { not: user.id },
+            ...(notifyProdi ? { prodi: notifyProdi } : {}),
+            ...(notifyKelas ? { kelas: notifyKelas } : {}),
+          },
+          select: { id: true },
+          take: 200,
+        });
+        if (classmates.length > 0) {
+          const courseLabel = task.course ? ` · ${formatCourseCode(task.course.code, task.course.name)}` : "";
+          await notifyUsers({
+            recipientIds: classmates.map((c) => c.id),
+            actorId: user.id,
+            type: "NEW_TASK",
+            title: "📌 Tugas Kelas Baru",
+            body: `${task.title}${courseLabel} (Deadline: ${dueDateFormatted})`,
+            href: `/dashboard/tasks?taskId=${task.id}`,
+          });
+        }
+      } catch (notifyErr) {
+        console.warn("[POST /api/tasks] Gagal mengirim notifikasi ke teman sekelas:", notifyErr);
+      }
     }
 
     // Log activity

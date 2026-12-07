@@ -9,7 +9,7 @@ interface PreloaderProps {
   subtext?: string;
 }
 
-export function Preloader({ visible, message = "Menyelaraskan Sesi...", subtext = "FATISDA 2026 TaskPanel" }: PreloaderProps) {
+export function Preloader({ visible, message = "Menyelaraskan Sesi...", subtext = "FTSDUAENAM TaskPanel" }: PreloaderProps) {
   const [shouldRender, setShouldRender] = useState(visible);
 
   useEffect(() => {

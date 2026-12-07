@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { hasSuperManagerRole } from "@/lib/task-access";
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -24,7 +25,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       select: { roles: true }
     });
 
-    const isPrivileged = user?.roles.some((r: string) => ['ADMIN', 'OWNER'].includes(r));
+    const isPrivileged = hasSuperManagerRole(user?.roles ?? []);
 
     if (announcement.authorId !== userId && !isPrivileged) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

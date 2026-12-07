@@ -84,7 +84,7 @@ export function parseTaskNaturalLanguage(
   courses: Course[],
   now: Date = new Date()
 ): ParsedTaskResult {
-  const text = input.trim();
+  const text = input.trim().slice(0, 500);
   const lower = text.toLowerCase();
 
   // 1. Detect Scope (prioritize GROUP over CLASS)
@@ -146,10 +146,12 @@ export function parseTaskNaturalLanguage(
     const period = timeWordMatch[3]?.toLowerCase();
 
     if ((period === "siang" || period === "sore" || period === "malam") && h < 12) h += 12;
-    if (period === "pagi" && h === 12) h = 0;
+    if ((period === "pagi" || period === "malam") && h === 12) h = 0;
 
-    hours = h;
-    minutes = m;
+    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+      hours = h;
+      minutes = m;
+    }
   } else {
     const timeNumMatch = lower.match(/\b(\d{1,2})[:.](\d{2})\b/);
     if (timeNumMatch) {
@@ -180,8 +182,12 @@ export function parseTaskNaturalLanguage(
       if (!explicitYear && (monthNum < wibNow.month || (monthNum === wibNow.month && dayNum < wibNow.day))) {
         yearNum += 1;
       }
-      targetDate = wibDate(yearNum, monthNum, dayNum, hours, minutes);
-      matchedDateFragments.push(monthMatch[0]);
+      const candidate = wibDate(yearNum, monthNum, dayNum, hours, minutes);
+      const check = getWibParts(candidate);
+      if (check.year === yearNum && check.month === monthNum && check.day === dayNum) {
+        targetDate = candidate;
+        matchedDateFragments.push(monthMatch[0]);
+      }
     }
   }
 
@@ -200,8 +206,12 @@ export function parseTaskNaturalLanguage(
         if (!slashMatch[3] && (monthNum < wibNow.month || (monthNum === wibNow.month && dayNum < wibNow.day))) {
           yearNum += 1;
         }
-        targetDate = wibDate(yearNum, monthNum, dayNum, hours, minutes);
-        matchedDateFragments.push(slashMatch[0]);
+        const candidate = wibDate(yearNum, monthNum, dayNum, hours, minutes);
+        const check = getWibParts(candidate);
+        if (check.year === yearNum && check.month === monthNum && check.day === dayNum) {
+          targetDate = candidate;
+          matchedDateFragments.push(slashMatch[0]);
+        }
       }
     }
   }
@@ -212,9 +222,18 @@ export function parseTaskNaturalLanguage(
     if (tglMatch) {
       const dayNum = parseInt(tglMatch[1], 10);
       if (dayNum >= 1 && dayNum <= 31) {
-        const nextMonth = dayNum < wibNow.day ? wibNow.month + 1 : wibNow.month;
-        targetDate = wibDate(wibNow.year, nextMonth, dayNum, hours, minutes);
-        matchedDateFragments.push(tglMatch[0]);
+        let targetYear = wibNow.year;
+        let nextMonth = dayNum < wibNow.day ? wibNow.month + 1 : wibNow.month;
+        if (nextMonth > 12) {
+          nextMonth = 1;
+          targetYear += 1;
+        }
+        const candidate = wibDate(targetYear, nextMonth, dayNum, hours, minutes);
+        const check = getWibParts(candidate);
+        if (check.month === nextMonth && check.day === dayNum) {
+          targetDate = candidate;
+          matchedDateFragments.push(tglMatch[0]);
+        }
       }
     }
   }

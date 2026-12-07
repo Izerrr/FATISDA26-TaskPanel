@@ -27,7 +27,7 @@ export function NextClassPill() {
     return (
       <Link
         href="/dashboard/schedule"
-        className="flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 transition hover:bg-emerald-100 hover:shadow-xs dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200 max-w-[125px] sm:max-w-[280px]"
+        className="flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 transition hover:bg-emerald-100 hover:shadow-sm dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200 max-w-[125px] sm:max-w-[280px]"
         title={`Sedang berlangsung: ${courseName}${room ? ` di ${room}` : ""}`}
       >
         <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
@@ -57,19 +57,19 @@ export function NextClassPill() {
     return (
       <Link
         href="/dashboard/schedule"
-        className="flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-sky-50/90 px-2.5 py-1 text-[11px] font-semibold text-sky-900 transition hover:bg-sky-100 hover:shadow-xs dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-200 max-w-[125px] sm:max-w-[280px]"
+        className="flex items-center gap-1.5 rounded-xl border border-blue-200/90 bg-blue-50/90 px-2.5 py-1 text-[11px] font-semibold text-blue-900 transition hover:bg-blue-100 hover:shadow-sm dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-200 max-w-[140px] sm:max-w-[280px]"
         title={`Kuliah berikutnya: ${courseName} (${timeLabel})${room ? ` di ${room}` : ""}`}
       >
-        <Clock3 className="h-3 w-3 shrink-0 text-sky-600 dark:text-sky-400" />
+        <Clock3 className="h-3 w-3 shrink-0 text-liquid-accent dark:text-blue-400" />
         <span className="truncate font-bold">
           {courseName}
         </span>
         {room && (
-          <span className="hidden sm:inline shrink-0 rounded bg-sky-100/80 px-1 text-[10px] text-sky-800 dark:bg-sky-900/60 dark:text-sky-300">
+          <span className="hidden sm:inline shrink-0 rounded bg-blue-100/80 px-1 text-[10px] text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
             {room}
           </span>
         )}
-        <span className="shrink-0 text-[10px] font-medium text-sky-700 dark:text-sky-400">
+        <span className="shrink-0 text-[10px] font-medium text-blue-700 dark:text-blue-400">
           {timeLabel}
         </span>
       </Link>

@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
-import type { Prisma } from "@prisma/client";
+import { Kelas, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendDiscordNotification } from "@/lib/discord";
 import { resolveCourseId } from "@/lib/course-resolver";
 import { parseWibDateInput } from "@/lib/datetime";
 import { getAuthSecret } from "@/lib/auth-secret";
-import { isMissingTableError } from "@/lib/task-access";
+import { canAccessTask, canManageTargetScope, hasSuperManagerRole, isMissingTableError } from "@/lib/task-access";
 type TaskStatus = "TODO" | "WAITING" | "IN_PROGRESS" | "NEED_REVIEW" | "DONE";
 const VALID_TASK_STATUSES: TaskStatus[] = ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
+const VALID_KELAS = new Set<string>(Object.values(Kelas));
 
 export async function PATCH(
   req: NextRequest,
@@ -52,16 +53,29 @@ export async function PATCH(
       return NextResponse.json({ error: "Tugas tidak ditemukan" }, { status: 404 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
     const { title, description, status, assignedTo, dueDate, courseId, scope, kelas, memberIds } = body;
 
-    const canManageClass = user.roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r));
+    if (!canAccessTask(existing, user.id, user)) {
+      return NextResponse.json({ error: "Tidak memiliki izin mengakses tugas ini" }, { status: 403 });
+    }
+
+    const isGoogle = (user.provider === "google" || user.id.startsWith("google_")) && !user.discordId;
     const isOwner = existing.createdById === user.id;
     const isAssignee = existing.assignedTo === user.id;
     const isClassTask = existing.scope === "CLASS";
+    const canManageClass = !isGoogle && canManageTargetScope(user, existing.prodi, existing.kelas);
     const isGroupMember =
       existing.scope === "GROUP" &&
       (isOwner || (Array.isArray(existing.members) && existing.members.some((m: { userId: string }) => m.userId === user.id)));
+    const isGroupLeader =
+      existing.scope === "GROUP" &&
+      (isOwner ||
+        (Array.isArray(existing.members) &&
+          existing.members.some((m: { userId: string; role?: string }) => m.userId === user.id && m.role === "LEADER")));
     const isManager = isOwner || isGroupMember || (isClassTask && canManageClass);
 
     // Untuk tugas PERSONAL atau GROUP: hanya owner, assignee, atau anggota kelompok yang boleh mengubah
@@ -77,6 +91,12 @@ export async function PATCH(
     if (status !== undefined && (typeof status !== "string" || !VALID_TASK_STATUSES.includes(status as TaskStatus))) {
       return NextResponse.json({ error: "Status tidak valid" }, { status: 400 });
     }
+    if (typeof title === "string" && title.trim().length > 200) {
+      return NextResponse.json({ error: "Judul tugas maksimal 200 karakter" }, { status: 400 });
+    }
+    if (typeof description === "string" && description.trim().length > 4000) {
+      return NextResponse.json({ error: "Deskripsi tugas maksimal 4000 karakter" }, { status: 400 });
+    }
 
     let validCourseId: string | null | undefined = undefined;
     if (isManager && courseId !== undefined) {
@@ -87,7 +107,19 @@ export async function PATCH(
       }
     }
 
-    const targetKelas = isManager && kelas !== undefined ? (kelas === "ALL" || kelas === "" ? null : kelas) : undefined;
+    let targetKelas: Kelas | null | undefined = undefined;
+    if (isManager && kelas !== undefined) {
+      if (kelas === "ALL" || kelas === "" || kelas === null) {
+        targetKelas = null;
+      } else if (typeof kelas === "string" && VALID_KELAS.has(kelas)) {
+        targetKelas = kelas as Kelas;
+      } else {
+        return NextResponse.json({ error: "Kelas tidak valid" }, { status: 400 });
+      }
+      if (!canManageTargetScope(user, existing.prodi, targetKelas)) {
+        return NextResponse.json({ error: "Kamu hanya dapat memindahkan tugas ke kelasmu sendiri" }, { status: 403 });
+      }
+    }
 
     const updateData: Prisma.TaskUncheckedUpdateInput = {};
 
@@ -97,15 +129,17 @@ export async function PATCH(
       updateData.status = status;
     }
 
+    const canChangeScope = isOwner || (isClassTask && canManageClass);
     const nextScope =
-      isManager && scope !== undefined
-        ? scope === "CLASS" && canManageClass
+      canChangeScope && scope !== undefined
+        ? scope === "CLASS" && !isGoogle && user.roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r)) && canManageTargetScope(user, existing.prodi, targetKelas ?? existing.kelas)
           ? "CLASS"
           : scope === "GROUP"
             ? "GROUP"
             : "PERSONAL"
         : existing.scope;
 
+    let cleanGroupMembersToSync: string[] | null = null;
     if (isManager) {
       if (typeof title === "string" && title.trim()) {
         updateData.title = title.trim();
@@ -113,16 +147,13 @@ export async function PATCH(
       if (description !== undefined) {
         updateData.description = typeof description === "string" && description.trim() ? description.trim() : null;
       }
-      if (assignedTo !== undefined) {
-        updateData.assignedTo = assignedTo || null;
-      }
       if (dueDate !== undefined) {
         updateData.dueDate = parseWibDateInput(dueDate);
       }
       if (validCourseId !== undefined) {
         updateData.courseId = validCourseId;
       }
-      if (scope !== undefined) {
+      if (canChangeScope && scope !== undefined) {
         updateData.scope = nextScope;
       }
       if (targetKelas !== undefined) {
@@ -130,19 +161,58 @@ export async function PATCH(
       }
 
       if (nextScope === "GROUP" && Array.isArray(memberIds)) {
-        const cleanMemberIds = Array.from(
+        if (!isGroupLeader && existing.scope === "GROUP") {
+          return NextResponse.json({ error: "Hanya ketua kelompok yang dapat mengubah daftar anggota" }, { status: 403 });
+        }
+        const rawIds = Array.from(
           new Set(memberIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0 && id !== existing.createdById)),
-        );
-        const allTargetIds = [existing.createdById, ...cleanMemberIds];
+        ).slice(0, 30);
+        const existingUsers =
+          rawIds.length > 0
+            ? await prisma.user.findMany({
+                where: {
+                  id: { in: rawIds },
+                  ...(!hasSuperManagerRole(user.roles) && user.prodi ? { prodi: user.prodi } : {}),
+                },
+                select: { id: true },
+              })
+            : [];
+        cleanGroupMembersToSync = existingUsers.map((u) => u.id);
+      }
 
-        await prisma.taskMember.deleteMany({
+      if (assignedTo !== undefined) {
+        if (!assignedTo || typeof assignedTo !== "string" || !assignedTo.trim()) {
+          updateData.assignedTo = null;
+        } else {
+          const candidateId = assignedTo.trim();
+          const groupMemberSet = new Set([
+            existing.createdById,
+            ...(cleanGroupMembersToSync ?? existing.members.map((m) => m.userId)),
+          ]);
+          if (nextScope === "PERSONAL") {
+            updateData.assignedTo = candidateId === existing.createdById ? candidateId : null;
+          } else if (nextScope === "GROUP") {
+            updateData.assignedTo = groupMemberSet.has(candidateId) ? candidateId : null;
+          } else {
+            const exists = await prisma.user.findUnique({ where: { id: candidateId }, select: { id: true } });
+            updateData.assignedTo = exists ? exists.id : null;
+          }
+        }
+      }
+    }
+
+    if (cleanGroupMembersToSync !== null) {
+      const syncedMemberIds = cleanGroupMembersToSync;
+      const allTargetIds = [existing.createdById, ...syncedMemberIds];
+      await prisma.$transaction(async (tx) => {
+        await tx.taskMember.deleteMany({
           where: {
             taskId: params.id,
             userId: { notIn: allTargetIds },
           },
         });
 
-        await prisma.taskMember.upsert({
+        await tx.taskMember.upsert({
           where: {
             taskId_userId: { taskId: params.id, userId: existing.createdById },
           },
@@ -156,8 +226,8 @@ export async function PATCH(
           },
         });
 
-        for (const mId of cleanMemberIds) {
-          await prisma.taskMember.upsert({
+        for (const mId of syncedMemberIds) {
+          await tx.taskMember.upsert({
             where: {
               taskId_userId: { taskId: params.id, userId: mId },
             },
@@ -169,7 +239,7 @@ export async function PATCH(
             update: {},
           });
         }
-      }
+      });
     }
 
     let previousUserStatus: TaskStatus = existing.status as TaskStatus;
@@ -349,7 +419,8 @@ export async function DELETE(
       return NextResponse.json({ error: "Tugas tidak ditemukan" }, { status: 404 });
     }
 
-    const canManageClass = user.roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r));
+    const isGoogle = (user.provider === "google" || user.id.startsWith("google_")) && !user.discordId;
+    const canManageClass = !isGoogle && canManageTargetScope(user, task.prodi, task.kelas);
     const isOwner = task.createdById === user.id;
 
     if (!isOwner && !(task.scope === "CLASS" && canManageClass)) {

@@ -1,5 +1,6 @@
 import type { NextAuthOptions } from "next-auth";
 import type { User } from "@prisma/client";
+import { decode } from "next-auth/jwt";
 import DiscordProvider from "next-auth/providers/discord";
 import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "./prisma";
@@ -8,11 +9,35 @@ import { verifyLinkIntent } from "./link-token";
 import { getAuthSecret } from "./auth-secret";
 import { mergeUserAccountsTransaction } from "./user-merge";
 
+async function resolveVerifiedSessionLinkUserId(): Promise<string | null> {
+  try {
+    const { cookies } = await import("next/headers");
+    const cookieStore = cookies();
+    const signedIntent = cookieStore.get("fatisda_link_intent")?.value;
+    if (!signedIntent) return null;
+
+    const secret = getAuthSecret();
+    const linkUserId = verifyLinkIntent(signedIntent, secret);
+    if (!linkUserId) return null;
+
+    const rawSessionToken =
+      cookieStore.get("__Secure-next-auth.session-token")?.value ??
+      cookieStore.get("next-auth.session-token")?.value;
+    if (!rawSessionToken) return null;
+
+    const decodedSession = await decode({ token: rawSessionToken, secret });
+    const activeUserId = (decodedSession?.userId ?? decodedSession?.discordId) as string | undefined;
+    return activeUserId === linkUserId ? linkUserId : null;
+  } catch {
+    return null;
+  }
+}
+
 export const authOptions: NextAuthOptions = {
   providers: [
     DiscordProvider({
-      clientId: process.env.DISCORD_CLIENT_ID!,
-      clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+      clientId: process.env.DISCORD_CLIENT_ID || "",
+      clientSecret: process.env.DISCORD_CLIENT_SECRET || "",
       issuer: "https://discord.com",
       authorization: {
         params: {
@@ -41,20 +66,32 @@ export const authOptions: NextAuthOptions = {
     error: "/login",
   },
 
+  events: {
+    async signOut() {
+      try {
+        const { cookies } = await import("next/headers");
+        cookies().delete("fatisda_link_intent");
+      } catch {}
+    },
+  },
+
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider === "google") {
-        const email = (profile as { email?: string })?.email?.toLowerCase();
-        if (!email || !email.endsWith("@student.uns.ac.id")) {
+        const googleProfile = profile as { email?: string; email_verified?: boolean } | undefined;
+        const email = googleProfile?.email?.toLowerCase();
+        const isVerified = googleProfile?.email_verified === true;
+        if (!email || !isVerified || !email.endsWith("@student.uns.ac.id")) {
           return "/login?error=invalid_domain";
         }
       }
 
       if (account?.provider === "discord") {
         const discordId = account.providerAccountId;
-        const candidateGuildIds = Array.from(
-          new Set([process.env.DISCORD_GUILD_ID, "1547427568599302287", "1509522755928985622"].filter(Boolean) as string[])
-        );
+        const configuredGuildId = process.env.DISCORD_GUILD_ID?.trim();
+        const candidateGuildIds = configuredGuildId
+          ? [configuredGuildId]
+          : ["1547427568599302287", "1509522755928985622"];
 
         // 1. Cek via Bot API (paling akurat)
         let isMember = false;
@@ -88,42 +125,50 @@ export const authOptions: NextAuthOptions = {
 
     async jwt({ token, account, profile }) {
       if (account && profile) {
-        // Cek apakah ada cryptographically signed linking intent aktif
-        let linkUserId: string | null = null;
-        try {
-          const { cookies } = await import("next/headers");
-          const signedIntent = cookies().get("fatisda_link_intent")?.value;
-          if (signedIntent) {
-            linkUserId = verifyLinkIntent(signedIntent, getAuthSecret());
-          }
-        } catch {
-          linkUserId = null;
-        }
+        const linkUserId = await resolveVerifiedSessionLinkUserId();
 
         if (account.provider === "google") {
           const googleAccountId = account.providerAccountId;
-          const email = ((profile as { email?: string }).email ?? "").toLowerCase();
+          const googleProfile = profile as { email?: string; name?: string; picture?: string };
+          const email = (googleProfile.email ?? "").toLowerCase();
           const emailPrefix = email.split("@")[0].toLowerCase();
           const nim = emailPrefix.toUpperCase();
-          const googleDisplayName = (profile as { name?: string }).name ?? nim;
-          const avatar = (profile as { picture?: string }).picture ?? null;
+          const googleDisplayName = googleProfile.name ?? nim;
+          const avatar = googleProfile.picture ?? null;
+          const tempGoogleId = `google_${googleAccountId}`;
 
-          // 1. Cek apakah ada target user dari linking cookie
+          // 1. Cek apakah ada target user dari linking cookie yang terikat ke sesi aktif
           let targetUser: User | null = null;
           if (linkUserId) {
-            targetUser = await prisma.user.findUnique({
+            const candidateTarget = await prisma.user.findUnique({
               where: { id: linkUserId },
             });
+            const hasConflictingProvider =
+              Boolean(candidateTarget?.googleId && candidateTarget.googleId !== googleAccountId) ||
+              Boolean(candidateTarget?.email && candidateTarget.email.toLowerCase() !== email);
+
+            if (candidateTarget && !hasConflictingProvider) {
+              const otherOwner = await prisma.user.findFirst({
+                where: {
+                  id: { notIn: [candidateTarget.id, tempGoogleId] },
+                  OR: [{ googleId: googleAccountId }, { email }],
+                },
+                select: { id: true },
+              });
+              if (!otherOwner) {
+                targetUser = candidateTarget;
+              }
+            }
           }
 
-          // 2. Jika tidak ada linking cookie, cari apakah user ini sudah pernah ditautkan
+          // 2. Jika tidak ada linking cookie valid, cari apakah user ini sudah pernah ditautkan
           if (!targetUser) {
             targetUser = await prisma.user.findFirst({
               where: {
                 OR: [
                   { googleId: googleAccountId },
                   { email: email },
-                  { id: `google_${googleAccountId}` },
+                  { id: tempGoogleId },
                 ],
               },
             });
@@ -131,7 +176,6 @@ export const authOptions: NextAuthOptions = {
 
           if (targetUser) {
             // Tautkan Google ID & Email ke user yang ditemukan secara atomik
-            const tempGoogleId = `google_${googleAccountId}`;
             if (tempGoogleId !== targetUser.id) {
               try {
                 await mergeUserAccountsTransaction(tempGoogleId, targetUser.id);
@@ -157,7 +201,7 @@ export const authOptions: NextAuthOptions = {
             });
 
             token.userId = updatedUser.id;
-            token.discordId = updatedUser.discordId ?? updatedUser.id;
+            token.discordId = updatedUser.discordId ?? undefined;
             token.provider = updatedUser.discordId ? "discord" : "google";
             token.email = email;
             token.nim = updatedUser.nim ?? nim;
@@ -168,10 +212,9 @@ export const authOptions: NextAuthOptions = {
             token.kelas = updatedUser.kelas;
           } else {
             // Akun Google baru murni
-            const googleId = `google_${googleAccountId}`;
             await prisma.user.create({
               data: {
-                id: googleId,
+                id: tempGoogleId,
                 provider: "google",
                 googleId: googleAccountId,
                 email,
@@ -189,8 +232,8 @@ export const authOptions: NextAuthOptions = {
               },
             });
 
-            token.userId = googleId;
-            token.discordId = googleId;
+            token.userId = tempGoogleId;
+            token.discordId = undefined;
             token.provider = "google";
             token.email = email;
             token.nim = nim;
@@ -204,32 +247,14 @@ export const authOptions: NextAuthOptions = {
           try {
             const { cookies } = await import("next/headers");
             cookies().delete("fatisda_link_intent");
-            cookies().delete("fatisda_link_user_id");
           } catch {}
         } else {
           // Discord provider
           const discordId = account.providerAccountId;
+          const discordProfile = profile as { username?: string; image_url?: string; avatar?: string };
 
-          const username =
-            (
-              profile as {
-                username?: string;
-              }
-            ).username ?? "pengguna";
-
-          const avatar =
-            (
-              profile as {
-                image_url?: string;
-                avatar?: string;
-              }
-            ).image_url ??
-            (
-              profile as {
-                avatar?: string;
-              }
-            ).avatar ??
-            null;
+          const username = discordProfile.username ?? "pengguna";
+          const avatar = discordProfile.image_url ?? discordProfile.avatar ?? null;
 
           token.provider = "discord";
           token.userId = discordId;
@@ -241,8 +266,7 @@ export const authOptions: NextAuthOptions = {
           token.accessTokenExpires = account.expires_at ? account.expires_at * 1000 : Date.now() + 604800 * 1000;
 
           /*
-           * Sync role, prodi, kelas, dan Discord
-           * roles ke database.
+           * Sync role, prodi, kelas, dan Discord roles ke database.
            */
           try {
             await syncCurrentUser(discordId);
@@ -250,33 +274,66 @@ export const authOptions: NextAuthOptions = {
             console.warn("[NextAuth jwt] Gagal sinkronisasi data user Discord:", syncErr);
           }
 
-          // Cek apakah ada linking cookie dari user google yang sedang aktif
-          let targetUser: User | null = null;
-          if (linkUserId && linkUserId !== discordId) {
-            targetUser = await prisma.user.findUnique({
-              where: { id: linkUserId },
+          // Pastikan record Discord dasar tersedia bila Bot API sempat gagal saat login
+          let discordUser = await prisma.user.findFirst({
+            where: { OR: [{ id: discordId }, { discordId }] },
+          });
+          if (!discordUser) {
+            discordUser = await prisma.user.create({
+              data: {
+                id: discordId,
+                discordId,
+                discordUsername: username,
+                discordAvatar: avatar,
+                avatarSource: "discord",
+                name: username,
+                username,
+                avatar,
+                roles: ["STUDENT"],
+                discordRoles: [],
+                hasAccessedApp: true,
+                lastLoginAt: new Date(),
+                lastActiveAt: new Date(),
+              },
             });
           }
 
-          if (targetUser && targetUser.id.startsWith("google_")) {
+          // Cek apakah ada linking cookie terverifikasi dari user google yang sedang aktif
+          let targetUser: User | null = null;
+          if (linkUserId && linkUserId !== discordUser.id) {
+            const candidateGoogle = await prisma.user.findUnique({
+              where: { id: linkUserId },
+            });
+            const discordHasConflictingGoogle =
+              Boolean(discordUser.googleId && candidateGoogle?.googleId && discordUser.googleId !== candidateGoogle.googleId) ||
+              Boolean(discordUser.email && candidateGoogle?.email && discordUser.email.toLowerCase() !== candidateGoogle.email.toLowerCase());
+
+            if (candidateGoogle && candidateGoogle.id.startsWith("google_") && !discordHasConflictingGoogle) {
+              targetUser = candidateGoogle;
+            }
+          }
+
+          if (targetUser) {
             // Gabungkan user Google ke Discord secara atomik (akun Discord jadi id utama)
             try {
               const { googleId, email, nim, googleAvatar, name: googleName } = targetUser;
 
-              await mergeUserAccountsTransaction(targetUser.id, discordId, {
+              await mergeUserAccountsTransaction(targetUser.id, discordUser.id, {
                 discordId,
+                discordUsername: username,
+                discordAvatar: avatar,
                 googleId: googleId ?? undefined,
                 email: email ?? undefined,
                 nim: nim ?? undefined,
                 googleAvatar: googleAvatar ?? undefined,
-                name: googleName ?? undefined,
+                name: discordUser.name ?? googleName ?? undefined,
               });
             } catch (mergeErr) {
               console.warn("[NextAuth] Gagal merge google user ke discord:", mergeErr);
             }
           } else {
             await prisma.user.update({
-              where: { id: discordId },
+              where: { id: discordUser.id },
               data: {
                 discordId,
                 discordUsername: username,
@@ -289,15 +346,15 @@ export const authOptions: NextAuthOptions = {
           }
 
           /*
-           * Ambil data terbaru setelah sync supaya
-           * JWT memiliki informasi role terbaru.
+           * Ambil data terbaru setelah sync supaya JWT memiliki informasi role terbaru.
            */
           const user = await prisma.user.findUnique({
             where: {
-              id: discordId,
+              id: discordUser.id,
             },
           });
 
+          token.userId = user?.id ?? discordUser.id;
           token.username = user?.name ?? user?.username ?? username;
           token.avatar = user?.avatar ?? avatar;
           token.roles = user?.roles ?? ["STUDENT"];
@@ -309,30 +366,44 @@ export const authOptions: NextAuthOptions = {
           try {
             const { cookies } = await import("next/headers");
             cookies().delete("fatisda_link_intent");
-            cookies().delete("fatisda_link_user_id");
           } catch {}
         }
       }
 
       // Refresh Discord OAuth2 token jika telah kedaluwarsa (hanya jika provider discord)
-      if (token.provider === "discord" && typeof token.accessTokenExpires === "number" && Date.now() > token.accessTokenExpires && token.refreshToken) {
+      const discordClientId = process.env.DISCORD_CLIENT_ID?.trim();
+      const discordClientSecret = process.env.DISCORD_CLIENT_SECRET?.trim();
+      if (
+        token.provider === "discord" &&
+        typeof token.accessTokenExpires === "number" &&
+        Date.now() > token.accessTokenExpires &&
+        typeof token.refreshToken === "string" &&
+        discordClientId &&
+        discordClientSecret
+      ) {
         try {
           const response = await fetch("https://discord.com/api/v10/oauth2/token", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: new URLSearchParams({
-              client_id: process.env.DISCORD_CLIENT_ID!,
-              client_secret: process.env.DISCORD_CLIENT_SECRET!,
+              client_id: discordClientId,
+              client_secret: discordClientSecret,
               grant_type: "refresh_token",
-              refresh_token: token.refreshToken as string,
+              refresh_token: token.refreshToken,
             }),
+            signal: AbortSignal.timeout(10000),
           });
 
-          const refreshed = await response.json();
-          if (response.ok && refreshed.access_token) {
-            token.accessToken = refreshed.access_token;
-            token.refreshToken = refreshed.refresh_token ?? token.refreshToken;
-            token.accessTokenExpires = Date.now() + (refreshed.expires_in ?? 604800) * 1000;
+          if (response.ok) {
+            const refreshed = await response.json();
+            if (refreshed.access_token) {
+              token.accessToken = refreshed.access_token;
+              token.refreshToken = refreshed.refresh_token ?? token.refreshToken;
+              token.accessTokenExpires = Date.now() + (refreshed.expires_in ?? 604800) * 1000;
+            }
+          } else {
+            token.refreshToken = undefined;
+            token.accessTokenExpires = undefined;
           }
         } catch (err) {
           console.error("[NextAuth] Failed to refresh Discord access token", err);

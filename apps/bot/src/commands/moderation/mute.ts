@@ -2,7 +2,7 @@ import ms from "ms";
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { getAuthor, getStringArg, isSlash, reply } from "../../lib/context.js";
-import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+import { assertModeratorHierarchy, requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 import { sendModLog } from "../../lib/modLog.js";
 
 const MAX_TIMEOUT_MS = 28 * 24 * 60 * 60 * 1000;
@@ -32,10 +32,7 @@ const command: Command = {
       return;
     }
 
-    if (memberTarget.id === author.id) {
-      await reply(context, { content: "❌ Kamu tidak bisa mute diri sendiri.", ephemeral: true });
-      return;
-    }
+    if (!(await assertModeratorHierarchy(context, memberTarget))) return;
 
     if (!memberTarget.moderatable) {
       await reply(context, { content: "❌ Tidak bisa mute member ini (hierarki role lebih tinggi atau admin).", ephemeral: true });
@@ -47,7 +44,7 @@ const command: Command = {
       : args[1] || "10m";
     const msVal = ms(durationInput as Parameters<typeof ms>[0]);
 
-    if (typeof msVal !== "number" || msVal <= 0 || msVal > MAX_TIMEOUT_MS) {
+    if (typeof msVal !== "number" || msVal < 1000 || msVal > MAX_TIMEOUT_MS) {
       await reply(context, {
         content: "❌ Format durasi tidak valid (minimal 1 detik, maksimal 28 hari). Contoh: `10m`, `1h`, `1d`.",
         ephemeral: true,
@@ -55,7 +52,7 @@ const command: Command = {
       return;
     }
 
-    const reason = getStringArg(context, args, "reason", 2) ?? `Dimute oleh ${author.tag}`;
+    const reason = (getStringArg(context, args, "reason", 2) ?? `Dimute oleh ${author.tag}`).slice(0, 500);
 
     try {
       await memberTarget.timeout(msVal, reason);

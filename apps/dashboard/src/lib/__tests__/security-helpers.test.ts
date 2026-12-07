@@ -1,6 +1,13 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { canAccessTask } from "../task-access";
-import { normalizeSafeHttpUrl, sanitizeVaultExtraLinks } from "../url-safety";
+import { canAccessTask, canManageTargetScope, canManageTaskSubtasks } from "../task-access";
+import {
+  isValidGoogleSheetGid,
+  isValidGoogleSheetId,
+  normalizeSafeHttpUrl,
+  normalizeSafePushEndpointUrl,
+  sanitizeInternalHref,
+  sanitizeVaultExtraLinks,
+} from "../url-safety";
 import { getAuthSecret } from "../auth-secret";
 
 describe("canAccessTask (IDOR guard)", () => {
@@ -43,8 +50,48 @@ describe("url-safety (XSS / dangerous URI guard)", () => {
     expect(normalizeSafeHttpUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
     expect(normalizeSafeHttpUrl("vbscript:msgbox(1)")).toBeNull();
     expect(normalizeSafeHttpUrl("//evil.example/payload")).toBeNull();
+    expect(normalizeSafeHttpUrl("https://drive.google.com@evil.example/payload")).toBeNull();
     expect(normalizeSafeHttpUrl("   ")).toBeNull();
     expect(normalizeSafeHttpUrl(null)).toBeNull();
+  });
+
+  it("enforces prodi/kelas isolation on CLASS tasks and subtasks", () => {
+    const classTask = {
+      scope: "CLASS",
+      createdById: "pj-if-a",
+      prodi: "INFORMATIKA",
+      kelas: "A",
+      members: [],
+    };
+    expect(canAccessTask(classTask, "u1", { prodi: "INFORMATIKA", kelas: "A", roles: ["STUDENT"] })).toBe(true);
+    expect(canAccessTask(classTask, "u2", { prodi: "SAINS_DATA", kelas: "A", roles: ["STUDENT"] })).toBe(false);
+    expect(canAccessTask(classTask, "u3", { prodi: "INFORMATIKA", kelas: "B", roles: ["PJ_KELAS"] })).toBe(false);
+    expect(canAccessTask(classTask, "u4", { prodi: "SAINS_DATA", kelas: "B", roles: ["KETUA_ANGKATAN"] })).toBe(true);
+
+    expect(canManageTargetScope({ prodi: "INFORMATIKA", kelas: "A", roles: ["PJ_KELAS"] }, "INFORMATIKA", "A")).toBe(true);
+    expect(canManageTargetScope({ prodi: "INFORMATIKA", kelas: "A", roles: ["PJ_KELAS"] }, "SAINS_DATA", "A")).toBe(false);
+    expect(canManageTaskSubtasks(classTask, "u3", { prodi: "INFORMATIKA", kelas: "B", roles: ["PJ_KELAS"] })).toBe(false);
+    expect(canManageTaskSubtasks(classTask, "u1", { prodi: "INFORMATIKA", kelas: "A", roles: ["PJ_MATKUL"] })).toBe(true);
+  });
+
+  it("validates push endpoints, internal hrefs, and Google Sheet identifiers", () => {
+    expect(normalizeSafePushEndpointUrl("https://fcm.googleapis.com/fcm/send/abc")).toBe(
+      "https://fcm.googleapis.com/fcm/send/abc",
+    );
+    expect(normalizeSafePushEndpointUrl("http://fcm.googleapis.com/fcm/send/abc")).toBeNull();
+    expect(normalizeSafePushEndpointUrl("https://127.0.0.1/push")).toBeNull();
+    expect(normalizeSafePushEndpointUrl("https://169.254.169.254/latest")).toBeNull();
+    expect(normalizeSafePushEndpointUrl("https://user@fcm.googleapis.com/push")).toBeNull();
+
+    expect(sanitizeInternalHref("/dashboard/tasks?scope=CLASS")).toBe("/dashboard/tasks?scope=CLASS");
+    expect(sanitizeInternalHref("//evil.example/phish")).toBe("/dashboard");
+    expect(sanitizeInternalHref("/\\evil.example")).toBe("/dashboard");
+    expect(sanitizeInternalHref("javascript:alert(1)")).toBe("/dashboard");
+
+    expect(isValidGoogleSheetId("1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms")).toBe(true);
+    expect(isValidGoogleSheetId("../etc/passwd")).toBe(false);
+    expect(isValidGoogleSheetGid("123456789")).toBe(true);
+    expect(isValidGoogleSheetGid("123&format=csv")).toBe(false);
   });
 
   it("filters unsafe extraLinks and keeps sanitized valid entries", () => {

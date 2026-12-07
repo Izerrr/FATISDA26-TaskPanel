@@ -24,7 +24,7 @@ const command: Command = {
     const author = getAuthor(context);
     const userTarget = isSlash(context)
       ? context.options.getUser("target")
-      : context.mentions.users.first() ?? (await client.users.fetch(args[0]).catch(() => null));
+      : context.mentions.users.first() ?? (args[0] ? await client.users.fetch(args[0]).catch(() => null) : null);
 
     if (!userTarget) {
       await reply(context, { content: "Please specify a user via mention or ID", ephemeral: true });
@@ -42,9 +42,14 @@ const command: Command = {
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setTitle(`Warnings for ${userTarget.username}`)
+      .setTitle(`Warnings for ${userTarget.username}`.slice(0, 250))
       .setColor(BRAND_COLOR)
-      .setDescription(warnings.map((w, i) => `**${i + 1}.** ${w.reason} - by ${w.by} (${w.date})`).join("\n"))
+      .setDescription(
+        warnings
+          .map((w, i) => `**${i + 1}.** ${w.reason} - by ${w.by} (${w.date})`)
+          .join("\n")
+          .slice(0, 4000),
+      )
       .setFooter({ text: `${FOOTER_TEXT} | Command requested by: ${author.tag}`, iconURL: FOOTER_ICON })
       .setTimestamp();
 

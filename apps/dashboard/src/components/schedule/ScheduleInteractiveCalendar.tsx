@@ -9,15 +9,23 @@ import {
   UserRound,
   Sparkles,
 } from "lucide-react";
-import type { Schedule } from "@/types";
+import type { ExamSchedule, Schedule } from "@/types";
 
 interface ScheduleInteractiveCalendarProps {
   schedules: Schedule[];
+  exams?: ExamSchedule[];
   selectedDate: Date;
   onSelectDate: (date: Date) => void;
   onResetToday: () => void;
   isCustomDateSelected: boolean;
   showCompactList?: boolean;
+}
+
+export function getCalendarDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 interface ActivePopupInfo {
@@ -59,6 +67,7 @@ function isSameCalendarDay(a: Date, b: Date): boolean {
 
 export function ScheduleInteractiveCalendar({
   schedules,
+  exams = [],
   selectedDate,
   onSelectDate,
   onResetToday,
@@ -125,29 +134,48 @@ export function ScheduleInteractiveCalendar({
     return map;
   }, [schedules]);
 
+  // Index exams by local calendar YYYY-MM-DD key
+  const examsByDateKey = useMemo(() => {
+    const map = new Map<string, ExamSchedule[]>();
+    for (const exam of exams) {
+      const parsed = new Date(exam.date);
+      if (Number.isNaN(parsed.getTime())) continue;
+      const key = getCalendarDateKey(parsed);
+      const list = map.get(key) ?? [];
+      list.push(exam);
+      map.set(key, list);
+    }
+    map.forEach((list) => {
+      list.sort((a, b) => a.startTime.localeCompare(b.startTime));
+    });
+    return map;
+  }, [exams]);
+
   const calendarCells = useMemo(() => {
     const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     const startOffset = toMondayDayNum(firstDayOfMonth) - 1; // 0 for Monday .. 6 for Sunday
 
-    const cells: Array<{ date: Date | null; dayNum: number; classCount: number }> = [];
+    const cells: Array<{ date: Date | null; dayNum: number; classCount: number; examCount: number }> = [];
 
     for (let i = 0; i < startOffset; i++) {
-      cells.push({ date: null, dayNum: 0, classCount: 0 });
+      cells.push({ date: null, dayNum: 0, classCount: 0, examCount: 0 });
     }
 
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(viewYear, viewMonth, d);
       const weekday = toMondayDayNum(dateObj);
+      const dateKey = getCalendarDateKey(dateObj);
       cells.push({
         date: dateObj,
         dayNum: d,
         classCount: countByWeekday[weekday] || 0,
+        examCount: examsByDateKey.get(dateKey)?.length || 0,
       });
     }
 
     return cells;
-  }, [viewYear, viewMonth, countByWeekday]);
+  }, [viewYear, viewMonth, countByWeekday, examsByDateKey]);
 
   function handlePrevMonth() {
     clearHideTimer();
@@ -230,7 +258,7 @@ export function ScheduleInteractiveCalendar({
     setActivePopup(null);
   }
 
-  // Schedules for the active popup date
+  // Schedules & exams for the active popup date
   const popupSchedules = useMemo(() => {
     if (!activePopup) return [];
     const day = toMondayDayNum(activePopup.date);
@@ -238,6 +266,11 @@ export function ScheduleInteractiveCalendar({
       .filter((s) => s.day === day)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [schedules, activePopup]);
+
+  const popupExams = useMemo(() => {
+    if (!activePopup) return [];
+    return examsByDateKey.get(getCalendarDateKey(activePopup.date)) ?? [];
+  }, [examsByDateKey, activePopup]);
 
   return (
     <div
@@ -281,7 +314,7 @@ export function ScheduleInteractiveCalendar({
           <button
             type="button"
             onClick={handleJumpToday}
-            className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-[10px] font-bold text-liquid-accent dark:text-sky-400 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+            className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-[10px] font-bold text-liquid-accent dark:text-sky-400 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition"
           >
             <RotateCcw className="h-2.5 w-2.5" />
             <span>Hari Ini</span>
@@ -313,6 +346,7 @@ export function ScheduleInteractiveCalendar({
           const isSelected = isSameCalendarDay(cell.date, selectedDate);
           const isToday = isSameCalendarDay(cell.date, today);
           const hasClasses = cell.classCount > 0;
+          const hasExams = cell.examCount > 0;
           const colIndex = index % 7;
           const rowIndex = Math.floor(index / 7);
 
@@ -353,25 +387,35 @@ export function ScheduleInteractiveCalendar({
                 onClick={() => handleCellClick(cell.date!, colIndex, rowIndex)}
                 onMouseEnter={() => handleMouseEnterCell(cell.date!, colIndex, rowIndex)}
                 onMouseLeave={handleMouseLeaveCell}
-                aria-label={`${cell.dayNum} ${MONTH_NAMES[viewMonth]} ${viewYear}, ${cell.classCount} mata kuliah`}
+                aria-label={`${cell.dayNum} ${MONTH_NAMES[viewMonth]} ${viewYear}, ${cell.classCount} mata kuliah${hasExams ? `, ${cell.examCount} ujian` : ""}`}
                 className={`relative flex h-9 sm:h-10 w-full flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all ${
                   isSelected
-                    ? "bg-liquid-accent text-white font-bold shadow-xs scale-[1.03]"
-                    : isToday
-                      ? "bg-sky-50 dark:bg-sky-950/60 text-liquid-accent dark:text-sky-300 ring-1 ring-liquid-accent/40 dark:ring-sky-500/40 font-bold"
-                      : "text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+                    ? "bg-liquid-accent text-white font-bold shadow-sm scale-[1.03]"
+                    : hasExams
+                      ? "bg-amber-50/90 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 ring-1 ring-amber-300/70 dark:ring-amber-700/60 font-bold"
+                      : isToday
+                        ? "bg-blue-50 dark:bg-blue-950/60 text-liquid-accent dark:text-blue-300 ring-1 ring-liquid-accent/40 dark:ring-blue-500/40 font-bold"
+                        : "text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
                 }`}
               >
                 <span className="leading-none">{cell.dayNum}</span>
 
-                {/* Class Indicator Dots */}
-                {hasClasses && (
+                {/* Exam & Class Indicator Dots */}
+                {(hasClasses || hasExams) && (
                   <div className="mt-1 flex items-center gap-0.5">
-                    {Array.from({ length: Math.min(3, cell.classCount) }).map((_, dotIdx) => (
+                    {Array.from({ length: Math.min(2, cell.examCount) }).map((_, dotIdx) => (
                       <span
-                        key={dotIdx}
+                        key={`exam-${dotIdx}`}
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isSelected ? "bg-amber-200" : "bg-amber-500 dark:bg-amber-400"
+                        }`}
+                      />
+                    ))}
+                    {Array.from({ length: Math.min(hasExams ? 2 : 3, cell.classCount) }).map((_, dotIdx) => (
+                      <span
+                        key={`cls-${dotIdx}`}
                         className={`h-1 w-1 rounded-full ${
-                          isSelected ? "bg-white" : "bg-liquid-accent dark:bg-sky-400"
+                          isSelected ? "bg-white" : "bg-liquid-accent dark:bg-blue-400"
                         }`}
                       />
                     ))}
@@ -404,14 +448,22 @@ export function ScheduleInteractiveCalendar({
                         })}
                       </p>
                       <p className="text-[10px] text-slate-400">
+                        {popupExams.length > 0 && `${popupExams.length} ujian`}
+                        {popupExams.length > 0 && popupSchedules.length > 0 && " · "}
                         {popupSchedules.length > 0
                           ? `${popupSchedules.length} mata kuliah`
-                          : "Tidak ada kuliah"}
+                          : popupExams.length === 0
+                            ? "Tidak ada kuliah"
+                            : ""}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {popupSchedules.length > 0 ? (
+                      {popupExams.length > 0 ? (
+                        <span className="rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-200/70 dark:border-amber-800/60 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300">
+                          {popupExams[0].type}
+                        </span>
+                      ) : popupSchedules.length > 0 ? (
                         <span className="rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200/60 dark:border-blue-800/60 px-1.5 py-0.5 text-[9px] font-bold text-blue-600 dark:text-blue-400">
                           Kuliah
                         </span>
@@ -434,13 +486,40 @@ export function ScheduleInteractiveCalendar({
 
                   {/* Popover Content */}
                   <div className="relative z-10 mt-2">
-                    {popupSchedules.length === 0 ? (
+                    {popupExams.length === 0 && popupSchedules.length === 0 ? (
                       <div className="py-2 text-center text-slate-400 dark:text-slate-500">
                         <Sparkles className="mx-auto h-4 w-4 text-amber-500/80 mb-1" />
-                        <p className="text-[11px] font-medium">Bebas jadwal kuliah</p>
+                        <p className="text-[11px] font-medium">Bebas jadwal kuliah &amp; ujian</p>
                       </div>
                     ) : (
-                      <div className="max-h-48 overflow-y-auto overscroll-contain space-y-1.5 pr-0.5">
+                      <div className="max-h-52 overflow-y-auto overscroll-contain space-y-1.5 pr-0.5">
+                        {popupExams.map((ex) => (
+                          <div
+                            key={`ex-${ex.id}`}
+                            className="rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/35 p-2 text-left"
+                          >
+                            <div className="flex items-start justify-between gap-1.5">
+                              <p className="truncate text-xs font-bold text-amber-950 dark:text-amber-100 flex-1">
+                                [{ex.type}] {ex.courseName}
+                              </p>
+                              <span className="shrink-0 rounded-md bg-amber-100 dark:bg-amber-900/70 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-800 dark:text-amber-200">
+                                {ex.startTime}
+                              </span>
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-amber-800/80 dark:text-amber-300/80">
+                              <span className="inline-flex items-center gap-1 font-mono">
+                                <Clock className="h-2.5 w-2.5" />
+                                {ex.startTime} - {ex.endTime}
+                              </span>
+                              {ex.room && (
+                                <span className="inline-flex items-center gap-1 truncate">
+                                  <MapPin className="h-2.5 w-2.5" />
+                                  {ex.room}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                         {popupSchedules.map((s) => {
                           const cName = s.courseName ?? s.course?.name ?? "Mata kuliah";
                           return (
@@ -487,6 +566,19 @@ export function ScheduleInteractiveCalendar({
           );
         })}
       </div>
+      {/* Compact Legend when exams are present */}
+      {exams.length > 0 && (
+        <div className="flex items-center justify-end gap-3 border-t border-slate-200/60 pt-2 text-[10px] font-medium text-slate-500 dark:border-slate-700/50 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-liquid-accent dark:bg-blue-400" />
+            Kuliah
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+            Ujian (UTS/UAS)
+          </span>
+        </div>
+      )}
     </div>
   );
 }

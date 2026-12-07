@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { getServerSession } from "next-auth";
+import { Prodi } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { syncExamSchedule } from "@/lib/schedule/exam/sync-exam";
-import type { Prodi } from "@/types";
+import { isValidGoogleSheetGid, isValidGoogleSheetId } from "@/lib/url-safety";
 
 export const dynamic = "force-dynamic";
+
+const VALID_PRODIS = new Set<string>(Object.values(Prodi));
+
+function verifyCronSecretHeader(authHeader: string | null, cronSecret?: string): boolean {
+  const secret = cronSecret?.trim();
+  if (!secret || !authHeader) return false;
+  const expected = `Bearer ${secret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export async function POST(request: NextRequest) {
   return handleSync(request);
@@ -17,10 +30,9 @@ export async function GET(request: NextRequest) {
 
 async function handleSync(request: NextRequest) {
   try {
-    // 1. Check Cron Secret if triggered by external cron
+    // 1. Check Cron Secret in constant time if triggered by external cron
     const authHeader = request.headers.get("authorization");
-    const cronSecret = process.env.CRON_SECRET;
-    const isCronAuthorized = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+    const isCronAuthorized = verifyCronSecretHeader(authHeader, process.env.CRON_SECRET);
 
     if (!isCronAuthorized) {
       // 2. Check session and admin role
@@ -50,22 +62,39 @@ async function handleSync(request: NextRequest) {
     }
 
     // Parse options from query params or body
-    let body: any = {};
+    let body: Record<string, unknown> = {};
     if (request.method === "POST") {
-      body = await request.json().catch(() => ({}));
+      const parsed = await request.json().catch(() => null);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
     }
 
     const { searchParams } = request.nextUrl;
-    const prodi = (body.prodi || searchParams.get("prodi") || "INFORMATIKA") as Prodi;
-    const examType = (body.type || searchParams.get("type") || "UTS").toUpperCase() === "UAS" ? "UAS" : "UTS";
-    const spreadsheetId = body.spreadsheetId || searchParams.get("spreadsheetId");
-    const gid = body.gid || searchParams.get("gid");
+    const rawProdi = (typeof body.prodi === "string" ? body.prodi : searchParams.get("prodi") || "INFORMATIKA").trim();
+    if (!VALID_PRODIS.has(rawProdi)) {
+      return NextResponse.json({ success: false, error: "Program studi tidak valid." }, { status: 400 });
+    }
+    const prodi = rawProdi as Prodi;
+
+    const rawType = typeof body.type === "string" ? body.type : searchParams.get("type") || "UTS";
+    const examType = rawType.toUpperCase() === "UAS" ? "UAS" : "UTS";
+
+    const rawSpreadsheetId = typeof body.spreadsheetId === "string" ? body.spreadsheetId.trim() : searchParams.get("spreadsheetId")?.trim();
+    const rawGid = typeof body.gid === "string" ? body.gid.trim() : searchParams.get("gid")?.trim();
+
+    if (rawSpreadsheetId && !isValidGoogleSheetId(rawSpreadsheetId)) {
+      return NextResponse.json({ success: false, error: "Spreadsheet ID tidak valid." }, { status: 400 });
+    }
+    if (rawGid && !isValidGoogleSheetGid(rawGid)) {
+      return NextResponse.json({ success: false, error: "GID sheet harus berupa angka." }, { status: 400 });
+    }
 
     const result = await syncExamSchedule({
       prodi,
       examType,
-      spreadsheetId,
-      gid,
+      spreadsheetId: rawSpreadsheetId || undefined,
+      gid: rawGid || undefined,
     });
 
     return NextResponse.json({
@@ -78,7 +107,7 @@ async function handleSync(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal melakukan sinkronisasi jadwal ujian.",
+        error: "Gagal melakukan sinkronisasi jadwal ujian.",
       },
       { status: 500 },
     );

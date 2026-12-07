@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
-import { hasPrivilegedTaskRole } from "@/lib/task-access";
+import { hasSuperManagerRole } from "@/lib/task-access";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +18,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-    if (!hasPrivilegedTaskRole((user.roles || []).map(String))) {
-      return NextResponse.json({ error: "Forbidden: Hanya pengurus/admin yang dapat memperbarui laporan." }, { status: 403 });
+    if (!hasSuperManagerRole(user.roles)) {
+      return NextResponse.json({ error: "Forbidden: Hanya administrator yang dapat memperbarui laporan." }, { status: 403 });
     }
 
-    const body = await req.json();
-    const status = typeof body.status === "string" ? body.status.trim().toUpperCase() : "";
+    const body = await req.json().catch(() => null);
+    const status = body && typeof body === "object" && typeof body.status === "string" ? body.status.trim().toUpperCase() : "";
     if (status !== "OPEN" && status !== "RESOLVED") {
       return NextResponse.json({ error: "Status harus OPEN atau RESOLVED" }, { status: 400 });
     }
@@ -57,8 +57,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-    if (!hasPrivilegedTaskRole((user.roles || []).map(String))) {
-      return NextResponse.json({ error: "Forbidden: Hanya pengurus/admin yang dapat menghapus laporan." }, { status: 403 });
+    if (!hasSuperManagerRole(user.roles)) {
+      return NextResponse.json({ error: "Forbidden: Hanya administrator yang dapat menghapus laporan." }, { status: 403 });
     }
 
     const existing = await prisma.feedback.findUnique({ where: { id: params.id }, select: { id: true } });

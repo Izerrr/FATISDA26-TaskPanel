@@ -3,6 +3,7 @@ import path from "path";
 import { pathToFileURL } from "url";
 import { REST, Routes } from "discord.js";
 import { ExtendedClient } from "../types.js";
+import { getAuthorizedGuildIds, isAuthorizedGuild } from "../lib/roles.js";
 
 export async function loadCommands(client: ExtendedClient) {
   const commandsPath = path.join(__dirname, "..", "commands");
@@ -57,16 +58,23 @@ export async function loadCommands(client: ExtendedClient) {
     const clientId = process.env.DISCORD_CLIENT_ID!;
     console.log(`🔄 Registering ${slashCommandsData.length} slash commands to Discord API...`);
 
-    // 1. Daftarkan langsung ke server (Guilds) agar langsung muncul seketika (instant, tanpa delay 1 jam)
+    // 1. Daftarkan langsung ke server terotorisasi (Guilds) agar muncul seketika
     try {
+      const authorizedIds = getAuthorizedGuildIds();
       const guilds = (await rest.get(Routes.userGuilds())) as Array<{ id: string; name: string }>;
-      for (const g of guilds) {
+      const targetGuilds =
+        authorizedIds.length > 0
+          ? guilds.filter((g) => isAuthorizedGuild(g.id))
+          : [];
+      for (const g of targetGuilds) {
         console.log(`⚡ Registering instant slash commands to guild: ${g.name} (${g.id})...`);
         await rest.put(Routes.applicationGuildCommands(clientId, g.id), {
           body: slashCommandsData,
         });
       }
-      console.log("✅ Guild Slash Commands registered instantly!");
+      if (targetGuilds.length > 0) {
+        console.log("✅ Authorized Guild Slash Commands registered instantly!");
+      }
     } catch (guildError) {
       console.warn("⚠️  Could not register guild-specific commands:", guildError);
     }

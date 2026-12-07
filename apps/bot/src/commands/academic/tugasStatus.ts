@@ -10,6 +10,7 @@ import {
   memberHasDiscordAdminPerm,
   updateTaskStatusForUser,
 } from "../../lib/academic.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "tugas-status",
@@ -65,14 +66,24 @@ const command: Command = {
     try {
       const dbUser = await ensureBotUser(author);
       const userId = dbUser.id;
-      const canManageClass = memberHasDiscordAdminPerm(context.member) || hasTaskPanelPrivilege(dbUser.roles);
+      const canManageClass =
+        hasTaskPanelPrivilege(dbUser.roles) ||
+        (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(context.member));
+
+      const classCandidatesScope = canManageClass
+        ? { scope: "CLASS" as const }
+        : {
+            scope: "CLASS" as const,
+            ...(dbUser.prodi ? { OR: [{ prodi: dbUser.prodi }, { prodi: null }] } : {}),
+            ...(dbUser.kelas ? { AND: [{ OR: [{ kelas: dbUser.kelas }, { kelas: null }] }] } : {}),
+          };
 
       const candidates = await prisma.task.findMany({
         where: {
           ...(idQuery ? { id: { startsWith: idQuery } } : {}),
           ...(titleQuery ? { title: { contains: titleQuery, mode: "insensitive" } } : {}),
           OR: [
-            { scope: "CLASS" },
+            classCandidatesScope,
             { scope: "PERSONAL", OR: [{ createdById: userId }, { assignedTo: userId }] },
             { scope: "GROUP", OR: [{ createdById: userId }, { members: { some: { userId } } }] },
           ],
@@ -96,7 +107,10 @@ const command: Command = {
         return;
       }
 
-      const result = await updateTaskStatusForUser(candidates[0].id, userId, statusInput, canManageClass);
+      const result = await updateTaskStatusForUser(candidates[0].id, userId, statusInput, canManageClass, {
+        prodi: dbUser.prodi,
+        kelas: dbUser.kelas,
+      });
       if (!result.ok) {
         await reply(context, { content: `❌ ${result.error}` });
         return;

@@ -1,11 +1,13 @@
 "use client";
 
-import { LogOut, UserRound, ChevronRight, Link2, ShieldCheck, MessageSquare, Sparkles } from "lucide-react";
-import { signOut, useSession } from "next-auth/react";
+import { LogOut, UserRound, ChevronRight, Moon, Sun, Sparkles } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { signOutAndCleanup } from "@/lib/client-session-cleanup";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRole } from "@/hooks/useRole";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const FeedbackModal = dynamic(
   () => import("@/components/dashboard/FeedbackModal").then((m) => m.FeedbackModal),
@@ -15,6 +17,7 @@ const FeedbackModal = dynamic(
 export function ProfileMenu() {
   const { data: session } = useSession();
   const { user, roles } = useRole();
+  const { theme, toggleTheme } = useTheme();
 
   const [open, setOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -52,7 +55,7 @@ export function ProfileMenu() {
               className="h-8 w-8 rounded-lg object-cover"
             />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-liquid-accent text-xs font-bold text-white shadow-xs">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-liquid-accent text-xs font-bold text-white shadow-sm">
               {displayName.charAt(0).toUpperCase()}
             </div>
           )}
@@ -74,7 +77,7 @@ export function ProfileMenu() {
                     className="h-10 w-10 shrink-0 rounded-xl object-cover ring-2 ring-liquid-accent/20"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent text-sm font-bold text-white shadow-xs">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent text-sm font-bold text-white shadow-sm">
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -98,7 +101,7 @@ export function ProfileMenu() {
                       key={String(r)}
                       className="rounded-md bg-liquid-accent/10 px-1.5 py-0.5 text-[9px] font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300"
                     >
-                      {r === "ADMIN" ? "Admin" : r === "PJ_KELAS" ? "PJ Kelas" : r === "PJ_MATKUL" ? "PJ Matkul" : "Mahasiswa"}
+                      {r === "OWNER" ? "Owner" : r === "ADMIN" ? "Admin" : r === "KETUA_ANGKATAN" ? "Ketua Angkatan" : r === "PJ_KELAS" ? "PJ Kelas" : r === "PJ_MATKUL" ? "PJ Matkul" : "Mahasiswa"}
                     </span>
                   ))}
                 </div>
@@ -121,6 +124,22 @@ export function ProfileMenu() {
 
               <button
                 type="button"
+                onClick={toggleTheme}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:hidden"
+              >
+                <div className="flex items-center gap-2">
+                  {theme === "dark" ? (
+                    <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5 text-slate-600" />
+                  )}
+                  <span>{theme === "dark" ? "Mode Terang" : "Mode Gelap"}</span>
+                </div>
+                <span className="text-[10px] text-slate-400">Ubah</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   setOpen(false);
                   setFeedbackOpen(true);
@@ -136,11 +155,7 @@ export function ProfileMenu() {
 
               <button
                 type="button"
-                onClick={() =>
-                  signOut({
-                    callbackUrl: "/login",
-                  })
-                }
+                onClick={() => signOutAndCleanup("/login")}
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
               >
                 <LogOut className="h-3.5 w-3.5" />

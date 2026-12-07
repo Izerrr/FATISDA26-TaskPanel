@@ -5,9 +5,9 @@ import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from 
 
 const command: Command = {
   name: "serverinfo",
-  description: "Menampilkan statistik dan informasi server FATISDA26",
+  description: "Menampilkan statistik dan informasi server FTSDUAENAM",
   category: "general",
-  data: new SlashCommandBuilder().setName("serverinfo").setDescription("Menampilkan statistik dan informasi server FATISDA26"),
+  data: new SlashCommandBuilder().setName("serverinfo").setDescription("Menampilkan statistik dan informasi server FTSDUAENAM"),
 
   async run(_client, context) {
     const guild = context.guild;

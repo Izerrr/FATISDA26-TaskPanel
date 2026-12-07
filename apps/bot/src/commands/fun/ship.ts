@@ -51,13 +51,14 @@ const command: Command = {
       return;
     }
 
+    const escapeMd = (text: string) => text.replace(/([*_`~|>@\\])/g, "\\$1");
     const firstSliced = firstUser.user.username.slice(0, Math.ceil(firstUser.user.username.length / 2));
     const secondSliced = secondUser.user.username.slice(Math.floor(secondUser.user.username.length / 2));
 
     const percentage = Math.floor(Math.random() * 101);
-    const replyText = `💕 ${firstUser.user.username} + ${secondUser.user.username} = **${firstSliced}${secondSliced}** (${percentage}% match)`;
+    const replyText = `💕 ${escapeMd(firstUser.user.username)} + ${escapeMd(secondUser.user.username)} = **${escapeMd(firstSliced + secondSliced)}** (${percentage}% match)`;
 
-    await reply(context, { content: replyText });
+    await reply(context, { content: replyText, allowedMentions: { parse: [] } });
   },
 };
 

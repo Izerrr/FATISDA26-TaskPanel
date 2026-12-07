@@ -1,4 +1,5 @@
 import { ExtendedClient } from "../../types.js";
+import { getAuthorizedGuildIds } from "../../lib/roles.js";
 import { syncAllGuildMembers, syncGuildToDatabase } from "../../lib/sync.js";
 import { startActivityRotator } from "../../lib/activityRotator.js";
 import { startScheduler } from "../../lib/scheduler.js";
@@ -16,14 +17,18 @@ export const execute = async (client: ExtendedClient) => {
   startScheduler(client);
 
   try {
-    const targetGuildId = process.env.DISCORD_GUILD_ID;
-    const guild = targetGuildId ? (client.guilds.cache.get(targetGuildId) ?? (await client.guilds.fetch(targetGuildId).catch(() => null))) : client.guilds.cache.first();
+    const authorizedGuildIds = getAuthorizedGuildIds();
+    for (const targetGuildId of authorizedGuildIds) {
+      const guild =
+        client.guilds.cache.get(targetGuildId) ??
+        (await client.guilds.fetch(targetGuildId).catch(() => null));
 
-    if (guild) {
-      console.log(`🔄 Menyinkronkan database dengan server: ${guild.name}...`);
-      await syncGuildToDatabase(guild);
-      const syncedCount = await syncAllGuildMembers(guild);
-      console.log(`✅ Sukses menyinkronkan ${syncedCount} anggota server ke database TaskPanel.`);
+      if (guild) {
+        console.log(`🔄 Menyinkronkan database dengan server: ${guild.name}...`);
+        await syncGuildToDatabase(guild);
+        const syncedCount = await syncAllGuildMembers(guild);
+        console.log(`✅ Sukses menyinkronkan ${syncedCount} anggota server ke database TaskPanel.`);
+      }
     }
   } catch (error) {
     console.error("[Ready Sync Error]", error);

@@ -92,9 +92,9 @@ export function DashboardShell() {
           <button
             type="button"
             onClick={() => setClassModalOpen(true)}
-            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-full border border-sky-200/80 bg-sky-50/60 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-sky-800 hover:bg-sky-100 hover:border-sky-300 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/50 transition-colors"
+            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
           >
-            <SlidersHorizontal className="h-2.5 w-2.5 text-sky-600 dark:text-sky-400" />
+            <SlidersHorizontal className="h-2.5 w-2.5 text-liquid-accent dark:text-blue-400" />
             <span>{user?.kelas ? "Ubah Kelas" : "Pilih Kelas"}</span>
           </button>
 
@@ -102,10 +102,10 @@ export function DashboardShell() {
           <button
             type="button"
             onClick={() => setLinkingModalOpen(true)}
-            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/60 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-sky-800 hover:bg-sky-100 hover:border-sky-300 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/50 transition-colors"
+            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
             title="Kelola sambungan akun Discord dan Google UNS"
           >
-            <Link2 className="h-2.5 w-2.5 text-sky-600 dark:text-sky-400" />
+            <Link2 className="h-2.5 w-2.5 text-liquid-accent dark:text-blue-400" />
             <span>
               {user?.email && (user?.discordId || !user?.id.startsWith("google_"))
                 ? "Akun Terhubung"
@@ -123,7 +123,7 @@ export function DashboardShell() {
             }
 
             return (
-              <span key={String(role)} className="rounded-full bg-liquid-accent/10 px-2.5 py-0.5 text-[10px] font-semibold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
+              <span key={String(role)} className="rounded-full bg-liquid-accent/10 px-2.5 py-0.5 text-[10px] font-semibold text-liquid-accent dark:bg-blue-500/20 dark:text-blue-300">
                 {roleText}
               </span>
             );
@@ -200,30 +200,35 @@ export function DashboardShell() {
           />
         </div>
       ) : (
-        <>
-          <Overview
-            tasks={tasks}
-            schedules={schedules}
-            courses={courses}
-            roles={roles.map((r) => String(r))}
-            userId={user?.id}
-            onTaskMutate={() => void mutate()}
-          />
+        <Overview
+          tasks={tasks}
+          schedules={schedules}
+          courses={courses}
+          roles={roles.map((r) => String(r))}
+          userId={user?.id}
+          onTaskMutate={() => void mutate()}
+          taskBoardSlot={
+            <section
+              id="tasks"
+              className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0E1525]/90 sm:p-5"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-bold text-liquid-text dark:text-slate-100">Papan Tugas</h2>
+                  <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">
+                    Seret tugas untuk memperbarui status pengerjaan.
+                  </p>
+                </div>
 
-          <section id="tasks" className="rounded-2xl border border-liquid-border dark:border-slate-800 bg-white/70 dark:bg-slate-900/80 backdrop-blur-md p-4 shadow-glass md:p-6">
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <div>
-                <h2 className="font-bold text-liquid-text dark:text-slate-100">Papan Tugas</h2>
-
-                <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">Seret tugas untuk memperbarui status pengerjaan.</p>
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {visibleTasks.length} tugas
+                </span>
               </div>
 
-              <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300">{visibleTasks.length} tugas</span>
-            </div>
-
-            <KanbanBoard tasks={visibleTasks} onMutated={() => void mutate()} />
-          </section>
-        </>
+              <KanbanBoard tasks={visibleTasks} onMutated={() => void mutate()} />
+            </section>
+          }
+        />
       )}
 
       {createOpen && (

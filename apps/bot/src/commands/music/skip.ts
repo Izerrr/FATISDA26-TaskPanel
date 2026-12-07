@@ -1,7 +1,7 @@
-import { GuildMember, SlashCommandBuilder } from "discord.js";
+import { GuildMember, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { reply } from "../../lib/context.js";
-import queue from "../../handlers/musicQueue.js";
+import queue, { killGuildAudioProcess } from "../../handlers/musicQueue.js";
 
 const command: Command = {
   name: "skip",
@@ -9,13 +9,15 @@ const command: Command = {
   description: "Melewati (skip) lagu musik yang sedang diputar",
   data: new SlashCommandBuilder().setName("skip").setDescription("Melewati (skip) lagu musik yang sedang diputar"),
 
-  async run(client, context) {
+  async run(_client, context) {
     const guild = context.guild;
-    const member = context.member as GuildMember;
+    const member = context.member as GuildMember | null;
     if (!guild || !member) return;
 
-    if (!member.voice.channel) {
-      await reply(context, { content: "❌ Anda harus berada di voice channel untuk melewati lagu!", ephemeral: true });
+    const botVoiceId = guild.members.me?.voice.channelId;
+    const canOverride = member.permissions.has(PermissionFlagsBits.MoveMembers) || member.permissions.has(PermissionFlagsBits.ManageChannels);
+    if (!canOverride && (!member.voice.channelId || (botVoiceId && member.voice.channelId !== botVoiceId))) {
+      await reply(context, { content: "❌ Kamu harus berada di voice channel yang sama dengan bot untuk melewati lagu!", ephemeral: true });
       return;
     }
 
@@ -26,6 +28,7 @@ const command: Command = {
     }
 
     const remaining = Math.max(0, (serverQueue.songs?.length ?? 1) - 1);
+    killGuildAudioProcess(serverQueue);
     serverQueue.player.stop();
 
     await reply(context, {

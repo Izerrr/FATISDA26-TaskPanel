@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { Task, TaskStatus } from "@/types";
+import { formatCourseCode } from "@/lib/course-code";
 import { formatDueDate, getUrgency } from "@/lib/due-date";
 
 interface TaskListViewProps {
@@ -179,14 +180,14 @@ export function TaskListView({
           <button
             type="button"
             onClick={() => handleTabChange("ALL")}
-            className={`shrink-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${filterTab === "ALL" ? "bg-liquid-accent text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`}
+            className={`shrink-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${filterTab === "ALL" ? "bg-liquid-accent text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`}
           >
             Semua ({tasks.length})
           </button>
           <button
             type="button"
             onClick={() => handleTabChange("ACTIVE")}
-            className={`shrink-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${filterTab === "ACTIVE" ? "bg-liquid-accent text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`}
+            className={`shrink-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${filterTab === "ACTIVE" ? "bg-liquid-accent text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`}
           >
             <span className="hidden sm:inline">Aktif / Belum Selesai</span>
             <span className="sm:hidden">Aktif</span> ({activeCount})
@@ -194,7 +195,7 @@ export function TaskListView({
           <button
             type="button"
             onClick={() => handleTabChange("DONE")}
-            className={`shrink-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${filterTab === "DONE" ? "bg-liquid-accent text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`}
+            className={`shrink-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${filterTab === "DONE" ? "bg-liquid-accent text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`}
           >
             Selesai ({doneCount})
           </button>
@@ -221,7 +222,7 @@ export function TaskListView({
 
       {/* Bulk Action Bar */}
       {selectionMode && filteredTasks.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-liquid-accent/25 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2.5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-liquid-accent/25 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2.5 shadow-sm">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -312,7 +313,7 @@ export function TaskListView({
           <p className="mt-1 text-xs text-slate-400">{filterTab === "ACTIVE" ? "Kerja bagus! Waktunya istirahat." : "Tugas akan muncul di sini setelah dibuat."}</p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
           {visibleTasks.map((task) => {
             const isDone = task.status === "DONE";
             const urgency = getUrgency(task.dueDate, task.status);
@@ -366,7 +367,7 @@ export function TaskListView({
                       </span>
 
                       {/* Course badge */}
-                      {task.course && <span className="inline-flex shrink-0 items-center rounded-lg border border-slate-200/60 dark:border-slate-700/60 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">{task.course.code}</span>}
+                      {task.course && <span className="inline-flex shrink-0 items-center rounded-lg border border-slate-200/60 dark:border-slate-700/60 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(task.course.code, task.course.name)}</span>}
 
                       {/* Scope tag */}
                       <span
@@ -475,7 +476,7 @@ export function TaskListView({
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95 cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95 cursor-pointer shadow-sm"
           >
             {isExpanded ? (
               <>

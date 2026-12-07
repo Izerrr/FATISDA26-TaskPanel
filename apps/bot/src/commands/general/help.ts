@@ -74,7 +74,7 @@ const command: Command = {
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setTitle(`📚 Menu Perintah FATISDA26 Assistant v${BOT_VERSION}`)
+      .setTitle(`📚 Menu Perintah FTSDUAENAM Assistant v${BOT_VERSION}`)
       .setDescription(
         `Total **${slashCount}** slash commands (+ menu klik-kanan pesan **Simpan ke TaskPanel**).\n` +
           "Gunakan `/help command:<nama>` untuk detail masing-masing perintah.",

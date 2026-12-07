@@ -6,8 +6,12 @@ import { useRouter } from "next/navigation";
 import {
   AtSign,
   Bell,
+  BellOff,
+  BellRing,
   CheckCheck,
   CheckCircle2,
+  ClipboardList,
+  Clock3,
   Megaphone,
   MessageSquare,
   MessagesSquare,
@@ -21,6 +25,15 @@ import {
 import { useRole } from "@/hooks/useRole";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { formatWibShort } from "@/lib/datetime";
+import { sanitizeInternalHref } from "@/lib/url-safety";
+import {
+  getBrowserNotificationEnabled,
+  getBrowserNotificationPermission,
+  isBrowserNotificationSupported,
+  requestBrowserNotificationPermission,
+  setBrowserNotificationEnabled,
+  showBrowserNotification,
+} from "@/lib/browser-notifications";
 
 interface AnnouncementItem {
   id: string;
@@ -55,6 +68,10 @@ function getNotificationIcon(type: string) {
       return { Icon: CheckCircle2, tone: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" };
     case "VAULT_REJECTED":
       return { Icon: XCircle, tone: "bg-rose-500/15 text-rose-600 dark:text-rose-400" };
+    case "NEW_TASK":
+      return { Icon: ClipboardList, tone: "bg-blue-500/15 text-liquid-accent dark:text-blue-400" };
+    case "DEADLINE_REMINDER":
+      return { Icon: Clock3, tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400" };
     default:
       return { Icon: Bell, tone: "bg-slate-500/15 text-slate-600 dark:text-slate-300" };
   }
@@ -82,7 +99,42 @@ export function AnnouncementPopover() {
   const [isPinned, setIsPinned] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const [browserSupported, setBrowserSupported] = useState(false);
+  const [browserPerm, setBrowserPerm] = useState<NotificationPermission | "unsupported">("default");
+  const [browserEnabled, setBrowserEnabled] = useState(false);
+
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const supported = isBrowserNotificationSupported();
+    setBrowserSupported(supported);
+    if (supported) {
+      setBrowserPerm(getBrowserNotificationPermission());
+      setBrowserEnabled(getBrowserNotificationEnabled());
+    }
+  }, [open]);
+
+  async function handleEnableBrowserNotifications() {
+    const perm = await requestBrowserNotificationPermission();
+    setBrowserPerm(perm);
+    if (perm === "granted") {
+      setBrowserEnabled(true);
+      await showBrowserNotification(
+        {
+          title: "Notifikasi TaskPanel Aktif!",
+          body: "Kamu akan menerima pengingat tugas baru & deadline langsung di perangkat ini.",
+          tag: "ftsduaenam-welcome-notif",
+        },
+        true,
+      );
+    }
+  }
+
+  function handleToggleBrowserNotif() {
+    const next = !browserEnabled;
+    setBrowserNotificationEnabled(next);
+    setBrowserEnabled(next);
+  }
 
   const markAnnouncementsRead = useCallback((items: AnnouncementItem[]) => {
     const latestTs = items.reduce((max, item) => {
@@ -176,7 +228,7 @@ export function AnnouncementPopover() {
     }
     setOpen(false);
     if (notif.href) {
-      router.push(notif.href);
+      router.push(sanitizeInternalHref(notif.href, "/dashboard"));
     }
   }
 
@@ -230,7 +282,7 @@ export function AnnouncementPopover() {
       >
         <Bell className="h-4 w-4" />
         {totalUnread > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-xs">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-sm">
             {totalUnread > 9 ? "9+" : totalUnread}
           </span>
         )}
@@ -245,7 +297,7 @@ export function AnnouncementPopover() {
               onClick={() => handleSwitchTab("notifications")}
               className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
                 activeTab === "notifications"
-                  ? "bg-white dark:bg-slate-800 text-liquid-text dark:text-slate-100 shadow-xs"
+                  ? "bg-white dark:bg-slate-800 text-liquid-text dark:text-slate-100 shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
             >
@@ -263,7 +315,7 @@ export function AnnouncementPopover() {
               onClick={() => handleSwitchTab("announcements")}
               className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
                 activeTab === "announcements"
-                  ? "bg-white dark:bg-slate-800 text-liquid-text dark:text-slate-100 shadow-xs"
+                  ? "bg-white dark:bg-slate-800 text-liquid-text dark:text-slate-100 shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
             >
@@ -279,6 +331,69 @@ export function AnnouncementPopover() {
 
           {activeTab === "notifications" ? (
             <div>
+              {browserSupported && (
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-blue-50/50 px-3.5 py-2 dark:border-slate-800 dark:bg-blue-950/20">
+                  <div className="flex min-w-0 items-center gap-2">
+                    {browserPerm === "granted" && browserEnabled ? (
+                      <BellRing className="h-3.5 w-3.5 shrink-0 text-liquid-accent dark:text-blue-400" />
+                    ) : (
+                      <BellOff className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    )}
+                    <span className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                      {browserPerm === "denied"
+                        ? "Notif browser diblokir di setelan"
+                        : browserPerm === "granted"
+                          ? browserEnabled
+                            ? "Notif browser aktif (tugas & deadline)"
+                            : "Notif browser dijeda"
+                          : "Aktifkan notif langsung di HP / Desktop"}
+                    </span>
+                  </div>
+
+                  {browserPerm === "default" && (
+                    <button
+                      type="button"
+                      onClick={() => void handleEnableBrowserNotifications()}
+                      className="shrink-0 rounded-lg bg-liquid-accent px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-liquid-accent-hover"
+                    >
+                      Izinkan
+                    </button>
+                  )}
+
+                  {browserPerm === "granted" && (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void showBrowserNotification(
+                            {
+                              title: "🧪 Tes Notifikasi FTSDUAENAM",
+                              body: "Pengingat tugas & deadline siap tampil di browser perangkat ini.",
+                              tag: "ftsduaenam-test-notif",
+                            },
+                            true,
+                          )
+                        }
+                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        Tes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleToggleBrowserNotif}
+                        className={`rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                          browserEnabled
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        {browserEnabled ? "Aktif" : "Mati"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-2.5">
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {personalUnread > 0 ? `${personalUnread} belum dibaca` : "Semua sudah terbaca"}
@@ -422,7 +537,7 @@ export function AnnouncementPopover() {
       {modalOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between border-b border-liquid-border dark:border-slate-800 px-5 py-3.5">
                 <div className="flex items-center gap-2">

@@ -32,7 +32,7 @@ export default function TermsPage() {
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Kembali ke Halaman Masuk</span>
@@ -57,7 +57,7 @@ export default function TermsPage() {
             Syarat &amp; Ketentuan Layanan (Terms of Service)
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-            Selamat datang di <strong>FATISDA26-TaskPanel</strong>. Dokumen ini mengatur hak, tanggung jawab, dan aturan penggunaan platform manajemen tugas, jadwal kuliah, dan materi akademik bagi mahasiswa Fakultas Teknologi Informasi dan Sains Data (FATISDA) Universitas Sebelas Maret Angkatan 2026.
+            Selamat datang di <strong>FTSDUAENAM TaskPanel</strong>. Dokumen ini mengatur hak, tanggung jawab, dan aturan penggunaan platform manajemen tugas, jadwal kuliah, dan materi akademik bagi mahasiswa FTSDUAENAM (FATISDA UNS Angkatan 2026).
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
             <span>📅 Terakhir Diperbarui: <strong>1 Oktober 2026</strong></span>
@@ -69,7 +69,7 @@ export default function TermsPage() {
         {/* Content Cards */}
         <div className="space-y-8 text-sm leading-relaxed">
           {/* Bagian 1: Ketentuan Umum */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
                 <FileText className="h-5 w-5" />
@@ -80,7 +80,7 @@ export default function TermsPage() {
             </div>
             <div className="space-y-3 text-slate-600 dark:text-slate-300">
               <p>
-                Dengan mengakses atau menggunakan platform FATISDA26-TaskPanel melalui peramban web atau aplikasi terpasang (PWA), Anda menyatakan bahwa Anda telah membaca, memahami, dan menyetujui untuk terikat oleh Syarat &amp; Ketentuan ini.
+                Dengan mengakses atau menggunakan platform FTSDUAENAM TaskPanel melalui peramban web atau aplikasi terpasang (PWA), Anda menyatakan bahwa Anda telah membaca, memahami, dan menyetujui untuk terikat oleh Syarat &amp; Ketentuan ini.
               </p>
               <p>
                 Jika Anda tidak menyetujui bagian mana pun dari ketentuan ini, Anda dipersilakan untuk tidak menggunakan platform atau segera keluar dari sesi akun Anda.
@@ -89,7 +89,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 2: Akun Mahasiswa & Autentikasi */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                 <KeyRound className="h-5 w-5" />
@@ -100,7 +100,7 @@ export default function TermsPage() {
             </div>
             <div className="space-y-4 text-slate-600 dark:text-slate-300">
               <p>
-                FATISDA26-TaskPanel menyediakan 2 (dua) metode autentikasi resmi dengan pembagian wewenang yang jelas:
+                FTSDUAENAM TaskPanel menyediakan 2 (dua) metode autentikasi resmi dengan pembagian wewenang yang jelas:
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
@@ -109,13 +109,13 @@ export default function TermsPage() {
                     Google Workspace UNS (@student.uns.ac.id)
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-normal">
-                    Ditujukan untuk seluruh mahasiswa aktif FATISDA 2026. Memberikan akses personal untuk memantau jadwal kuliah, melihat tugas kelas, mengakses materi Course Vault, dan mencatat tugas pribadi (personal scope).
+                    Ditujukan untuk seluruh mahasiswa aktif FTSDUAENAM. Memberikan akses personal untuk memantau jadwal kuliah, melihat tugas kelas, mengakses materi Course Vault, dan mencatat tugas pribadi (personal scope).
                   </p>
                 </div>
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
                   <div className="font-semibold text-slate-900 dark:text-white text-xs mb-1.5 flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                    Discord Server FATISDA 2026
+                    Discord Server FTSDUAENAM
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-normal">
                     Digunakan untuk verifikasi peran kepengurusan (Admin, PJ Kelas, PJ Mata Kuliah, Ketua Angkatan). Memberikan hak membuat tugas kelas, mempublikasikan pengumuman resmi, dan mengelola Course Vault.
@@ -129,7 +129,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 3: Penautan Akun */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
                 <Users className="h-5 w-5" />
@@ -155,7 +155,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 4: Kode Etik & Acceptable Use Policy */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
                 <Sparkles className="h-5 w-5" />
@@ -184,7 +184,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 5: Privasi & Kerahasiaan Data */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
                 <Lock className="h-5 w-5" />
@@ -210,7 +210,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 6: Materi Perkuliahan & Course Vault */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
                 <BookOpen className="h-5 w-5" />
@@ -230,7 +230,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 7: Batasan Tanggung Jawab */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
                 <AlertTriangle className="h-5 w-5" />
@@ -241,7 +241,7 @@ export default function TermsPage() {
             </div>
             <div className="space-y-3 text-slate-600 dark:text-slate-300">
               <p>
-                FATISDA26-TaskPanel dikembangkan oleh inisiatif perwakilan mahasiswa sebagai alat bantu koordinasi mandiri dan saat ini beroperasi dalam fase <strong>Closed Beta</strong>.
+                FTSDUAENAM TaskPanel dikembangkan oleh inisiatif perwakilan mahasiswa sebagai alat bantu koordinasi mandiri dan saat ini beroperasi dalam fase <strong>Closed Beta</strong>.
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Meskipun pengelola berupaya maksimal menjaga akurasi jadwal dan notifikasi tugas, mahasiswa tetap diwajibkan untuk memverifikasi instruksi resmi, tenggat waktu pengumpulan (deadline), dan pengumuman dari Sistem Informasi Akademik UNS (SIAKAD) maupun Dosen Pengampu masing-masing.
@@ -250,7 +250,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 8: Kontak & Dukungan */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
+          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
                 <HelpCircle className="h-5 w-5" />
@@ -261,7 +261,7 @@ export default function TermsPage() {
             </div>
             <div className="space-y-3 text-slate-600 dark:text-slate-300">
               <p>
-                Jika Anda memiliki pertanyaan mengenai Syarat &amp; Ketentuan ini, menemukan kerentanan keamanan, atau ingin melaporkan kendala pada platform, silakan gunakan tombol <strong>Lapor Bug &amp; Masukan Beta</strong> yang tersedia di dashboard atau hubungi tim pengurus di server Discord resmi FATISDA 2026.
+                Jika Anda memiliki pertanyaan mengenai Syarat &amp; Ketentuan ini, menemukan kerentanan keamanan, atau ingin melaporkan kendala pada platform, silakan gunakan tombol <strong>Lapor Bug &amp; Masukan Beta</strong> yang tersedia di dashboard atau hubungi tim pengurus di server Discord resmi FTSDUAENAM.
               </p>
             </div>
           </section>
@@ -270,7 +270,7 @@ export default function TermsPage() {
         {/* Footer Navigation */}
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-liquid-border dark:border-slate-800 pt-6 text-xs text-slate-500 dark:text-slate-400">
           <div>
-            &copy; 2026 FATISDA TaskPanel • Fakultas Teknologi Informasi dan Sains Data UNS
+            &copy; 2026 FTSDUAENAM TaskPanel • Fakultas Teknologi Informasi dan Sains Data UNS
           </div>
           <div className="flex items-center gap-4">
             <Link href="/login" className="hover:text-slate-900 dark:hover:text-white transition">

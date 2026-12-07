@@ -8,6 +8,7 @@ import type { Prodi } from "@prisma/client";
 
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
 import { OFFICIAL_PRODI_ROOMS } from "@/lib/schedule/constants";
+import { downloadFile } from "@/lib/calendar-export";
 
 const ScheduleAiMatcher = dynamic(
   () => import("@/components/schedule/ScheduleAiMatcher").then((m) => m.ScheduleAiMatcher),
@@ -61,7 +62,13 @@ const SESSIONS = [
 ];
 
 const SEMESTER_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-const KELAS_OPTIONS = ["ALL", "A", "B", "C", "D"];
+const KELAS_OPTIONS = ["ALL", "A", "B", "C", "D", "E"];
+
+function escapeCsvCell(value: unknown): string {
+  const str = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 function getSemesterColor(sem: number) {
   switch (sem) {
@@ -148,30 +155,26 @@ export default function GrandSchedulePage() {
     return [selectedDay];
   }, [selectedDay]);
 
-  // Ekspor CSV format spreadsheet
+  // Ekspor CSV format spreadsheet dengan perlindungan CSV injection & Blob URL
   function handleExportCsv() {
     if (filteredSchedules.length === 0) return;
     const headers = ["Hari", "Sesi", "Jam Mulai", "Jam Selesai", "Ruangan", "Mata Kuliah", "Semester", "Kelas", "Dosen"];
-    const rows = filteredSchedules.map((s) => [
-      DAYS.find((d) => d.value === s.day)?.label || s.day,
-      s.sourceSlots?.join("-") || "-",
-      s.startTime,
-      s.endTime,
-      `"${s.room || ""}"`,
-      `"${s.courseName || ""}"`,
-      s.semester,
-      s.kelas || "-",
-      `"${s.lecturer || ""}"`,
-    ]);
+    const rows = filteredSchedules.map((s) =>
+      [
+        DAYS.find((d) => d.value === s.day)?.label || s.day,
+        s.sourceSlots?.join("-") || "-",
+        s.startTime,
+        s.endTime,
+        s.room || "",
+        s.courseName || "",
+        s.semester,
+        s.kelas || "-",
+        s.lecturer || "",
+      ].map(escapeCsvCell),
+    );
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Grand_Jadwal_${selectedProdi}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const csvContent = [headers.map(escapeCsvCell).join(","), ...rows.map((e) => e.join(","))].join("\r\n");
+    downloadFile(csvContent, `Grand_Jadwal_${selectedProdi}.csv`, "text/csv;charset=utf-8");
   }
 
   return (
@@ -253,7 +256,7 @@ export default function GrandSchedulePage() {
                 type="button"
                 onClick={() => fetchGrandSchedule(selectedProdi)}
                 disabled={loading}
-                className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
                 <span>Refresh</span>
@@ -263,7 +266,7 @@ export default function GrandSchedulePage() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={filteredSchedules.length === 0}
-                className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200"
               >
                 <Download className="h-3.5 w-3.5 text-liquid-accent" />
                 <span>Ekspor CSV</span>
@@ -296,7 +299,7 @@ export default function GrandSchedulePage() {
           {/* Secondary Filters */}
           <div className="flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto">
             {/* Search Input */}
-            <div className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
+            <div className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
               <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <input
                 type="text"
@@ -313,7 +316,7 @@ export default function GrandSchedulePage() {
             </div>
 
             {/* Semester Pill */}
-            <div className="flex w-full max-w-full min-w-0 items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 text-xs shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
               <span className="shrink-0 px-2 text-[11px] font-semibold text-slate-400">Smt</span>
               <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
                 {SEMESTER_OPTIONS.map((sem) => (
@@ -321,7 +324,7 @@ export default function GrandSchedulePage() {
                     key={sem}
                     type="button"
                     onClick={() => setSelectedSemester(sem)}
-                    className={`flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-xl px-2 text-xs font-bold transition ${selectedSemester === sem ? "bg-liquid-accent text-white shadow-xs" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+                    className={`flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-xl px-2 text-xs font-bold transition ${selectedSemester === sem ? "bg-liquid-accent text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
                   >
                     {sem === 0 ? "Semua" : sem}
                   </button>
@@ -330,7 +333,7 @@ export default function GrandSchedulePage() {
             </div>
 
             {/* Kelas Pill */}
-            <div className="flex w-full max-w-full min-w-0 items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 text-xs shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
               <span className="shrink-0 px-2 text-[11px] font-semibold text-slate-400">Kls</span>
               <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
                 {KELAS_OPTIONS.map((k) => (
@@ -338,7 +341,7 @@ export default function GrandSchedulePage() {
                     key={k}
                     type="button"
                     onClick={() => setSelectedKelas(k)}
-                    className={`flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-xl px-2 text-xs font-bold transition ${selectedKelas === k ? "bg-liquid-accent text-white shadow-xs" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+                    className={`flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-xl px-2 text-xs font-bold transition ${selectedKelas === k ? "bg-liquid-accent text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
                   >
                     {k === "ALL" ? "Semua" : k}
                   </button>
@@ -454,7 +457,7 @@ export default function GrandSchedulePage() {
                                           <div
                                             key={item.id}
                                             onClick={() => setSelectedCellItem(item)}
-                                            className={`cursor-pointer rounded-xl border p-2 shadow-xs transition hover:scale-[1.01] hover:shadow-md ${colorClass}`}
+                                            className={`cursor-pointer rounded-xl border p-2 shadow-sm transition hover:scale-[1.01] hover:shadow-md ${colorClass}`}
                                             title="Klik untuk melihat detail lengkap"
                                           >
                                             <div className="flex items-center justify-between gap-1 mb-1">
@@ -491,7 +494,7 @@ export default function GrandSchedulePage() {
 
         {/* Modal Detail Mata Kuliah Saat Sel Diklik */}
         {selectedCellItem && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" onClick={() => setSelectedCellItem(null)}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setSelectedCellItem(null)}>
             <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between">
                 <div>

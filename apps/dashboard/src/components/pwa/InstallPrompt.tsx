@@ -190,7 +190,7 @@ function InstallInstructionsModal({
             onClose();
             onAcknowledge?.();
           }}
-          className="mt-5 w-full rounded-xl bg-sky-600 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-sky-700 active:scale-95 dark:bg-sky-600 dark:hover:bg-sky-500"
+          className="mt-5 w-full rounded-xl bg-sky-600 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700 active:scale-95 dark:bg-sky-600 dark:hover:bg-sky-500"
         >
           {mode === "ios" ? "Mengerti & Jangan Tampilkan Lagi" : "Mengerti"}
         </button>

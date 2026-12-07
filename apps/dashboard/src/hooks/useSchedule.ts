@@ -47,14 +47,20 @@ export function useSchedule(options: UseScheduleOptions = {}) {
   const [cachedData, setCachedData] = useState<ScheduleResponse | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !storageKey) return;
+    if (typeof window === "undefined") return;
+    if (!storageKey) {
+      setCachedData(null);
+      return;
+    }
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
         setCachedData(JSON.parse(raw) as ScheduleResponse);
+      } else {
+        setCachedData(null);
       }
     } catch {
-      // Ignore storage error
+      setCachedData(null);
     }
   }, [storageKey]);
 

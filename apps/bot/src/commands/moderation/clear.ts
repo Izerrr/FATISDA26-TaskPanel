@@ -21,10 +21,16 @@ const command: Command = {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageMessages))) return;
 
     const channel = context.channel as TextChannel;
-    const amountInput = isSlash(context) ? context.options.getInteger("amount") : parseInt(args[0], 10);
+    if (!channel || !("bulkDelete" in channel)) {
+      await reply(context, { content: "❌ Perintah ini hanya bisa digunakan di text channel server.", ephemeral: true });
+      return;
+    }
 
-    if (!amountInput || Number.isNaN(amountInput) || amountInput <= 0) {
-      await reply(context, { content: "Yeah.... That's not a valid number.", ephemeral: true });
+    const rawAmount = isSlash(context) ? context.options.getInteger("amount") : /^\d+$/.test(args[0] ?? "") ? Number(args[0]) : NaN;
+    const amountInput = typeof rawAmount === "number" ? rawAmount : NaN;
+
+    if (!Number.isInteger(amountInput) || amountInput < 1 || amountInput > 100) {
+      await reply(context, { content: "❌ Masukkan jumlah pesan yang valid (1–100).", ephemeral: true });
       return;
     }
 
@@ -37,7 +43,7 @@ const command: Command = {
 
     try {
       const deleted = await channel.bulkDelete(deleteAmount, true);
-      await reply(context, { content: `I deleted \`${deleted.size}\` messages.` });
+      await reply(context, { content: `🧹 Berhasil menghapus \`${deleted.size}\` pesan.` });
       if (context.guild) {
         await sendModLog({
           guild: context.guild,
@@ -48,7 +54,11 @@ const command: Command = {
         });
       }
     } catch (err) {
-      await reply(context, { content: `Something went wrong... ${err}`, ephemeral: true });
+      console.error("[Command /clear]", err);
+      await reply(context, {
+        content: "❌ Gagal menghapus pesan (pesan di atas 14 hari tidak dapat dihapus massal).",
+        ephemeral: true,
+      });
     }
   },
 };

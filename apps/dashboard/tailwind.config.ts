@@ -8,14 +8,15 @@ const config: Config = {
     extend: {
       colors: {
         liquid: {
-          bg: "#F2F2F7",
+          bg: "#F5F7FA",
           "bg-warm": "#FAFAF8",
           surface: "rgba(255,255,255,0.72)",
           "surface-solid": "#FFFFFF",
-          border: "rgba(0,0,0,0.06)",
-          "border-strong": "rgba(0,0,0,0.10)",
-          accent: "#0077B6",
-          "accent-soft": "#E6F4F1",
+          border: "rgba(15,23,42,0.07)",
+          "border-strong": "rgba(15,23,42,0.12)",
+          accent: "rgb(var(--accent) / <alpha-value>)",
+          "accent-hover": "rgb(var(--accent-hover) / <alpha-value>)",
+          "accent-soft": "#EFF6FF",
           teal: "#2D6A5B",
           "teal-soft": "#E8F5F0",
           text: "#1C1C1E",

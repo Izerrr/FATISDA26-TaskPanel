@@ -94,25 +94,35 @@ export function parseGoogleSheetsUrl(input: string): ParsedGoogleSheetUrl | null
   const trimmed = input.trim();
   if (!trimmed) return null;
 
-  const idMatch = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  if (!idMatch || !idMatch[1]) {
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== "docs.google.com") {
+      return null;
+    }
+    const idMatch = parsed.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{10,120})/);
+    if (!idMatch || !idMatch[1]) {
+      return null;
+    }
+    const spreadsheetId = idMatch[1];
+    const queryGid = parsed.searchParams.get("gid");
+    const hashGidMatch = parsed.hash.match(/(?:^|[?#&])gid=([0-9]{1,20})/);
+    const explicitGid = queryGid && /^[0-9]{1,20}$/.test(queryGid) ? queryGid : hashGidMatch?.[1];
+
+    return {
+      spreadsheetId,
+      gid: explicitGid ?? "0",
+      hasExplicitGid: Boolean(explicitGid),
+    };
+  } catch {
     return null;
   }
-
-  const spreadsheetId = idMatch[1];
-  const gidMatch = trimmed.match(/[?#&]gid=([0-9]+)/);
-
-  return {
-    spreadsheetId,
-    gid: gidMatch?.[1] ?? "0",
-    hasExplicitGid: Boolean(gidMatch?.[1]),
-  };
 }
 
 export function buildGoogleSheetsEditUrl(spreadsheetId: string, gid: string): string {
-  if (!spreadsheetId) return "";
-  const cleanGid = gid || "0";
-  return `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit?gid=${cleanGid}#gid=${cleanGid}`;
+  const cleanId = spreadsheetId.trim();
+  if (!/^[a-zA-Z0-9_-]{10,120}$/.test(cleanId)) return "";
+  const cleanGid = /^\d{1,20}$/.test((gid || "0").trim()) ? (gid || "0").trim() : "0";
+  return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cleanId)}/edit?gid=${cleanGid}#gid=${cleanGid}`;
 }
 
 export { SCHEDULE_SOURCES };

@@ -14,17 +14,17 @@ const ANSWERS = [
   "Kayaknya nggak deh...",
   "Sudah jelas iya!",
   "50/50, siapa tau?",
-  "FATISDA26 Assistant rasa iya!",
-  "FATISDA26 Assistant rasa tidak...",
+  "FTSDUAENAM Assistant rasa iya!",
+  "FTSDUAENAM Assistant rasa tidak...",
 ];
 
 const command: Command = {
   name: "tanya",
   category: "fun",
-  description: "Tanya FATISDA26 Assistant pertanyaan apapun!",
+  description: "Tanya FTSDUAENAM Assistant pertanyaan apapun!",
   data: new SlashCommandBuilder()
     .setName("tanya")
-    .setDescription("Tanya FATISDA26 Assistant pertanyaan apapun!")
+    .setDescription("Tanya FTSDUAENAM Assistant pertanyaan apapun!")
     .addStringOption((option) => option.setName("pertanyaan").setDescription("Pertanyaan yang ingin kamu tanyakan").setRequired(true)),
 
   async run(client, context, args) {
@@ -43,8 +43,8 @@ const command: Command = {
     const embed = new EmbedBuilder()
       .setColor(BRAND_COLOR)
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setTitle("🔮 Tanya FATISDA26 Assistant")
-      .addFields({ name: "Pertanyaan", value: question }, { name: "Jawaban FATISDA26 Assistant", value: answer })
+      .setTitle("🔮 Tanya FTSDUAENAM Assistant")
+      .addFields({ name: "Pertanyaan", value: question }, { name: "Jawaban FTSDUAENAM Assistant", value: answer })
       .setTimestamp()
       .setFooter({ text: `${FOOTER_TEXT} | Command requested by: ${author.tag}`, iconURL: FOOTER_ICON });
 

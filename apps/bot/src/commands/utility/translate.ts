@@ -17,8 +17,8 @@ const command: Command = {
   async run(client, context, args) {
     const author = getAuthor(context);
 
-    const lang = isSlash(context) ? context.options.getString("language") : args[0];
-    const text = isSlash(context) ? context.options.getString("text") : args.slice(1).join(" ");
+    const lang = (isSlash(context) ? context.options.getString("language") : args[0])?.trim();
+    const text = (isSlash(context) ? context.options.getString("text") : args.slice(1).join(" "))?.trim();
 
     if (!lang || !text) {
       await reply(context, {
@@ -30,15 +30,21 @@ const command: Command = {
       return;
     }
 
+    if (!/^[a-z]{2,3}(-[a-z]{2,4})?$/i.test(lang)) {
+      await reply(context, { content: "❌ Kode bahasa tidak valid (contoh valid: `en`, `id`, `ja`, `zh-cn`).", ephemeral: true });
+      return;
+    }
+
+    const boundedText = text.slice(0, 1000);
     if (isSlash(context)) await context.deferReply();
 
     try {
-      const result = await translate(text, { to: lang });
+      const result = String(await translate(boundedText, { to: lang })).slice(0, 1000);
 
       const embed = new EmbedBuilder()
         .setColor(BRAND_COLOR)
         .setTitle("🌐 Translation")
-        .addFields({ name: "Original", value: text }, { name: `Translated (${lang})`, value: result })
+        .addFields({ name: "Original", value: boundedText }, { name: `Translated (${lang})`, value: result })
         .setTimestamp()
         .setFooter({ text: `${FOOTER_TEXT} | Command requested by: ${author.tag}`, iconURL: FOOTER_ICON });
 

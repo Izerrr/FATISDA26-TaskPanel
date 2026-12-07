@@ -8,7 +8,7 @@ import { getWibDayBounds } from "./dateParser.js";
 import { getActiveSemester, getExamModeConfig } from "./settings.js";
 import { matchesAgamaCourse } from "./academic.js";
 import { resolveBriefingChannelId } from "./channels.js";
-import { resolveMentionRoleId } from "./roles.js";
+import { getAuthorizedGuildIds, isAuthorizedGuild, resolveMentionRoleId } from "./roles.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -100,7 +100,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
   const classTargets = customTargets && customTargets.length > 0 ? customTargets : defaultTargets;
 
   const missingProdis = new Set<string>();
-  const defaultGuildId = process.env.DISCORD_GUILD_ID || client.guilds.cache.first()?.id;
+  const defaultGuildId = getAuthorizedGuildIds()[0];
   const defaultGuild = defaultGuildId ? client.guilds.cache.get(defaultGuildId) ?? null : null;
 
   for (const target of classTargets) {
@@ -118,8 +118,8 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
         return null;
       })) as TextChannel | null;
 
-      if (!channel || !channel.isTextBased()) {
-        console.warn(`[Scheduler] Channel ${channelId} tidak valid atau bukan text channel.`);
+      if (!channel || !channel.isTextBased() || (channel.guildId && !isAuthorizedGuild(channel.guildId))) {
+        console.warn(`[Scheduler] Channel ${channelId} tidak valid atau bukan channel server terotorisasi.`);
         result.skipped++;
         continue;
       }
@@ -231,8 +231,8 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
           return `**${idx + 1}. [${e.type}] ${e.courseName}**\n   ⏰ \`${e.startTime} - ${e.endTime} WIB\`\n   ${roomStr}`.trim();
         });
         embed.addFields({
-          name: `🎯 Jadwal Ujian Hari Ini (${examMode.activeType || "UTS/UAS"})`,
-          value: examLines.join("\n\n"),
+          name: `🎯 Jadwal Ujian Hari Ini (${examMode.activeType || "UTS/UAS"})`.slice(0, 250),
+          value: examLines.join("\n\n").slice(0, 1020) || "-",
         });
       }
 
@@ -244,7 +244,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
           const lecturer = s.lecturer ? `· ${s.lecturer}` : "";
           return `**${idx + 1}. ${name}**\n   ⏰ \`${s.startTime} - ${s.endTime} WIB\`\n   ${roomStr} ${lecturer}`.trim();
         });
-        embed.addFields({ name: "📚 Jadwal Kuliah Hari Ini", value: scheduleLines.join("\n\n") });
+        embed.addFields({ name: "📚 Jadwal Kuliah Hari Ini", value: scheduleLines.join("\n\n").slice(0, 1020) || "-" });
       } else if (todayExams.length === 0) {
         embed.addFields({ name: "📚 Jadwal Kuliah Hari Ini", value: "🎉 *Tidak ada jadwal kuliah hari ini. Waktunya istirahat atau nugas!*" });
       }
@@ -268,7 +268,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
           const subTag = totalSub > 0 ? ` · ${doneSub}/${totalSub} subtugas` : "";
           return `📌 **${t.title}**\n   ${course}Tenggat: **${dueStr} WIB**${subTag}`;
         });
-        embed.addFields({ name: "⏰ Tugas Mendekati Deadline (Hari Ini / Besok)", value: taskLines.join("\n\n") });
+        embed.addFields({ name: "⏰ Tugas Mendekati Deadline (Hari Ini / Besok)", value: taskLines.join("\n\n").slice(0, 1020) || "-" });
       }
 
       const buttons: ButtonBuilder[] = [
@@ -288,6 +288,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
         content: `${mentionHeader}📢 **Rangkuman Kuliah Hari Ini!**`,
         embeds: [embed],
         components: [row],
+        allowedMentions: roleId ? { roles: [roleId] } : { parse: [] },
       });
 
       console.log(`✅ [Scheduler] Sukses mengirim morning briefing ke ${target.prodi} Kelas ${target.kelas}`);
@@ -372,12 +373,12 @@ export async function checkApproachingDeadlines(client: Client) {
       const alertKey = `${task.id}:${alertTier}`;
       if (sentAlerts.has(alertKey)) continue;
 
-      const taskGuild = client.guilds.cache.get(task.guildId) ?? null;
+      const taskGuild = isAuthorizedGuild(task.guildId) ? (client.guilds.cache.get(task.guildId) ?? null) : null;
       const targetChannelId = await resolveBriefingChannelId(task.prodi, task.kelas, task.guildId, taskGuild);
       if (!targetChannelId) continue;
 
       const channel = (await client.channels.fetch(targetChannelId).catch(() => null)) as TextChannel | null;
-      if (!channel || !channel.isTextBased()) continue;
+      if (!channel || !channel.isTextBased() || (channel.guildId && !isAuthorizedGuild(channel.guildId))) continue;
 
       const roleId = await resolveMentionRoleId(task.prodi, task.kelas, task.guildId, taskGuild);
       const mentionHeader = roleId ? `<@&${roleId}> ` : "";
@@ -400,11 +401,11 @@ export async function checkApproachingDeadlines(client: Client) {
         .setTitle(alertTitle)
         .setDescription(`Tugas kelas berikut akan segera berakhir masa pengumpulannya:`)
         .addFields(
-          { name: "📌 Judul Tugas", value: `**${task.title}**` },
-          { name: "📚 Mata Kuliah", value: task.course ? `${task.course.code} (${task.course.name})` : "Umum" },
+          { name: "📌 Judul Tugas", value: `**${task.title.slice(0, 240)}**` },
+          { name: "📚 Mata Kuliah", value: (task.course ? `${task.course.code} (${task.course.name})` : "Umum").slice(0, 1020) },
           { name: "⏰ Batas Pengumpulan", value: `**${dueFormatted} WIB**` },
           ...(totalSub > 0 ? [{ name: "☑️ Progress Subtugas", value: `${doneSub}/${totalSub} langkah selesai` }] : []),
-          ...(task.description ? [{ name: "📝 Catatan", value: task.description }] : []),
+          ...(task.description ? [{ name: "📝 Catatan", value: task.description.slice(0, 1020) || "-" }] : []),
         )
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
         .setTimestamp();
@@ -417,6 +418,7 @@ export async function checkApproachingDeadlines(client: Client) {
         content: `${mentionHeader}⚠️ Jangan lupa submit tugas ini!`,
         embeds: [embed],
         components: [row],
+        allowedMentions: roleId ? { roles: [roleId] } : { parse: [] },
       });
 
       sentAlerts.add(alertKey);
@@ -461,14 +463,14 @@ export async function checkUpcomingClasses(client: Client) {
       { prodi: "INFORMATIKA_PSDKU_KEBUMEN", kelas: "A" },
     ];
 
-    const defaultGuildId = process.env.DISCORD_GUILD_ID || client.guilds.cache.first()?.id;
+    const defaultGuildId = getAuthorizedGuildIds()[0];
     const defaultGuild = defaultGuildId ? client.guilds.cache.get(defaultGuildId) ?? null : null;
     for (const target of targets) {
       const channelId = await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId, defaultGuild);
       if (!channelId) continue;
 
       const channel = (await client.channels.fetch(channelId).catch(() => null)) as TextChannel | null;
-      if (!channel || !channel.isTextBased()) continue;
+      if (!channel || !channel.isTextBased() || (channel.guildId && !isAuthorizedGuild(channel.guildId))) continue;
 
       const [rawSchedules, todayExams] = await Promise.all([
         prisma.schedule.findMany({

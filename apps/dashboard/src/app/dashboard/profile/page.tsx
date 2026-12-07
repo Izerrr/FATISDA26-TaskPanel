@@ -4,7 +4,7 @@ import { PushAndCalendarSettings } from "@/components/profile/PushAndCalendarSet
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { signOut } from "next-auth/react";
+import { signOutAndCleanup } from "@/lib/client-session-cleanup";
 import Link from "next/link";
 import { 
   UserRound, 
@@ -110,7 +110,7 @@ export default function ProfilePage() {
     <DashboardFrame>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header / Identity Banner */}
-        <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-xs">
+        <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-sm">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
             {user?.avatar ? (
               <img
@@ -152,7 +152,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setEditProfileOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:brightness-95 active:scale-95 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:brightness-95 active:scale-95 transition"
                 >
                   <UserRound className="h-3.5 w-3.5" />
                   <span>Edit Profil</span>
@@ -182,26 +182,26 @@ export default function ProfilePage() {
 
         {/* Quick Stats Grid */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-slate-400">Total Tugas</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">{totalTasks}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">Dalam Proses</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-300">{inProgressTasks}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Tugas Selesai</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-300">{doneTasks}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-violet-600 dark:text-violet-400">Tugas Personal</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-violet-700 dark:text-violet-300">{personalTasks}</p>
           </div>
         </section>
 
         {/* Academic Details Card */}
-        <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-5">
+        <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <GraduationCap className="h-5 w-5 text-liquid-accent dark:text-sky-400" />
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Informasi Akademik</h2>
@@ -326,7 +326,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Connected Accounts Card */}
-        <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <Link2 className="h-5 w-5 text-liquid-accent dark:text-sky-400" />
@@ -353,7 +353,7 @@ export default function ProfilePage() {
                 <div>
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Discord</p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {isDiscordConnected ? "Terhubung ke FATISDA 2026" : "Belum terhubung"}
+                    {isDiscordConnected ? "Terhubung ke FTSDUAENAM" : "Belum terhubung"}
                   </p>
                 </div>
               </div>
@@ -371,7 +371,7 @@ export default function ProfilePage() {
             {/* Google UNS */}
             <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-xs">
+                <div className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm">
                   <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17Z" />
                     <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24Z" />
@@ -409,20 +409,20 @@ export default function ProfilePage() {
               Ketentuan &amp; Kebijakan Privasi
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Pelajari hak akses mahasiswa, kode etik penggunaan, serta kebijakan perlindungan data FATISDA26-TaskPanel.
+              Pelajari hak akses mahasiswa, kode etik penggunaan, serta kebijakan perlindungan data FTSDUAENAM TaskPanel.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/terms"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
             >
               <span>Syarat &amp; Ketentuan</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />
             </Link>
             <Link
               href="/privacy"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
             >
               <span>Kebijakan Privasi</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />
@@ -440,8 +440,8 @@ export default function ProfilePage() {
           </div>
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: "/login" })}
-            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-red-700 active:scale-95 transition shrink-0"
+            onClick={() => signOutAndCleanup("/login")}
+            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700 active:scale-95 transition shrink-0"
           >
             <LogOut className="h-4 w-4" />
             <span>Keluar dari Akun</span>

@@ -19,6 +19,9 @@ import { loadCommands } from "./handlers/commandHandler.js";
 import { APP_URL } from "./lib/constants.js";
 
 const client = new ExtendedClient({
+  allowedMentions: {
+    parse: [],
+  },
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,

@@ -8,8 +8,8 @@ import { getActiveSemester, getExamModeConfig } from "../../lib/settings.js";
 const command: Command = {
   name: "panel",
   category: "academic",
-  description: "Tautan cepat dan ringkasan status FATISDA26 TaskPanel",
-  data: new SlashCommandBuilder().setName("panel").setDescription("Tautan cepat dan ringkasan status FATISDA26 TaskPanel"),
+  description: "Tautan cepat dan ringkasan status FTSDUAENAM TaskPanel",
+  data: new SlashCommandBuilder().setName("panel").setDescription("Tautan cepat dan ringkasan status FTSDUAENAM TaskPanel"),
 
   async run(_client, context) {
     await deferReply(context);
@@ -36,10 +36,10 @@ const command: Command = {
         ]);
 
       const embed = new EmbedBuilder()
-        .setTitle("🎓 FATISDA26 TaskPanel Web v4.0")
+        .setTitle("🎓 FTSDUAENAM TaskPanel Web v4.0")
         .setColor(BRAND_COLOR)
         .setDescription(
-          "TaskPanel adalah platform akademik terintegrasi untuk mahasiswa Informatika & Sains Data FATISDA UNS **Angkatan 2026**.\n" +
+          "TaskPanel adalah platform akademik terintegrasi untuk mahasiswa Informatika & Sains Data **FTSDUAENAM** (FATISDA UNS).\n" +
             "Kelola tugas Kelas, Kelompok & Personal, Course Vault, Jadwal Kuliah/UTS-UAS, dan Forum Diskusi dalam satu tempat." +
             (examMode.enabled ? `\n\n⚡ **Mode Ujian (${examMode.activeType}) Sedang Aktif** — Semester ${activeSemester}` : `\n\n📘 **Semester Aktif:** Semester ${activeSemester}`),
         )

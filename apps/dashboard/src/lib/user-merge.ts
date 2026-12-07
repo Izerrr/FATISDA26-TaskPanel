@@ -74,6 +74,42 @@ export async function mergeUserAccounts(
     data: { authorId: targetUserId },
   });
 
+  // Preserve subtask assignments, vault suggestions, notifications, push subscriptions, and calendar feed tokens
+  await tx.taskSubtask.updateMany({
+    where: { assigneeId: sourceUserId },
+    data: { assigneeId: targetUserId },
+  });
+
+  await tx.vaultSuggestion.updateMany({
+    where: { authorId: sourceUserId },
+    data: { authorId: targetUserId },
+  });
+
+  await tx.notification.updateMany({
+    where: { userId: sourceUserId },
+    data: { userId: targetUserId },
+  });
+
+  await tx.pushSubscription.updateMany({
+    where: { userId: sourceUserId },
+    data: { userId: targetUserId },
+  });
+
+  const existingTargetFeedToken = await tx.calendarFeedToken.findUnique({
+    where: { userId: targetUserId },
+    select: { id: true },
+  });
+  if (!existingTargetFeedToken) {
+    await tx.calendarFeedToken.updateMany({
+      where: { userId: sourceUserId },
+      data: { userId: targetUserId },
+    });
+  } else {
+    await tx.calendarFeedToken.deleteMany({
+      where: { userId: sourceUserId },
+    });
+  }
+
   // 2. Preserve per-user task progress without violating @@unique([taskId, userId])
   const sourceProgress = await tx.taskUserProgress.findMany({
     where: { userId: sourceUserId },

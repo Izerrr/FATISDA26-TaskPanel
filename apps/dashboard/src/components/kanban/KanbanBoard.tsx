@@ -8,6 +8,7 @@ import type { Task, TaskStatus } from "@/types";
 import dynamic from "next/dynamic";
 import { useCourses } from "@/hooks/useCourses";
 import { useRole } from "@/hooks/useRole";
+import { canManageTargetScope } from "@/lib/task-access";
 import { KANBAN_COLUMNS, KANBAN_META } from "./types";
 import { KanbanColumn } from "./KanbanColumn";
 import { TaskListView } from "./TaskListView";
@@ -164,7 +165,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
     if (!user) return false;
     if (task.createdById === user.id) return true;
     if (task.scope === "GROUP" && Boolean(task.members?.some((m) => m.userId === user.id))) return true;
-    if (task.scope === "CLASS" && canManageClassTasks) return true;
+    if (task.scope === "CLASS") return canManageTargetScope(user, task.prodi, task.kelas);
     return false;
   }
 
@@ -309,7 +310,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-64 animate-pulse rounded-3xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm" />
+          <div key={i} className="h-64 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-[#0E1525] p-4 shadow-sm" />
         ))}
       </div>
     );
@@ -317,43 +318,45 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* View Mode Toggle: Kanban vs List vs Calendar */}
+      {/* View Mode Toggle: Kanban vs List vs Calendar (fits cleanly on 360px mobile) */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 p-1 shadow-2xs overflow-x-auto max-w-full no-scrollbar">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 p-1 shadow-sm sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => handleToggleView("kanban")}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer sm:px-2.5 sm:py-1 ${
               viewMode === "kanban"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            <span>Papan Kanban</span>
+            <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Kanban</span>
+            <span className="hidden sm:inline">Papan Kanban</span>
           </button>
           <button
             type="button"
             onClick={() => handleToggleView("list")}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer sm:px-2.5 sm:py-1 ${
               viewMode === "list"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
-            <List className="h-3.5 w-3.5" />
-            <span>Daftar / Tabel</span>
+            <List className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Daftar</span>
+            <span className="hidden sm:inline">Daftar / Tabel</span>
           </button>
           <button
             type="button"
             onClick={() => handleToggleView("calendar")}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer sm:px-2.5 sm:py-1 ${
               viewMode === "calendar"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
-            <CalendarDays className="h-3.5 w-3.5" />
+            <CalendarDays className="h-3.5 w-3.5 shrink-0" />
             <span>Kalender</span>
           </button>
         </div>
@@ -363,7 +366,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
             <button
               type="button"
               onClick={toggleDoneCollapsed}
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-2xs"
+              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
             >
               {isDoneCollapsed ? <PanelRightOpen className="h-3.5 w-3.5 text-emerald-500" /> : <PanelRightClose className="h-3.5 w-3.5 text-slate-400" />}
               <span>{isDoneCollapsed ? "Buka Kolom Selesai" : "Lipat Kolom Selesai"}</span>
@@ -404,7 +407,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
       ) : (
         <>
           {/* Mobile Status Switcher Tabs (Segmented 5-Column Bar on < md) */}
-          <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 md:hidden shadow-2xs">
+          <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 md:hidden shadow-sm">
             {KANBAN_COLUMNS.map((status) => {
               const meta = KANBAN_META[status];
               const count = items.filter((task) => task.status === status).length;
@@ -417,7 +420,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
                   onClick={() => setActiveMobileTab(status)}
                   className={`flex flex-col items-center justify-center py-2 px-0.5 rounded-xl transition-all cursor-pointer min-w-0 ${
                     isActive
-                      ? "bg-white dark:bg-slate-900 text-liquid-accent dark:text-sky-400 shadow-xs font-bold"
+                      ? "bg-white dark:bg-slate-900 text-liquid-accent dark:text-sky-400 shadow-sm font-bold"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium"
                   }`}
                 >
@@ -496,6 +499,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
           courses={courses}
           roles={roles}
           userId={user?.id}
+          user={user}
           onClose={() => setDetailTask(null)}
           onEdit={(task) => {
             setDetailTask(null);

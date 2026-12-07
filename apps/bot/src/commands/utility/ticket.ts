@@ -17,14 +17,35 @@ const command: Command = {
     if (!guild || !client.user) return;
 
     const user = getAuthor(context);
-    const reason = (isSlash(context) ? context.options.getString("alasan") : args.join(" ")) || "Tidak ada alasan spesifik";
+    const reason = (
+      (isSlash(context) ? context.options.getString("alasan") : args.join(" "))?.trim() || "Tidak ada alasan spesifik"
+    ).slice(0, 1000);
 
     await deferReply(context, true);
 
     try {
+      const ownerTag = `ticket-owner:${user.id}`;
+      const existingTickets = guild.channels.cache.filter(
+        (ch) => ch.type === ChannelType.GuildText && "topic" in ch && ch.topic === ownerTag,
+      );
+      if (existingTickets.size >= 2) {
+        await reply(context, {
+          content: "❌ Kamu sudah memiliki 2 tiket bantuan yang aktif. Gunakan channel tiket yang ada atau tunggu selesai dulu.",
+          ephemeral: true,
+        });
+        return;
+      }
+
+      const safeUserSlug =
+        user.username
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, "")
+          .slice(0, 18) || "user";
+
       const ticketChannel = await guild.channels.create({
-        name: `ticket-${user.username}`,
+        name: `ticket-${safeUserSlug}-${user.id.slice(-4)}`,
         type: ChannelType.GuildText,
+        topic: ownerTag,
         permissionOverwrites: [
           { id: guild.id, deny: [PermissionFlagsBits.ViewChannel] },
           { id: user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },

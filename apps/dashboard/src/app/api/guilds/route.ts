@@ -13,61 +13,51 @@ export async function GET(req: NextRequest) {
       secret: getAuthSecret(),
     });
 
-    if (!token?.accessToken && !token?.discordId) {
+    const userId = (token?.userId ?? token?.discordId) as string | undefined;
+    if (!userId) {
       return NextResponse.json({ error: "Belum masuk" }, { status: 401 });
     }
 
     const configuredGuildId = process.env.DISCORD_GUILD_ID || "1547427568599302287";
 
-    // 1. Coba ambil daftar server dari Discord OAuth token user
+    // 1. Ambil daftar server yang dikelola dari Discord OAuth token (khusus user Discord)
     let userGuilds: DiscordGuild[] = [];
     if (token?.accessToken) {
       userGuilds = await fetchUserGuilds(token.accessToken as string).catch(() => []);
     }
 
-    // Filter server yang dikelola user, DAN sertakan server utama FATISDA jika user adalah anggotanya
     const accessibleGuilds = userGuilds.filter((guild) => {
-      const isPrimary = configuredGuildId && guild.id === configuredGuildId;
+      const isPrimary = Boolean(configuredGuildId && guild.id === configuredGuildId);
       if (isPrimary) return true;
 
-      const permissions = Number(guild.permissions);
-      const administrator = (permissions & 0x8) === 0x8;
-      const manageGuild = (permissions & 0x20) === 0x20;
+      let permissionsBig = BigInt(0);
+      try {
+        permissionsBig = BigInt(guild.permissions || "0");
+      } catch {
+        permissionsBig = BigInt(0);
+      }
+      const adminBit = BigInt(0x8);
+      const manageGuildBit = BigInt(0x20);
+      const administrator = (permissionsBig & adminBit) === adminBit;
+      const manageGuild = (permissionsBig & manageGuildBit) === manageGuildBit;
 
       return guild.owner || administrator || manageGuild;
     });
 
-    // 2. Fallback Resiliensi: Jika Discord OAuth token expired / rate limited / kosong,
-    // tapi user sudah terdaftar di database TaskPanel (atau memiliki sesi aktif)
-    if (accessibleGuilds.length === 0) {
-      // Ambil daftar guild dari database yang disinkronkan oleh bot
-      const dbGuilds = await prisma.guild.findMany().catch(() => []);
-      for (const dg of dbGuilds) {
-        if (!accessibleGuilds.some((g) => g.id === dg.id)) {
-          accessibleGuilds.push({
-            id: dg.id,
-            name: dg.name,
-            icon: dg.icon,
-            owner: false,
-            permissions: "0",
-          });
-        }
-      }
-
-      // Pastikan server utama FATISDA selalu ada di daftar workspace
-      if (configuredGuildId && !accessibleGuilds.some((g) => g.id === configuredGuildId)) {
-        const botGuild = await fetchGuildDetails(configuredGuildId).catch(() => null);
-        accessibleGuilds.push({
-          id: configuredGuildId,
-          name: botGuild?.name || "FATISDA UNS 2026",
-          icon: botGuild?.icon || null,
-          owner: false,
-          permissions: "0",
-        });
-      }
+    // 2. Pastikan hanya server utama FTSDUAENAM yang dikembalikan sebagai fallback workspace aman
+    if (accessibleGuilds.length === 0 && configuredGuildId) {
+      const dbPrimary = await prisma.guild.findUnique({ where: { id: configuredGuildId } }).catch(() => null);
+      const botGuild = dbPrimary ? null : await fetchGuildDetails(configuredGuildId).catch(() => null);
+      accessibleGuilds.push({
+        id: configuredGuildId,
+        name: dbPrimary?.name || botGuild?.name || "FTSDUAENAM UNS",
+        icon: dbPrimary?.icon || botGuild?.icon || null,
+        owner: false,
+        permissions: "0",
+      });
     }
 
-    // Urutkan agar server utama FATISDA berada di posisi paling atas
+    // Urutkan agar server utama berada di posisi paling atas
     accessibleGuilds.sort((a, b) => {
       if (a.id === configuredGuildId) return -1;
       if (b.id === configuredGuildId) return 1;
@@ -79,19 +69,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("[GET /api/guilds]", error);
-
-    // Fallback darurat jika ada error koneksi eksternal agar user tidak terblokir
-    const fallbackGuildId = process.env.DISCORD_GUILD_ID || "1547427568599302287";
-    return NextResponse.json({
-      guilds: [
-        {
-          id: fallbackGuildId,
-          name: "FATISDA UNS 2026",
-          icon: null,
-          owner: false,
-          permissions: "0",
-        },
-      ],
-    });
+    return NextResponse.json({ error: "Gagal memuat daftar server" }, { status: 500 });
   }
 }

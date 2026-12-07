@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
-import { hasPrivilegedTaskRole } from "@/lib/task-access";
+import { canManageTargetScope, hasSuperManagerRole } from "@/lib/task-access";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
 
     const [user, discussion] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId }, select: { id: true, roles: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { id: true, prodi: true, kelas: true, roles: true } }),
       prisma.courseDiscussion.findUnique({ where: { id: params.id } }),
     ]);
 
@@ -26,10 +26,21 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       return NextResponse.json({ error: "Diskusi tidak ditemukan" }, { status: 404 });
     }
 
-    const isPrivileged = hasPrivilegedTaskRole((user.roles || []).map(String));
+    const canSeeDiscussion =
+      hasSuperManagerRole(user.roles) ||
+      ((!discussion.prodi || discussion.prodi === user.prodi) &&
+        (!discussion.kelas || discussion.kelas === user.kelas));
+    if (!canSeeDiscussion) {
+      return NextResponse.json({ error: "Akses ditolak" }, { status: 403 });
+    }
+
+    const isPrivileged = canManageTargetScope(user, discussion.prodi, discussion.kelas);
     const isAuthor = discussion.authorId === user.id;
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
     const updateData: {
       isSolved?: boolean;
       acceptedReplyId?: string | null;
@@ -105,8 +116,11 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     }
 
     const [user, discussion] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId }, select: { id: true, roles: true } }),
-      prisma.courseDiscussion.findUnique({ where: { id: params.id }, select: { id: true, authorId: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { id: true, prodi: true, kelas: true, roles: true } }),
+      prisma.courseDiscussion.findUnique({
+        where: { id: params.id },
+        select: { id: true, authorId: true, prodi: true, kelas: true },
+      }),
     ]);
 
     if (!user) {
@@ -116,7 +130,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       return NextResponse.json({ error: "Diskusi tidak ditemukan" }, { status: 404 });
     }
 
-    const isPrivileged = hasPrivilegedTaskRole((user.roles || []).map(String));
+    const isPrivileged = canManageTargetScope(user, discussion.prodi, discussion.kelas);
     if (discussion.authorId !== user.id && !isPrivileged) {
       return NextResponse.json({ error: "Akses ditolak" }, { status: 403 });
     }

@@ -9,6 +9,8 @@ export type NotificationType =
   | "DISCUSSION_REPLY"
   | "VAULT_APPROVED"
   | "VAULT_REJECTED"
+  | "NEW_TASK"
+  | "DEADLINE_REMINDER"
   | "SYSTEM";
 
 export interface AppNotification {

@@ -1,4 +1,4 @@
-export const BRAND_COLOR = "#1a99e2" as const;
+export const BRAND_COLOR = "#1d4ed8" as const;
 
 export const APP_URL = (
   process.env.APP_URL ||
@@ -15,6 +15,6 @@ export const BOT_VERSION = "4.0.0" as const;
 
 export const APP_VERSION_LABEL = "TaskPanel v4.0" as const;
 
-export const FOOTER_TEXT = "FATISDA26 Assistant • v4.0" as const;
+export const FOOTER_TEXT = "FTSDUAENAM Assistant • v4.0" as const;
 
-export const AUTHOR_NAME = "FATISDA26 Assistant" as const;
+export const AUTHOR_NAME = "FTSDUAENAM Assistant" as const;

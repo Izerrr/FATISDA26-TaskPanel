@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { generateCourseCode } from "@/lib/course-code";
 import type { Kelas, Prodi } from "@prisma/client";
 
 /**
@@ -31,93 +32,89 @@ export async function resolveCourseId(courseIdInput: string | null | undefined, 
   // 2. Decode synthetic schedule IDs (e.g., "sched-Algoritma%20Pemrograman")
   let targetName = input;
   if (input.startsWith("sched-")) {
-    targetName = decodeURIComponent(input.replace(/^sched-/, "")).trim();
+    try {
+      targetName = decodeURIComponent(input.replace(/^sched-/, "")).trim();
+    } catch {
+      return null;
+    }
   }
 
+  targetName = targetName.slice(0, 120).trim();
   if (!targetName) {
     return null;
   }
 
-  // 3. Search for an existing course by name (case-insensitive) in target prodi
-  let existing = await prisma.course.findFirst({
+  // 3. Search for an existing course by name (case-insensitive) scoped to target prodi & class/global
+  const existing = await prisma.course.findFirst({
     where: {
       name: { equals: targetName, mode: "insensitive" },
       prodi: targetProdi,
+      OR: targetKelas ? [{ kelas: targetKelas }, { kelas: null }] : [{ kelas: null }],
     },
+    orderBy: [{ kelas: "desc" }],
   });
-
-  // 4. Fallback search across any prodi if not found in current prodi
-  if (!existing) {
-    existing = await prisma.course.findFirst({
-      where: {
-        name: { equals: targetName, mode: "insensitive" },
-      },
-    });
-  }
 
   if (existing) {
     return existing.id;
   }
 
-  // 5. Generate a unique, readable course code based on the course name
-  // e.g., "Algoritma Pemrograman" -> "AP", "Fisika Dasar" -> "FD", "Kalkulus" -> "KAL"
-  const words = targetName
-    .replace(/[^a-zA-Z0-9\s]/g, "")
-    .split(/\s+/)
-    .filter(Boolean);
-
-  let baseCode = "";
-  if (words.length > 1) {
-    baseCode = words
-      .map((w) => w[0]?.toUpperCase())
-      .join("")
-      .slice(0, 6);
-  } else if (words.length === 1) {
-    baseCode = words[0].slice(0, 4).toUpperCase();
-  }
-
-  if (!baseCode || baseCode.length < 2) {
-    baseCode = "MK";
-  }
-
-  // Ensure unique code for the given [prodi, kelas] composite key
-  let candidateCode = baseCode;
-  let suffix = 1;
-
-  while (true) {
-    const conflict = await prisma.course.findFirst({
-      where: {
-        code: candidateCode,
-        prodi: targetProdi,
-        kelas: targetKelas,
-      },
-    });
-
-    if (!conflict) {
-      break;
-    }
-
-    suffix++;
-    candidateCode = `${baseCode}${suffix}`;
-  }
+  // 4. Atomically find-or-create with unique readable code under a prodi-scoped lock
+  const baseCode = generateCourseCode(targetName);
 
   try {
-    const created = await prisma.course.create({
-      data: {
-        code: candidateCode,
-        name: targetName,
-        prodi: targetProdi,
-        kelas: targetKelas,
-      },
+    return await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`course-resolve:${targetProdi}:${targetKelas ?? "ALL"}:${targetName.toLowerCase()}`}))`;
+
+      const lockedExisting = await tx.course.findFirst({
+        where: {
+          name: { equals: targetName, mode: "insensitive" },
+          prodi: targetProdi,
+          OR: targetKelas ? [{ kelas: targetKelas }, { kelas: null }] : [{ kelas: null }],
+        },
+        orderBy: [{ kelas: "desc" }],
+      });
+      if (lockedExisting) {
+        return lockedExisting.id;
+      }
+
+      let candidateCode = baseCode;
+      let suffix = 1;
+
+      while (suffix <= 50) {
+        const conflict = await tx.course.findFirst({
+          where: {
+            code: candidateCode,
+            prodi: targetProdi,
+            kelas: targetKelas,
+          },
+          select: { id: true },
+        });
+
+        if (!conflict) {
+          break;
+        }
+
+        suffix++;
+        candidateCode = `${baseCode}${suffix}`;
+      }
+
+      const created = await tx.course.create({
+        data: {
+          code: candidateCode,
+          name: targetName,
+          prodi: targetProdi,
+          kelas: targetKelas,
+        },
+      });
+      return created.id;
     });
-    return created.id;
   } catch (err) {
     console.error("[resolveCourseId] Gagal membuat course baru:", err);
 
-    // Final attempt to find by name in case of concurrent insert
     const fallback = await prisma.course.findFirst({
       where: {
         name: { equals: targetName, mode: "insensitive" },
+        prodi: targetProdi,
       },
     });
 

@@ -1,6 +1,6 @@
-import https from "https";
 import { prisma } from "@/lib/prisma";
 import { getDynamicExamSource } from "@/lib/settings";
+import { buildGoogleSheetCsvExportUrl, fetchAllowedGoogleUrlText } from "@/lib/google-sheets-fetch";
 import type { Prodi } from "@/types";
 import { parseExamCsv } from "./parse-exam";
 import { DEFAULT_EXAM_SOURCES } from "./constants";
@@ -19,29 +19,14 @@ export interface SyncExamResult {
   syncedAt: Date;
 }
 
-export function fetchGoogleSheetCsv(url: string, maxRedirects = 5): Promise<string> {
-  return new Promise((resolve, reject) => {
-    if (maxRedirects <= 0) {
-      return reject(new Error("Terlalu banyak redirect saat mengambil Google Sheets."));
-    }
-
-    https
-      .get(url, (res) => {
-        if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-          return resolve(fetchGoogleSheetCsv(res.headers.location, maxRedirects - 1));
-        }
-
-        if (res.statusCode && res.statusCode !== 200) {
-          return reject(new Error(`Gagal mengunduh spreadsheet. Status code: ${res.statusCode}`));
-        }
-
-        let data = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => resolve(data));
-      })
-      .on("error", (err) => reject(err));
+export async function fetchGoogleSheetCsv(url: string): Promise<string> {
+  const response = await fetchAllowedGoogleUrlText(url, {
+    Accept: "text/csv,text/plain,*/*",
   });
+  if (!response.ok) {
+    throw new Error(`Gagal mengunduh spreadsheet. Status code: ${response.status}`);
+  }
+  return response.text;
 }
 
 export async function syncExamSchedule(options: SyncExamOptions = {}): Promise<SyncExamResult> {
@@ -51,20 +36,16 @@ export async function syncExamSchedule(options: SyncExamOptions = {}): Promise<S
   // Find source configuration (dynamic DB setting -> static default)
   const dynamicSource = await getDynamicExamSource(prodi, examType);
   const defaultSource = DEFAULT_EXAM_SOURCES.find((s) => s.prodi === prodi && s.type === examType);
-  const spreadsheetId =
-    options.spreadsheetId ||
-    dynamicSource?.spreadsheetId ||
-    defaultSource?.spreadsheetId ||
-    "1zLsq5rA_s5no2oMH_hhyek1XA_f-0Mpc";
-  const gid =
-    options.gid ||
-    dynamicSource?.gid ||
-    defaultSource?.gid ||
-    "524464654";
+  const spreadsheetId = options.spreadsheetId || dynamicSource?.spreadsheetId || defaultSource?.spreadsheetId;
+  const gid = options.gid || dynamicSource?.gid || defaultSource?.gid || "0";
 
-  const exportUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&gid=${gid}`;
+  if (!spreadsheetId) {
+    throw new Error(`Sumber spreadsheet jadwal ${examType} untuk prodi ${prodi} belum dikonfigurasi.`);
+  }
 
-  console.log(`[ExamSync] Fetching ${examType} schedule from: ${exportUrl}`);
+  const exportUrl = buildGoogleSheetCsvExportUrl(spreadsheetId, gid);
+
+  console.log(`[ExamSync] Fetching ${examType} schedule for ${prodi}`);
   const csvContent = await fetchGoogleSheetCsv(exportUrl);
 
   const records = parseExamCsv(csvContent, prodi, examType);
@@ -76,8 +57,10 @@ export async function syncExamSchedule(options: SyncExamOptions = {}): Promise<S
 
   const syncedAt = new Date();
 
-  // Database transaction: wipe old records for (prodi, type) and insert new ones
+  // Database transaction with advisory lock: wipe old records for (prodi, type) and insert new ones
   await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`exam:${prodi}:${examType}`}))`;
+
     await tx.examSchedule.deleteMany({
       where: {
         prodi,

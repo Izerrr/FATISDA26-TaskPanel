@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { prisma } from "@/lib/prisma";
 import { signLinkIntent } from "@/lib/link-token";
 import { getAuthSecret } from "@/lib/auth-secret";
 
@@ -19,7 +20,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized. Sesi login aktif diperlukan untuk menautkan akun." }, { status: 401 });
     }
 
-    const signedToken = signLinkIntent(userId, secret);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!user) {
+      return NextResponse.json({ error: "Akun tidak ditemukan" }, { status: 404 });
+    }
+
+    const signedToken = signLinkIntent(user.id, secret);
 
     const response = NextResponse.json({ success: true });
 

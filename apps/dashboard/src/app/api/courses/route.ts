@@ -4,7 +4,9 @@ import { Prodi, Kelas } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/discord";
 import { matchesAgamaFilter } from "@/lib/schedule/constants";
+import { generateCourseCode } from "@/lib/course-code";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { hasSuperManagerRole } from "@/lib/task-access";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +56,11 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const semesterParam = searchParams.get("semester");
-    const targetSemester = semesterParam ? parseInt(semesterParam, 10) : (user.semester ?? 1);
+    const parsedSemester = semesterParam ? parseInt(semesterParam, 10) : NaN;
+    const targetSemester =
+      Number.isInteger(parsedSemester) && parsedSemester >= 1 && parsedSemester <= 8
+        ? parsedSemester
+        : (user.semester ?? 1);
 
     const targetProdi = user.prodi ?? "INFORMATIKA";
     const targetKelas = user.kelas;
@@ -112,7 +118,6 @@ export async function GET(req: NextRequest) {
 
     // Buat map agar unik per nama mata kuliah
     const combinedCourses = [...dbCourses];
-    const existingNames = new Set(dbCourses.map((c) => c.name.toLowerCase().trim()));
 
     for (const schedule of activeSchedules) {
       const normName = schedule.courseName.toLowerCase().trim();
@@ -131,10 +136,9 @@ export async function GET(req: NextRequest) {
           });
         }
       } else {
-        existingNames.add(normName);
         combinedCourses.push({
           id: schedule.courseId ?? `sched-${encodeURIComponent(schedule.courseName)}`,
-          code: "MK",
+          code: generateCourseCode(schedule.courseName),
           name: schedule.courseName,
           prodi: user.prodi ?? ("INFORMATIKA" as Prodi),
           kelas: user.kelas ?? null,
@@ -171,17 +175,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Belum masuk" }, { status: 401 });
     }
 
-    const isAdmin = user.roles.includes("ADMIN" as never);
+    const isAdmin = hasSuperManagerRole(user.roles);
 
     if (!isAdmin) {
       return NextResponse.json({ error: "Hanya administrator yang dapat menambahkan mata kuliah" }, { status: 403 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
 
-    const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+    const code = typeof body.code === "string" ? body.code.trim().toUpperCase().slice(0, 24) : "";
 
-    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
 
     const prodi = body.prodi;
     const kelas = body.kelas === null || body.kelas === undefined || body.kelas === "" ? null : body.kelas;
@@ -202,14 +209,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Kelas tidak valid" }, { status: 400 });
     }
 
-    const existingCourse = await prisma.course.findUnique({
+    const existingCourse = await prisma.course.findFirst({
       where: {
-        code_prodi_kelas: {
-          code,
-          prodi,
-          kelas,
-        },
+        code,
+        prodi,
+        kelas,
       },
+      select: { id: true },
     });
 
     if (existingCourse) {
@@ -236,7 +242,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : "Gagal menambahkan mata kuliah",
+        error: "Gagal menambahkan mata kuliah",
       },
       { status: 500 },
     );

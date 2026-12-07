@@ -1,4 +1,4 @@
-import { sanitizeVaultExtraLinks, type SanitizedVaultExtraLink } from "./url-safety";
+import { normalizeSafeHttpUrl, sanitizeVaultExtraLinks, type SanitizedVaultExtraLink } from "./url-safety";
 
 export const VAULT_SUGGESTION_TYPES = ["DRIVE", "MODUL", "SILABUS", "OTHER"] as const;
 export type VaultSuggestionType = (typeof VAULT_SUGGESTION_TYPES)[number];
@@ -47,7 +47,10 @@ export function applySuggestionToVaultLinks(
   let silabusUrl = existing?.silabusUrl ?? null;
   const extraLinks: SanitizedVaultExtraLink[] = sanitizeVaultExtraLinks(existing?.extraLinks);
 
-  const normalizedUrl = suggestion.url.trim();
+  const normalizedUrl = normalizeSafeHttpUrl(suggestion.url);
+  if (!normalizedUrl) {
+    throw new Error("URL saran materi tidak valid");
+  }
   const alreadyPresent =
     driveUrl === normalizedUrl ||
     modulUrl === normalizedUrl ||

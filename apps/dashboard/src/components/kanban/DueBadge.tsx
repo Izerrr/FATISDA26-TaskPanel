@@ -43,7 +43,7 @@ export function DueBadge({ dueDate }: Props) {
 
   return (
     <div
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors shadow-2xs ${config.className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors shadow-sm ${config.className}`}
       title={dueDate ? formatDueDate(dueDate) : undefined}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" />

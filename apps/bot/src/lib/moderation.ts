@@ -49,4 +49,50 @@ export async function resolveTargetMember(
   return null;
 }
 
+/**
+ * Verifies role hierarchy safety before a moderator acts on a target GuildMember.
+ * Prevents self-targeting, acting on the guild owner, acting on peers/superiors,
+ * or acting on members above the bot's own highest role.
+ */
+export async function assertModeratorHierarchy(
+  context: CommandContext,
+  targetMember: GuildMember,
+): Promise<boolean> {
+  const guild = context.guild;
+  const actorMember = context.member as GuildMember | null;
+  if (!guild || !actorMember) return false;
+
+  if (targetMember.id === actorMember.id) {
+    await reply(context, { content: "❌ Kamu tidak bisa menargetkan diri sendiri.", ephemeral: true });
+    return false;
+  }
+
+  if (targetMember.id === guild.ownerId) {
+    await reply(context, { content: "❌ Tidak bisa melakukan tindakan moderasi pada pemilik server.", ephemeral: true });
+    return false;
+  }
+
+  if (
+    actorMember.id !== guild.ownerId &&
+    targetMember.roles.highest.position >= actorMember.roles.highest.position
+  ) {
+    await reply(context, {
+      content: "❌ Role member tersebut lebih tinggi atau sejajar dengan role kamu.",
+      ephemeral: true,
+    });
+    return false;
+  }
+
+  const botMember = guild.members.me;
+  if (botMember && targetMember.roles.highest.position >= botMember.roles.highest.position) {
+    await reply(context, {
+      content: "❌ Posisi role bot tidak cukup tinggi untuk menindak member tersebut.",
+      ephemeral: true,
+    });
+    return false;
+  }
+
+  return true;
+}
+
 export { PermissionsBitField };

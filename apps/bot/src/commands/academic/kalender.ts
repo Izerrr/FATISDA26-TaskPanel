@@ -22,8 +22,15 @@ const command: Command = {
     ),
 
   async run(_client, context) {
+    if (!isSlash(context)) {
+      await reply(context, {
+        content: "🔒 Demi keamanan tautan `.ics` pribadimu, gunakan slash command `/kalender` (bukan prefix).",
+      });
+      return;
+    }
+
     const author = getAuthor(context);
-    const shouldRegenerate = isSlash(context) ? Boolean(context.options.getBoolean("regenerate")) : false;
+    const shouldRegenerate = Boolean(context.options.getBoolean("regenerate"));
 
     await deferReply(context, true);
 

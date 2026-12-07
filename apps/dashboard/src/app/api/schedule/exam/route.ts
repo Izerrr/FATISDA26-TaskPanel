@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { Kelas, Prodi } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import type { Kelas, Prodi } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+const VALID_PRODIS = new Set<string>(Object.values(Prodi));
+const VALID_KELAS = new Set<string>(Object.values(Kelas));
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,9 +26,17 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const typeParam = searchParams.get("type")?.toUpperCase() === "UAS" ? "UAS" : "UTS";
-    const prodiParam = (searchParams.get("prodi") as Prodi) || user?.prodi || "INFORMATIKA";
+    const rawProdiParam = searchParams.get("prodi")?.trim() || null;
+    if (rawProdiParam && !VALID_PRODIS.has(rawProdiParam)) {
+      return NextResponse.json({ success: false, error: "Program studi tidak valid." }, { status: 400 });
+    }
+    const prodiParam: Prodi = (rawProdiParam as Prodi | null) || user?.prodi || "INFORMATIKA";
+
     const semesterParam = searchParams.get("semester");
-    const rawKelasParam = searchParams.get("kelas");
+    const rawKelasParam = searchParams.get("kelas")?.trim() || null;
+    if (rawKelasParam && rawKelasParam !== "all" && !VALID_KELAS.has(rawKelasParam)) {
+      return NextResponse.json({ success: false, error: "Kelas tidak valid." }, { status: 400 });
+    }
     const kelasParam = rawKelasParam && rawKelasParam !== "all" ? (rawKelasParam as Kelas) : null;
     const agamaParam = searchParams.get("agama");
 
@@ -41,7 +52,7 @@ export async function GET(request: NextRequest) {
 
     if (semesterParam && semesterParam !== "all") {
       const parsedSem = parseInt(semesterParam, 10);
-      if (!isNaN(parsedSem)) {
+      if (Number.isInteger(parsedSem) && parsedSem >= 1 && parsedSem <= 8) {
         whereClause.semester = parsedSem;
       }
     }
@@ -103,7 +114,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal memuat jadwal ujian.",
+        error: "Gagal memuat jadwal ujian.",
       },
       { status: 500 },
     );

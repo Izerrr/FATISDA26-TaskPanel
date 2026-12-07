@@ -150,7 +150,7 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
           type="button"
           onClick={handleSync}
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-700 active:scale-95 disabled:opacity-50 transition"
+          className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 active:scale-95 disabled:opacity-50 transition"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isSubmitting ? "animate-spin" : ""}`} />
           <span>{isSubmitting ? "Menyinkronkan..." : `Sinkronkan Jadwal ${examType} Sekarang`}</span>

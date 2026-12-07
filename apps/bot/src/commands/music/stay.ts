@@ -1,18 +1,21 @@
 import { joinVoiceChannel } from "@discordjs/voice";
-import { GuildMember, SlashCommandBuilder } from "discord.js";
+import { GuildMember, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { deferReply, reply } from "../../lib/context.js";
 import { resolveConfiguredChannelId } from "../../lib/channels.js";
+import { requirePermissions } from "../../lib/moderation.js";
 
 const command: Command = {
   name: "stay",
   category: "utility",
-  description: "Membuat bot masuk dan standby di Voice Channel secara permanen",
+  description: "Membuat bot masuk dan standby di Voice Channel secara permanen (Admin)",
   data: new SlashCommandBuilder()
     .setName("stay")
-    .setDescription("Membuat bot masuk dan standby di Voice Channel secara permanen"),
+    .setDescription("Membuat bot masuk dan standby di Voice Channel secara permanen (Admin)")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
-  async run(_client, context) {
+  async run(client, context) {
+    if (!(await requirePermissions(context, PermissionFlagsBits.ManageGuild))) return;
     const guild = context.guild;
     const member = context.member as GuildMember | null;
     if (!guild) return;
@@ -36,6 +39,14 @@ const command: Command = {
     if (!voiceChannel || !voiceChannel.isVoiceBased()) {
       await reply(context, {
         content: `❌ Channel ID \`${targetVoiceId}\` tidak ditemukan atau bukan Voice Channel.`,
+        ephemeral: true,
+      });
+      return;
+    }
+
+    if (client.user && !voiceChannel.permissionsFor(client.user)?.has(PermissionFlagsBits.Connect)) {
+      await reply(context, {
+        content: "❌ Bot tidak memiliki izin Connect di Voice Channel tersebut.",
         ephemeral: true,
       });
       return;

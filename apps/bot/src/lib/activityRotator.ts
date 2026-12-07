@@ -16,11 +16,11 @@ export const ACTIVITIES: ActivityItem[] = [
     type: ActivityType.Playing,
   },
   {
-    name: "Jadwal & Tugas FATISDA '26",
+    name: "Jadwal & Tugas FTSDUAENAM",
     type: ActivityType.Watching,
   },
   {
-    name: "Diskusi Mahasiswa FATISDA",
+    name: "Diskusi Mahasiswa FTSDUAENAM",
     type: ActivityType.Listening,
   },
   {
@@ -28,7 +28,7 @@ export const ACTIVITIES: ActivityItem[] = [
     type: ActivityType.Playing,
   },
   {
-    name: "IPK 4.0 FATISDA UNS 2026 🎓",
+    name: "IPK 4.0 FTSDUAENAM UNS 🎓",
     type: ActivityType.Competing,
   },
   {

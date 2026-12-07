@@ -16,20 +16,20 @@ export async function GET(req: NextRequest) {
     }
 
     try {
-      let record = await prisma.calendarFeedToken.findUnique({
+      const userExists = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!userExists) {
+        return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+      }
+
+      const record = await prisma.calendarFeedToken.upsert({
         where: { userId },
+        create: {
+          userId,
+          token: generateCalendarFeedToken(),
+        },
+        update: {},
         select: { token: true, updatedAt: true },
       });
-
-      if (!record) {
-        record = await prisma.calendarFeedToken.create({
-          data: {
-            userId,
-            token: generateCalendarFeedToken(),
-          },
-          select: { token: true, updatedAt: true },
-        });
-      }
 
       return NextResponse.json({
         token: record.token,
@@ -63,6 +63,11 @@ export async function POST(req: NextRequest) {
 
     const nextToken = generateCalendarFeedToken();
     try {
+      const userExists = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!userExists) {
+        return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+      }
+
       const record = await prisma.calendarFeedToken.upsert({
         where: { userId },
         create: {

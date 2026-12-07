@@ -7,11 +7,13 @@ import {
   StringSelectMenuBuilder,
   type MessageActionRowComponentBuilder,
 } from "discord.js";
-import { Command, Kelas, TaskStatus } from "../../types.js";
+import { Prisma } from "@prisma/client";
+import { Command, Kelas, Prodi, TaskStatus } from "../../types.js";
 import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { isMissingTableError, prisma } from "../../lib/prisma.js";
 import { findBotUser } from "../../lib/academic.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 
 const VALID_STATUSES: TaskStatus[] = ["TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
 
@@ -69,40 +71,61 @@ const command: Command = {
     const selectedStatus = isSlash(context) ? (context.options.getString("status") ?? "ACTIVE") : "ACTIVE";
     const selectedScope = isSlash(context) ? (context.options.getString("scope") ?? "ALL") : "ALL";
 
-    await deferReply(context);
+    const isPrivateView = selectedScope !== "CLASS";
+    await deferReply(context, isPrivateView);
 
     try {
       const dbUser = await findBotUser(authorId);
       const userId = dbUser?.id ?? authorId;
+      const canAccessClassTasks = Boolean(dbUser) || isAuthorizedGuild(context.guildId);
 
       if (!selectedKelas && dbUser?.kelas) {
         selectedKelas = dbUser.kelas;
       }
 
-      const classFilter: any = { scope: "CLASS" };
+      const classAndParts: Prisma.TaskWhereInput[] = [];
+      if (dbUser?.prodi) {
+        classAndParts.push({ OR: [{ prodi: dbUser.prodi as Prodi }, { prodi: null }] });
+      }
       if (selectedKelas && ["A", "B", "C", "D", "E"].includes(selectedKelas)) {
-        classFilter.OR = [{ kelas: selectedKelas as Kelas }, { kelas: null }];
+        classAndParts.push({ OR: [{ kelas: selectedKelas as Kelas }, { kelas: null }] });
       }
 
-      const personalFilter: any = {
+      const classFilter: Prisma.TaskWhereInput | null = canAccessClassTasks
+        ? {
+            scope: "CLASS",
+            ...(classAndParts.length > 0 ? { AND: classAndParts } : {}),
+          }
+        : null;
+
+      const personalFilter: Prisma.TaskWhereInput = {
         scope: "PERSONAL",
         OR: [{ createdById: userId }, { assignedTo: userId }],
       };
 
-      const groupFilter: any = {
+      const groupFilter: Prisma.TaskWhereInput = {
         scope: "GROUP",
         OR: [{ createdById: userId }, { members: { some: { userId } } }],
       };
 
-      const whereClause: any = {};
+      let whereClause: Prisma.TaskWhereInput = {};
       if (selectedScope === "CLASS") {
-        Object.assign(whereClause, classFilter);
+        if (!classFilter) {
+          await reply(context, {
+            content: "❌ Tugas kelas hanya dapat diakses oleh mahasiswa FTSDUAENAM yang sudah terhubung.",
+            ephemeral: true,
+          });
+          return;
+        }
+        whereClause = classFilter;
       } else if (selectedScope === "GROUP") {
-        Object.assign(whereClause, groupFilter);
+        whereClause = groupFilter;
       } else if (selectedScope === "PERSONAL") {
-        Object.assign(whereClause, personalFilter);
+        whereClause = personalFilter;
       } else {
-        whereClause.OR = [classFilter, groupFilter, personalFilter];
+        whereClause = {
+          OR: [...(classFilter ? [classFilter] : []), groupFilter, personalFilter],
+        };
       }
 
       type BotTaskRow = {
@@ -133,7 +156,7 @@ const command: Command = {
                 : {}),
             },
             orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
-            take: 60,
+            take: 250,
           });
         } catch (err) {
           if (includeExtras && isMissingTableError(err)) {

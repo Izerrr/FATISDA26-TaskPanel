@@ -20,7 +20,7 @@ const command: Command = {
   name: "dosen",
   aliases: ["lecturer", "pengajar"],
   category: "academic",
-  description: "Cari jadwal mengajar dosen dan mata kuliah yang diampu di FATISDA",
+  description: "Cari jadwal mengajar dosen dan mata kuliah yang diampu di FTSDUAENAM",
   data: new SlashCommandBuilder()
     .setName("dosen")
     .setDescription("Cari jadwal mengajar dosen dan daftar mata kuliah di TaskPanel")

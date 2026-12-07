@@ -11,6 +11,7 @@ import { useGuild } from "@/components/providers/GuildProvider";
 import { useCourses } from "@/hooks/useCourses";
 import { useRole } from "@/hooks/useRole";
 import { useTasks } from "@/hooks/useTasks";
+import { formatCourseCode } from "@/lib/course-code";
 import type { Task, TaskScope, TaskStatus } from "@/types";
 
 const TaskNotificationTestModal = dynamic(
@@ -283,7 +284,7 @@ function TasksPageContent() {
                 <option value="ALL">Semua Mata Kuliah</option>
                 {courses.map((course) => (
                   <option key={course.id} value={course.id}>
-                    {course.code} · {course.name}
+                    {formatCourseCode(course.code, course.name)} · {course.name}
                   </option>
                 ))}
               </select>
@@ -293,7 +294,7 @@ function TasksPageContent() {
                 onClick={() => setOnlyMyTasks(!onlyMyTasks)}
                 className={`inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-bold transition lg:w-auto ${
                   onlyMyTasks
-                    ? "bg-blue-600 text-white shadow-xs dark:bg-sky-600"
+                    ? "bg-blue-600 text-white shadow-sm dark:bg-sky-600"
                     : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 }`}
               >

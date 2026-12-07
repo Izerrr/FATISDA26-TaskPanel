@@ -107,12 +107,12 @@ export function buildCalendarFeedIcs({
   const untilDate = wibDate(nowParts.year, nowParts.month + 4, nowParts.day, 23, 59);
   const untilStamp = formatUtcStamp(untilDate);
   const prodiLabel = (prodi || "INFORMATIKA").replace(/_/g, " ");
-  const calName = kelas ? `FATISDA 2026 - ${prodiLabel} (${kelas})` : `FATISDA 2026 - ${prodiLabel}`;
+  const calName = kelas ? `FTSDUAENAM - ${prodiLabel} (${kelas})` : `FTSDUAENAM - ${prodiLabel}`;
 
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//FATISDA 2026//TaskPanel Live Feed v4.1//ID",
+    "PRODID:-//FTSDUAENAM//TaskPanel Live Feed v4.1//ID",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeIcsText(calName)}`,
@@ -142,7 +142,7 @@ export function buildCalendarFeedIcs({
     const descParts = [
       sched.lecturer ? `Dosen: ${sched.lecturer}` : null,
       sched.room ? `Ruang: ${sched.room}` : null,
-      "Disinkronkan otomatis dari FATISDA TaskPanel.",
+      "Disinkronkan otomatis dari FTSDUAENAM TaskPanel.",
     ].filter(Boolean);
 
     lines.push(
@@ -153,7 +153,7 @@ export function buildCalendarFeedIcs({
       `DTEND;TZID=Asia/Jakarta:${formatWibLocalStamp(end)}`,
       `RRULE:FREQ=WEEKLY;BYDAY=${dayCode};UNTIL=${untilStamp}`,
       `SUMMARY:${escapeIcsText(summary)}`,
-      `LOCATION:${escapeIcsText(sched.room || "Kampus FATISDA UNS")}`,
+      `LOCATION:${escapeIcsText(sched.room || "Kampus FTSDUAENAM UNS")}`,
       `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
       "STATUS:CONFIRMED",
       "END:VEVENT"
@@ -213,7 +213,7 @@ export function buildCalendarFeedIcs({
       `DTSTART;TZID=Asia/Jakarta:${formatWibLocalStamp(startDate)}`,
       `DTEND;TZID=Asia/Jakarta:${formatWibLocalStamp(endDate)}`,
       `SUMMARY:${escapeIcsText(`[${exam.type}] ${exam.courseName}`)}`,
-      `LOCATION:${escapeIcsText(exam.room || "Kampus FATISDA UNS")}`,
+      `LOCATION:${escapeIcsText(exam.room || "Kampus FTSDUAENAM UNS")}`,
       `DESCRIPTION:${escapeIcsText(`Jadwal Ujian ${exam.type} - ${exam.courseName}`)}`,
       "STATUS:CONFIRMED",
       "BEGIN:VALARM",

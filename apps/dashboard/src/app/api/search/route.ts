@@ -1,42 +1,74 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { Kelas, type Prisma, Prodi } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { hasSuperManagerRole } from "@/lib/task-access";
 
 export const dynamic = "force-dynamic";
+
+const VALID_PRODIS = new Set<string>(Object.values(Prodi));
+const VALID_KELAS = new Set<string>(Object.values(Kelas));
 
 export async function GET(req: NextRequest) {
   try {
     const token = await getToken({ req, secret: getAuthSecret() });
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     
-    const userId = token.userId ?? token.discordId;
+    const userId = (token.userId ?? token.discordId) as string | undefined;
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
-    const q = searchParams.get("q") || "";
-    const prodi = searchParams.get("prodi");
-    const kelas = searchParams.get("kelas");
+    const q = (searchParams.get("q") || "").trim().slice(0, 100);
+    const reqProdi = searchParams.get("prodi")?.trim() || null;
+    const reqKelas = searchParams.get("kelas")?.trim() || null;
 
     if (q.length < 2) {
       return NextResponse.json({ tasks: [], courses: [] });
     }
 
-    const userKey = userId as string;
-    const visibilityConditions: any[] = [
-      { scope: "PERSONAL", createdById: userKey },
-      { scope: "PERSONAL", assignedTo: userKey },
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, prodi: true, kelas: true, roles: true },
+    });
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const isSuperManager = hasSuperManagerRole(user.roles);
+    const prodi: Prodi | null =
+      isSuperManager && reqProdi && VALID_PRODIS.has(reqProdi) ? (reqProdi as Prodi) : user.prodi;
+    const kelas: Kelas | null =
+      isSuperManager && reqKelas && VALID_KELAS.has(reqKelas) ? (reqKelas as Kelas) : user.kelas;
+
+    const visibilityConditions: Prisma.TaskWhereInput[] = [
+      { scope: "PERSONAL", createdById: user.id },
+      { scope: "PERSONAL", assignedTo: user.id },
       {
         scope: "GROUP",
-        OR: [{ createdById: userKey }, { members: { some: { userId: userKey } } }],
+        OR: [{ createdById: user.id }, { members: { some: { userId: user.id } } }],
       },
     ];
 
-    if (prodi && kelas) {
-      visibilityConditions.push({ scope: "CLASS", prodi, kelas });
+    if (isSuperManager && (!reqProdi || !reqKelas)) {
+      visibilityConditions.push({
+        scope: "CLASS",
+        ...(prodi ? { OR: [{ prodi: null }, { prodi }] } : {}),
+        ...(kelas ? { kelas } : {}),
+      });
+    } else if (prodi && kelas) {
+      visibilityConditions.push({
+        scope: "CLASS",
+        AND: [
+          { OR: [{ prodi: null }, { prodi }] },
+          { OR: [{ kelas: null }, { kelas }] },
+        ],
+      });
+    } else {
+      visibilityConditions.push({ scope: "CLASS", prodi: null, kelas: null });
     }
 
-    const tasksWhere: any = {
+    const tasksWhere: Prisma.TaskWhereInput = {
       AND: [
         {
           OR: [
@@ -48,12 +80,16 @@ export async function GET(req: NextRequest) {
       ],
     };
 
-    const coursesWhere: any = {
-      OR: [
-        { name: { contains: q, mode: "insensitive" } },
-        { code: { contains: q, mode: "insensitive" } },
+    const coursesWhere: Prisma.CourseWhereInput = {
+      AND: [
+        {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { code: { contains: q, mode: "insensitive" } },
+          ],
+        },
+        ...(prodi ? [{ prodi }] : []),
       ],
-      ...(prodi ? { AND: [{ prodi }] } : {}),
     };
 
     const [tasks, courses] = await Promise.all([

@@ -6,6 +6,7 @@ import { BookOpen, CheckSquare, Loader2, Search as SearchIcon, X } from "lucide-
 import { useRouter } from "next/navigation";
 import { useRole } from "@/hooks/useRole";
 import type { Course, Task, TaskStatus } from "@/types";
+import { formatCourseCode } from "@/lib/course-code";
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
   TODO: "Todo",
@@ -184,7 +185,7 @@ export function GlobalSearch() {
                         {task.course?.code && (
                           <>
                             <span>•</span>
-                            <span className="font-semibold text-slate-600 dark:text-slate-300">{task.course.code}</span>
+                            <span className="font-semibold text-slate-600 dark:text-slate-300">{formatCourseCode(task.course.code, task.course.name)}</span>
                           </>
                         )}
                       </div>
@@ -210,7 +211,7 @@ export function GlobalSearch() {
                     <BookOpen className="h-4 w-4 shrink-0 text-emerald-500" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">{course.name}</p>
-                      <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">{course.code}</p>
+                      <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">{formatCourseCode(course.code, course.name)}</p>
                     </div>
                   </button>
                 </li>
@@ -271,7 +272,7 @@ export function GlobalSearch() {
             </button>
           ) : (
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5">
-              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shadow-2xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
+              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
                 {isMac ? "⌘K" : "Ctrl K"}
               </kbd>
             </div>

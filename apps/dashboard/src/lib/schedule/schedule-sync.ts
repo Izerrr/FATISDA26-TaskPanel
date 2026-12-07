@@ -74,6 +74,7 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
   );
 
   const syncedAt = new Date();
+  let insertedCount = 0;
 
   await prisma.$transaction(async (tx) => {
     /*
@@ -81,6 +82,10 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
      * Jadwal lama untuk prodi ini dibersihkan
      * sebelum data terbaru dimasukkan.
      */
+    if (databaseEntries.length === 0) {
+      throw new Error(`Hasil parsing jadwal ${prodi} kosong (0 entri); data jadwal lama dipertahankan.`);
+    }
+
     await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(hashtext(${prodi}))
     `;
@@ -91,18 +96,6 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
     });
 
     console.log("[SCHEDULE SYNC]", prodi, "raw:", rawEntries.length, "normalized:", normalizedEntries.length);
-
-    const seen = new Map<string, number>();
-
-    for (const entry of normalizedEntries) {
-      const key = [entry.prodi, entry.classCode, entry.semester, entry.day, entry.startTime, entry.endTime, entry.room, entry.courseName].join("|");
-
-      seen.set(key, (seen.get(key) ?? 0) + 1);
-    }
-
-    const duplicates = Array.from(seen.entries())
-      .filter(([, count]) => count > 1)
-      .map(([key, count]) => ({ key, count }));
 
     /*
      * Cari entitas Course yang sudah terdaftar untuk prodi ini
@@ -186,7 +179,21 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
       }
 
       // Deduplikasi sebelum insert agar tidak ada duplikasi record
-      const deduplicatedRecords = [];
+      const deduplicatedRecords: Array<{
+        prodi: Prodi;
+        kelas: Kelas;
+        semester: number;
+        courseName: string;
+        courseId: string | null;
+        day: number;
+        startTime: string;
+        endTime: string;
+        room: string | null;
+        lecturer: string | null;
+        rawClassCode: string | null;
+        markers: string[];
+        sourceSlots: number[];
+      }> = [];
       const insertSeen = new Set<string>();
 
       for (const record of recordsToInsert) {
@@ -198,9 +205,13 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
         }
       }
 
-      await tx.schedule.createMany({
-        data: deduplicatedRecords,
-      });
+      if (deduplicatedRecords.length > 0) {
+        await tx.schedule.createMany({
+          data: deduplicatedRecords,
+        });
+      }
+
+      insertedCount = deduplicatedRecords.length;
     }
 
     await tx.scheduleSync.upsert({
@@ -239,7 +250,7 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
     prodi,
     rawEntries: rawEntries.length,
     normalizedEntries: normalizedEntries.length,
-    insertedEntries: databaseEntries.length,
+    insertedEntries: insertedCount,
     syncedAt,
   };
 }

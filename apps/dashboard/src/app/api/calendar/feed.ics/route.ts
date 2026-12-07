@@ -77,32 +77,33 @@ export async function GET(req: NextRequest) {
     }
 
     const user = feedRecord.user;
-    const prodi: Prodi = user.prodi ?? "INFORMATIKA";
+    const prodi: Prodi | null = user.prodi ?? null;
     const kelas: Kelas | null = user.kelas ?? null;
     const semester: number = user.semester ?? 1;
 
-    // 1. Fetch class schedules matching user's prodi/kelas/semester
-    const scheduleWhere: { prodi: Prodi; semester: number; kelas?: Kelas } = {
-      prodi,
-      semester,
-    };
-    if (kelas) scheduleWhere.kelas = kelas;
-
-    const rawSchedules = await prisma.schedule.findMany({
-      where: scheduleWhere,
-      orderBy: [{ day: "asc" }, { startTime: "asc" }],
-      select: {
-        id: true,
-        courseName: true,
-        day: true,
-        startTime: true,
-        endTime: true,
-        room: true,
-        lecturer: true,
-        rawClassCode: true,
-        kelas: true,
-      },
-    });
+    // 1. Fetch class schedules only when both prodi and kelas are configured
+    const rawSchedules =
+      prodi && kelas
+        ? await prisma.schedule.findMany({
+            where: {
+              prodi,
+              semester,
+              kelas,
+            },
+            orderBy: [{ day: "asc" }, { startTime: "asc" }],
+            select: {
+              id: true,
+              courseName: true,
+              day: true,
+              startTime: true,
+              endTime: true,
+              room: true,
+              lecturer: true,
+              rawClassCode: true,
+              kelas: true,
+            },
+          })
+        : [];
 
     const filteredSchedules = rawSchedules.filter((s) => matchesAgamaFilter(s.courseName, agamaParam));
     const uniqueSchedulesMap = new Map<string, (typeof filteredSchedules)[number]>();
@@ -115,13 +116,10 @@ export async function GET(req: NextRequest) {
     const schedules = Array.from(uniqueSchedulesMap.values());
 
     // 2. Fetch accessible tasks with dueDate
-    const classConditions: Array<{ OR: Array<{ prodi?: Prodi | null; kelas?: Kelas | null }> }> = [];
-    if (user.prodi) {
-      classConditions.push({ OR: [{ prodi: null }, { prodi: user.prodi }] });
-    }
-    if (user.kelas) {
-      classConditions.push({ OR: [{ kelas: null }, { kelas: user.kelas }] });
-    }
+    const classConditions = [
+      user.prodi ? { OR: [{ prodi: null }, { prodi: user.prodi }] } : { prodi: null },
+      user.kelas ? { OR: [{ kelas: null }, { kelas: user.kelas }] } : { kelas: null },
+    ];
 
     const rawTasks = await prisma.task.findMany({
       where: {
@@ -129,7 +127,7 @@ export async function GET(req: NextRequest) {
         OR: [
           {
             scope: "CLASS",
-            ...(classConditions.length > 0 ? { AND: classConditions } : {}),
+            AND: classConditions,
           },
           { scope: "PERSONAL", createdById: user.id },
           { scope: "PERSONAL", assignedTo: user.id },
@@ -168,29 +166,28 @@ export async function GET(req: NextRequest) {
       dueDate: t.dueDate,
     }));
 
-    // 3. Fetch exam schedules matching user's prodi/semester/kelas
-    const rawExams = await prisma.examSchedule.findMany({
-      where: {
-        prodi,
-        semester,
-        ...(kelas
-          ? {
+    // 3. Fetch exam schedules only when user's prodi & kelas are set
+    const rawExams =
+      prodi && kelas
+        ? await prisma.examSchedule.findMany({
+            where: {
+              prodi,
+              semester,
               OR: [{ kelas }, { courseName: { contains: "Agama", mode: "insensitive" } }],
-            }
-          : {}),
-      },
-      orderBy: [{ date: "asc" }, { startTime: "asc" }],
-      select: {
-        id: true,
-        type: true,
-        courseName: true,
-        date: true,
-        startTime: true,
-        endTime: true,
-        room: true,
-        kelas: true,
-      },
-    });
+            },
+            orderBy: [{ date: "asc" }, { startTime: "asc" }],
+            select: {
+              id: true,
+              type: true,
+              courseName: true,
+              date: true,
+              startTime: true,
+              endTime: true,
+              room: true,
+              kelas: true,
+            },
+          })
+        : [];
 
     const exams = rawExams.filter((e) => matchesExamAgamaFilter(e.courseName, e.kelas, agamaParam, kelas));
 
@@ -198,7 +195,7 @@ export async function GET(req: NextRequest) {
       schedules,
       tasks: openTasks,
       exams,
-      prodi,
+      prodi: prodi ?? "INFORMATIKA",
       kelas,
     });
 
@@ -206,7 +203,7 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
-        "Content-Disposition": 'inline; filename="fatisda-live.ics"',
+        "Content-Disposition": 'inline; filename="ftsd26-live.ics"',
         "Cache-Control": "private, max-age=300",
       },
     });

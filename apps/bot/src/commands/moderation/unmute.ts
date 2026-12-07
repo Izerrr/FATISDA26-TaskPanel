@@ -1,7 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { getAuthor, reply } from "../../lib/context.js";
-import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+import { assertModeratorHierarchy, requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 import { sendModLog } from "../../lib/modLog.js";
 
 const command: Command = {
@@ -24,6 +24,8 @@ const command: Command = {
       await reply(context, { content: "❌ Member tidak ditemukan.", ephemeral: true });
       return;
     }
+
+    if (!(await assertModeratorHierarchy(context, memberTarget))) return;
 
     if (!memberTarget.isCommunicationDisabled()) {
       await reply(context, { content: `ℹ️ **${memberTarget.user.username}** sedang tidak dalam status mute/timeout.`, ephemeral: true });

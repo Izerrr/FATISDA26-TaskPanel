@@ -31,7 +31,9 @@ const command: Command = {
       return;
     }
 
-    const reason = (isSlash(context) ? context.options.getString("reason") : args[1] ? args.slice(1).join(" ") : null) ?? "no reason";
+    const reason = (
+      (isSlash(context) ? context.options.getString("reason") : args[1] ? args.slice(1).join(" ") : null) ?? "no reason"
+    ).slice(0, 500);
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
@@ -39,7 +41,7 @@ const command: Command = {
       .setFooter({ text: `${FOOTER_TEXT} | Command requested by: ${author.tag}`, iconURL: FOOTER_ICON })
       .setTimestamp();
 
-    if (timeInput === "off") {
+    if (timeInput.trim().toLowerCase() === "off") {
       if (channel.rateLimitPerUser === 0) {
         await reply(context, { content: "Slowmode is already off.", ephemeral: true });
         return;
@@ -52,13 +54,13 @@ const command: Command = {
     }
 
     const msVal = ms(timeInput as Parameters<typeof ms>[0]);
-    const time = (typeof msVal === "number" ? msVal : 0) / 1000;
-    if (Number.isNaN(time)) {
+    if (typeof msVal !== "number" || !Number.isFinite(msVal)) {
       await reply(context, { content: "Not a valid time! Try `10s`, `1m`, `1h`", ephemeral: true });
       return;
     }
-    if (time >= 21600) {
-      await reply(context, { content: "Slowmode limit too high. Max is 6 hours.", ephemeral: true });
+    const time = Math.round(msVal / 1000);
+    if (time < 1 || time > 21600) {
+      await reply(context, { content: "Slowmode harus antara 1 detik sampai 6 jam (`1s` – `6h`).", ephemeral: true });
       return;
     }
     if (channel.rateLimitPerUser === time) {

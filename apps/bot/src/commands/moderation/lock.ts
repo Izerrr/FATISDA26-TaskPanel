@@ -1,6 +1,6 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { isSlash, reply } from "../../lib/context.js";
+import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
 
 const command: Command = {
@@ -19,32 +19,36 @@ const command: Command = {
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
 
-  async run(client, context, args) {
+  async run(_client, context, args) {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageChannels))) return;
 
     const guild = context.guild;
     if (!guild) return;
 
-    const statusInput = isSlash(context) ? context.options.getString("status") : args[0];
-    const channels = guild.channels.cache.filter((ch) => ch.type !== ChannelType.GuildCategory);
-
-    if (statusInput === "on") {
-      channels.forEach((ch) => {
-        if ("permissionOverwrites" in ch) {
-          ch.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: false }).catch(() => {});
-        }
-      });
-      await reply(context, { content: "🔒 Locked all channels." });
-    } else if (statusInput === "off") {
-      channels.forEach((ch) => {
-        if ("permissionOverwrites" in ch) {
-          ch.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: null }).catch(() => {});
-        }
-      });
-      await reply(context, { content: "🔓 Unlocked all channels." });
-    } else {
+    const statusInput = (isSlash(context) ? context.options.getString("status") : args[0])?.toLowerCase();
+    if (statusInput !== "on" && statusInput !== "off") {
       await reply(context, { content: "Usage: `/lock status:on` atau `/lock status:off` (`a!lock on|off`)", ephemeral: true });
+      return;
     }
+
+    await deferReply(context);
+
+    const channels = guild.channels.cache.filter(
+      (ch) => ch.type === ChannelType.GuildText || ch.type === ChannelType.GuildAnnouncement || ch.type === ChannelType.GuildForum,
+    );
+    const sendMessagesValue = statusInput === "on" ? false : null;
+
+    await Promise.allSettled(
+      Array.from(channels.values()).map((ch) =>
+        "permissionOverwrites" in ch
+          ? ch.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: sendMessagesValue }).catch(() => {})
+          : Promise.resolve(),
+      ),
+    );
+
+    await reply(context, {
+      content: statusInput === "on" ? "🔒 Locked all channels." : "🔓 Unlocked all channels.",
+    });
   },
 };
 

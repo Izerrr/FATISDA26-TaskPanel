@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarClock, CheckCircle2, CheckSquare, Clock3, GripVertical, MoreHorizontal, Pencil, Trash2, MessageSquare } from "lucide-react";
 
 import type { Task, TaskStatus } from "@/types";
+import { formatCourseCode } from "@/lib/course-code";
 import { formatDueDate, getUrgency } from "@/lib/due-date";
 import { KANBAN_COLUMNS, KANBAN_META } from "./types";
 
@@ -76,7 +77,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
             <h3 className="break-words text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug">{task.title}</h3>
             {task.course && (
               <p className="mt-1 truncate text-xs text-slate-400 dark:text-slate-500">
-                {task.course.code} · {task.course.name}
+                {formatCourseCode(task.course.code, task.course.name)} · {task.course.name}
               </p>
             )}
           </div>
@@ -94,7 +95,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
           ? "border-liquid-accent/40 dark:border-sky-500/40 bg-white/95 dark:bg-slate-900/95 shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-sky-500/30 backdrop-blur-md"
           : isJustMoved
             ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/20 dark:bg-emerald-950/20 ring-2 ring-emerald-400/80 shadow-md"
-            : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md hover:-translate-y-0.5"
+            : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md hover:-translate-y-0.5"
       }`}
     >
       <div className="flex items-start justify-between gap-2.5">
@@ -108,7 +109,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
 
             {task.course && (
               <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
-                {task.course.code} · {task.course.name}
+                {formatCourseCode(task.course.code, task.course.name)} · {task.course.name}
               </p>
             )}
           </div>

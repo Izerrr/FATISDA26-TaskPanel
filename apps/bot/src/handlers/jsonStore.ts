@@ -6,9 +6,7 @@
 
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 
-const baseDir = __dirname;
 const DB_PATH = path.join(__dirname, "..", "data", "db.json");
 
 type JsonRecord = Record<string, unknown>;
@@ -31,7 +29,9 @@ function readAll(): JsonRecord {
 
 function writeAll(data: JsonRecord): void {
   ensureFile();
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+  const tmpPath = `${DB_PATH}.tmp.${process.pid}`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2));
+  fs.renameSync(tmpPath, DB_PATH);
 }
 
 export function get<T = unknown>(key: string): T | undefined {

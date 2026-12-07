@@ -3,6 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { Kelas, type Prisma, Prodi } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { ACCESSED_USER_WHERE } from "@/lib/analytics-filters";
 
 export const dynamic = "force-dynamic";
 
@@ -25,22 +26,29 @@ export async function GET(req: NextRequest) {
     const prodiParam = req.nextUrl.searchParams.get("prodi");
     const kelasParam = req.nextUrl.searchParams.get("kelas");
 
-    const where: Prisma.UserWhereInput = {};
+    if (q.length < 2) {
+      return NextResponse.json({ users: [] });
+    }
+
+    const where: Prisma.UserWhereInput = {
+      AND: [
+        ACCESSED_USER_WHERE,
+        {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { username: { contains: q, mode: "insensitive" } },
+            { discordUsername: { contains: q, mode: "insensitive" } },
+            { nim: { contains: q, mode: "insensitive" } },
+          ],
+        },
+      ],
+    };
 
     if (prodiParam && VALID_PRODI.includes(prodiParam)) {
       where.prodi = prodiParam as Prodi;
     }
     if (kelasParam && VALID_KELAS.includes(kelasParam)) {
       where.kelas = kelasParam as Kelas;
-    }
-
-    if (q.length > 0) {
-      where.OR = [
-        { name: { contains: q, mode: "insensitive" } },
-        { username: { contains: q, mode: "insensitive" } },
-        { discordUsername: { contains: q, mode: "insensitive" } },
-        { nim: { contains: q, mode: "insensitive" } },
-      ];
     }
 
     const users = await prisma.user.findMany({
@@ -50,7 +58,6 @@ export async function GET(req: NextRequest) {
         name: true,
         username: true,
         discordUsername: true,
-        nim: true,
         avatar: true,
         prodi: true,
         kelas: true,

@@ -6,9 +6,13 @@ import { useGuild } from "@/components/providers/GuildProvider";
 import { useGuilds } from "@/hooks/useGuilds";
 import { useRole } from "@/hooks/useRole";
 import { useCourses } from "@/hooks/useCourses";
+import { useBrowserNotifications } from "@/hooks/useBrowserNotifications";
 
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopNav } from "@/components/layout/TopNav";
+import { MobileNav } from "@/components/layout/MobileNav";
+
+const SIDEBAR_COLLAPSE_KEY = "taskpanel_sidebar_collapsed";
 
 interface DashboardFrameProps {
   children: React.ReactNode;
@@ -22,9 +26,30 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
   const { courses, isLoading: coursesLoading } = useCourses();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
 
   const defaultFallbackGuild = "1547427568599302287";
   const effectiveGuild = selectedGuild ?? guilds[0]?.id ?? defaultFallbackGuild;
+
+  useBrowserNotifications(Boolean(user), effectiveGuild);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "true") {
+        setDesktopCollapsed(true);
+      }
+    } catch {}
+  }, []);
+
+  function handleToggleDesktopCollapse() {
+    setDesktopCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(next));
+      } catch {}
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (guilds.length > 0) {
@@ -37,9 +62,9 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
 
   if (guildsLoading || coursesLoading) {
     return (
-      <div className="flex h-screen w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-slate-950">
+      <div className="flex h-screen w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-[#070B14]">
         {/* Skeleton Sidebar (Desktop) */}
-        <aside className="hidden h-full w-72 shrink-0 flex-col border-r border-liquid-border bg-white p-6 dark:border-slate-800 dark:bg-slate-900 md:flex">
+        <aside className="hidden h-full w-72 shrink-0 flex-col border-r border-liquid-border bg-white p-6 dark:border-slate-800/80 dark:bg-[#0E1525] md:flex">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
             <div className="space-y-1.5">
@@ -57,20 +82,20 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
 
         {/* Skeleton Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="flex h-16 shrink-0 items-center justify-between border-b border-liquid-border bg-white px-4 dark:border-slate-800 dark:bg-slate-900 md:px-6">
+          <header className="flex h-14 shrink-0 items-center justify-between border-b border-liquid-border bg-white px-4 dark:border-slate-800/80 dark:bg-[#0E1525] sm:h-16 md:px-6">
             <div className="h-4 w-32 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
             <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
           </header>
-          <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 sm:p-5 md:p-6">
-            <div className="mx-auto w-full max-w-[1500px] min-w-0 space-y-6">
+          <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 pb-20 sm:p-5 md:p-6 md:pb-6">
+            <div className="mx-auto w-full max-w-[1500px] min-w-0 space-y-5">
               <div className="h-8 w-48 max-w-full animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="h-28 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
-                <div className="h-28 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
-                <div className="h-28 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
-                <div className="h-28 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
               </div>
-              <div className="h-96 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
+              <div className="h-80 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
             </div>
           </main>
         </div>
@@ -79,24 +104,33 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
   }
 
   return (
-    <div className="flex h-screen w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-slate-950">
+    <div className="flex h-screen w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-[#070B14]">
       <Sidebar
         courses={courses}
         user={user}
         guildId={effectiveGuild}
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
+        desktopCollapsed={desktopCollapsed}
+        onToggleDesktopCollapse={handleToggleDesktopCollapse}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <TopNav onToggleMobileMenu={() => setMobileMenuOpen(true)} onNewTask={onNewTask} />
+        <TopNav
+          onToggleMobileMenu={() => setMobileMenuOpen(true)}
+          onNewTask={onNewTask}
+          desktopCollapsed={desktopCollapsed}
+          onToggleDesktopCollapse={handleToggleDesktopCollapse}
+        />
 
-        <main className="min-h-0 w-full max-w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 sm:p-5 md:p-6">
-          <div className="mx-auto w-full max-w-[1500px] min-w-0 space-y-5 sm:space-y-6">
+        <main className="min-h-0 w-full max-w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 pb-20 sm:p-5 md:p-6 md:pb-6">
+          <div className="mx-auto w-full max-w-[1500px] min-w-0 space-y-4 sm:space-y-5">
             {children}
           </div>
         </main>
       </div>
+
+      <MobileNav />
     </div>
   );
 }

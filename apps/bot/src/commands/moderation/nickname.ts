@@ -1,7 +1,7 @@
-import { GuildMember, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
-import { getStringArg, isSlash, reply } from "../../lib/context.js";
-import { requirePermissions } from "../../lib/moderation.js";
+import { getStringArg, reply } from "../../lib/context.js";
+import { assertModeratorHierarchy, requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 
 const command: Command = {
   name: "nickname",
@@ -12,27 +12,23 @@ const command: Command = {
     .setName("nickname")
     .setDescription("Mengubah nama panggilan (nickname) seorang member server")
     .addUserOption((option) => option.setName("target").setDescription("Member yang ingin diganti namanya").setRequired(true))
-    .addStringOption((option) => option.setName("name").setDescription("Nickname baru").setRequired(true))
+    .addStringOption((option) => option.setName("name").setDescription("Nickname baru (maks 32 karakter)").setMaxLength(32).setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageNicknames),
 
-  async run(client, context, args) {
+  async run(_client, context, args) {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageNicknames))) return;
 
-    const guild = context.guild;
-    if (!guild) return;
-
-    const targetMember: GuildMember | null | undefined = isSlash(context)
-      ? (context.options.getMember("target") as GuildMember | null)
-      : guild.members.cache.get(context.mentions.users.first()?.id ?? "") ?? guild.members.cache.get(args[0]);
-
+    const targetMember = await resolveTargetMember(context, args);
     if (!targetMember) {
       await reply(context, { content: "Please mention a user or provide a valid ID.", ephemeral: true });
       return;
     }
 
-    const newNick = getStringArg(context, args, "name", 1);
-    if (!newNick) {
-      await reply(context, { content: "Please provide a new nickname.", ephemeral: true });
+    if (!(await assertModeratorHierarchy(context, targetMember))) return;
+
+    const newNick = getStringArg(context, args, "name", 1)?.trim();
+    if (!newNick || newNick.length > 32) {
+      await reply(context, { content: "Nickname harus 1–32 karakter.", ephemeral: true });
       return;
     }
 

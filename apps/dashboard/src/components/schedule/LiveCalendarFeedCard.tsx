@@ -35,7 +35,7 @@ export function LiveCalendarFeedCard({ compact = false }: { compact?: boolean })
   }, []);
 
   const feedUrl = data?.feedPath
-    ? `${origin}${data.feedPath}${selectedAgama ? `&agama=${encodeURIComponent(selectedAgama)}` : ""}`
+    ? `${origin}${data.feedPath}${selectedAgama ? `${data.feedPath.includes("?") ? "&" : "?"}agama=${encodeURIComponent(selectedAgama)}` : ""}`
     : "";
 
   async function handleCopyUrl() {
@@ -75,7 +75,7 @@ export function LiveCalendarFeedCard({ compact = false }: { compact?: boolean })
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
             <Calendar className="h-4 w-4" />
           </div>
           <div>

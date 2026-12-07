@@ -36,7 +36,7 @@ const command: Command = {
   description: "Informasi versi V4.0, latensi DB, status channel/role, dan kesehatan sistem bot",
   data: new SlashCommandBuilder()
     .setName("botinfo")
-    .setDescription("Info teknis, statistik V4.0, dan cek kesehatan bot (/health)"),
+    .setDescription("Info teknis, statistik V4.0, dan cek kesehatan bot FTSDUAENAM (/health)"),
 
   async run(client: ExtendedClient, context) {
     await deferReply(context);
@@ -102,7 +102,7 @@ const command: Command = {
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setTitle(`ℹ️ Health & Bot Info — FATISDA26 v${BOT_VERSION}`)
+      .setTitle(`ℹ️ Health & Bot Info — FTSDUAENAM v${BOT_VERSION}`)
       .setColor(dbStatus.startsWith("🔴") ? 0xef4444 : BRAND_COLOR)
       .setThumbnail(client.user?.displayAvatarURL() ?? FOOTER_ICON)
       .addFields(

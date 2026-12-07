@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ExamReadinessChecklistKey, ExamReadinessItemState } from "@/lib/exam-readiness";
 
 const STORAGE_KEY = "fatisda_exam_readiness_v1";
@@ -28,13 +28,18 @@ function readStorage(): ReadinessMap {
 
 export function useExamReadiness() {
   const [map, setMap] = useState<ReadinessMap>({});
+  const mapRef = useRef<ReadinessMap>({});
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setMap(readStorage());
+    const initial = readStorage();
+    mapRef.current = initial;
+    setMap(initial);
 
     const handleSync = () => {
-      setMap(readStorage());
+      const latest = readStorage();
+      mapRef.current = latest;
+      setMap(latest);
     };
     window.addEventListener(EVENT_NAME, handleSync);
     window.addEventListener("storage", handleSync);
@@ -50,25 +55,26 @@ export function useExamReadiness() {
   );
 
   const toggleStep = useCallback((examId: string, step: ExamReadinessChecklistKey) => {
-    setMap((prev) => {
-      const current = prev[examId] ?? DEFAULT_STATE;
-      const next: ReadinessMap = {
-        ...prev,
-        [examId]: {
-          ...current,
-          [step]: !current[step],
-        },
-      };
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-          window.dispatchEvent(new Event(EVENT_NAME));
-        } catch {
-          // Ignore storage quota restrictions
-        }
+    const prev = mapRef.current;
+    const current = prev[examId] ?? DEFAULT_STATE;
+    const next: ReadinessMap = {
+      ...prev,
+      [examId]: {
+        ...current,
+        [step]: !current[step],
+      },
+    };
+    mapRef.current = next;
+    setMap(next);
+
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        window.dispatchEvent(new Event(EVENT_NAME));
+      } catch {
+        // Ignore storage quota restrictions
       }
-      return next;
-    });
+    }
   }, []);
 
   return {

@@ -14,6 +14,7 @@ interface StudySession {
 }
 
 const activeSessions = new Map<string, StudySession>();
+const MAX_STUDY_SESSIONS = 200;
 
 function clearStudySession(userId: string): boolean {
   const existing = activeSessions.get(userId);
@@ -85,25 +86,44 @@ const command: Command = {
 
     const focusMinutes = isSlash(context) ? (context.options.getInteger("fokus") ?? 25) : 25;
     const breakMinutes = isSlash(context) ? (context.options.getInteger("istirahat") ?? 5) : 5;
-    const topic = (isSlash(context) ? context.options.getString("topik")?.trim() : null) || "Belajar & Nugas FATISDA";
+    const topic = ((isSlash(context) ? context.options.getString("topik")?.trim() : null) || "Belajar & Nugas FTSDUAENAM").slice(0, 100);
 
     clearStudySession(author.id);
+
+    if (activeSessions.size >= MAX_STUDY_SESSIONS) {
+      await reply(context, {
+        content: "⏳ Antrean timer belajar sedang penuh. Coba lagi nanti.",
+        ephemeral: true,
+      });
+      return;
+    }
 
     const channel = context.channel;
     const endsAt = Date.now() + focusMinutes * 60_000;
 
     const timer = setTimeout(async () => {
       const breakEndsAt = Date.now() + breakMinutes * 60_000;
-      await sendChannel(channel, {
-        content: `☕ <@${author.id}> Sesi fokus **${focusMinutes} menit** (*${topic}*) selesai! Waktunya istirahat **${breakMinutes} menit** (berakhir <t:${Math.floor(breakEndsAt / 1000)}:R>).`,
-      }).catch(() => {});
+      if (channel?.isSendable()) {
+        await channel
+          .send({
+            content: `☕ <@${author.id}> Sesi fokus **${focusMinutes} menit** (*${topic}*) selesai! Waktunya istirahat **${breakMinutes} menit** (berakhir <t:${Math.floor(breakEndsAt / 1000)}:R>).`,
+            allowedMentions: { users: [author.id] },
+          })
+          .catch(() => {});
+      }
 
       const breakTimer = setTimeout(async () => {
         activeSessions.delete(author.id);
-        await sendChannel(channel, {
-          content: `🔔 <@${author.id}> Waktu istirahat selesai! Siap lanjut sesi fokus berikutnya dengan \`/belajar start\`?`,
-        }).catch(() => {});
+        if (channel?.isSendable()) {
+          await channel
+            .send({
+              content: `🔔 <@${author.id}> Waktu istirahat selesai! Siap lanjut sesi fokus berikutnya dengan \`/belajar start\`?`,
+              allowedMentions: { users: [author.id] },
+            })
+            .catch(() => {});
+        }
       }, breakMinutes * 60_000);
+      breakTimer.unref?.();
 
       activeSessions.set(author.id, {
         userId: author.id,
@@ -115,6 +135,7 @@ const command: Command = {
         timer: breakTimer,
       });
     }, focusMinutes * 60_000);
+    timer.unref?.();
 
     activeSessions.set(author.id, {
       userId: author.id,

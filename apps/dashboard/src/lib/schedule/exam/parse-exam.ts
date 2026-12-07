@@ -63,23 +63,39 @@ const DAY_NAME_TO_NUM: Record<string, number> = {
 };
 
 function parseIndonesianDate(dateStr: string): { date: Date; formattedStr: string } | null {
-  // e.g. "19 Okt 2026" or "13 Okt 2026" or "19-10-2026"
+  // e.g. "19 Okt 2026" or "13 Okt 2026"
   const clean = dateStr.trim();
   const match = clean.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
   if (!match) {
     return null;
   }
 
-  const day = match[1].padStart(2, "0");
+  const dayNum = parseInt(match[1], 10);
   const monthKey = match[2].slice(0, 3).toLowerCase();
-  const month = ID_MONTHS[monthKey] ?? "10";
-  const year = match[3];
+  const month = ID_MONTHS[monthKey];
+  if (!month) {
+    return null;
+  }
 
-  const iso = `${year}-${month}-${day}T00:00:00.000Z`;
-  const dateObj = new Date(iso);
+  const monthNum = parseInt(month, 10);
+  const yearNum = parseInt(match[3], 10);
+  if (Number.isNaN(yearNum) || yearNum < 2000 || yearNum > 2100) {
+    return null;
+  }
+
+  const dateObj = new Date(Date.UTC(yearNum, monthNum - 1, dayNum));
+  if (
+    Number.isNaN(dateObj.getTime()) ||
+    dateObj.getUTCFullYear() !== yearNum ||
+    dateObj.getUTCMonth() + 1 !== monthNum ||
+    dateObj.getUTCDate() !== dayNum
+  ) {
+    return null;
+  }
+
   return {
     date: dateObj,
-    formattedStr: `${match[1]} ${match[2]} ${year}`,
+    formattedStr: `${match[1]} ${match[2]} ${match[3]}`,
   };
 }
 
@@ -254,6 +270,7 @@ export function parseExamCsv(
   // 4. Merge contiguous slots for the same exam in the same room on the same day
   const groupedSlots = new Map<string, RawSlotEntry[]>();
   for (const entry of rawSlotEntries) {
+    if (Number.isNaN(entry.date.getTime())) continue;
     const key = `${entry.date.toISOString()}|${entry.room}|${entry.rawText}`;
     if (!groupedSlots.has(key)) {
       groupedSlots.set(key, []);

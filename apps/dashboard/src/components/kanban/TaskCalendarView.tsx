@@ -11,6 +11,7 @@ import {
   ListTodo,
 } from "lucide-react";
 import type { Task, TaskStatus } from "@/types";
+import { formatCourseCode } from "@/lib/course-code";
 import { formatWib, getWibParts, wibDate } from "@/lib/datetime";
 import { getUrgency } from "@/lib/due-date";
 
@@ -344,7 +345,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
                         )}
                         {task.course?.code && (
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold dark:bg-slate-800">
-                            {task.course.code}
+                            {formatCourseCode(task.course.code, task.course.name)}
                           </span>
                         )}
                       </div>

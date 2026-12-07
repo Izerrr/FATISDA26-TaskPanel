@@ -22,8 +22,15 @@ const command: Command = {
     ),
 
   async run(_client, context) {
+    if (!isSlash(context)) {
+      await reply(context, {
+        content: "🔒 Demi menjaga privasi notifikasi akunmu, gunakan slash command `/notifikasi` (bukan prefix).",
+      });
+      return;
+    }
+
     const author = getAuthor(context);
-    const dmChoice = isSlash(context) ? context.options.getString("dm") : null;
+    const dmChoice = context.options.getString("dm");
 
     await deferReply(context, true);
 

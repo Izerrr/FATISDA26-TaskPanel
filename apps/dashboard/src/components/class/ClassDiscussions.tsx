@@ -163,7 +163,7 @@ export function ClassDiscussions({
       seg.isMention ? (
         <span
           key={idx}
-          className="inline-block rounded bg-sky-100/80 dark:bg-sky-900/50 px-1 py-0.2 font-semibold text-sky-700 dark:text-sky-300"
+          className="inline-block rounded bg-sky-100/80 dark:bg-sky-900/50 px-1 py-0.5 font-semibold text-sky-700 dark:text-sky-300"
         >
           {seg.text}
         </span>
@@ -280,10 +280,10 @@ export function ClassDiscussions({
   return (
     <div className="space-y-6">
       {!hideHeaderBanner && (
-        <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-slate-800 bg-gradient-to-br from-white via-slate-50/50 to-blue-50/30 dark:from-slate-900 dark:via-slate-900/90 dark:to-sky-950/40 p-6 shadow-xs md:p-8">
+        <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-slate-800 bg-gradient-to-br from-white via-slate-50/50 to-blue-50/30 dark:from-slate-900 dark:via-slate-900/90 dark:to-sky-950/40 p-6 shadow-sm md:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-400 shadow-xs">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-400 shadow-sm">
                 <MessageSquare className="h-6 w-6" />
               </div>
 
@@ -297,7 +297,7 @@ export function ClassDiscussions({
                 </div>
 
                 <p className="mt-2 max-w-xl text-xs leading-relaxed text-liquid-text-secondary dark:text-slate-400 sm:text-sm">
-                  Pusat tanya jawab materi, kisi-kisi ujian, dan koordinasi belajar bersama per mata kuliah atau kelas di FATISDA 2026.
+                  Pusat tanya jawab materi, kisi-kisi ujian, dan koordinasi belajar bersama per mata kuliah atau kelas di FTSDUAENAM.
                 </p>
               </div>
             </div>
@@ -307,7 +307,7 @@ export function ClassDiscussions({
                 href="https://discord.com/channels/1547427568599302287"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2 text-xs font-semibold shadow-xs transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition"
               >
                 <span>Buka Server Discord</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export function ClassDiscussions({
 
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs transition hover:bg-slate-50 dark:hover:bg-slate-700"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Beranda</span>
@@ -327,7 +327,7 @@ export function ClassDiscussions({
         
       )}
       {hideHeaderBanner && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-400">
               <MessageSquare className="h-5 w-5" />
@@ -350,7 +350,7 @@ export function ClassDiscussions({
               href="https://discord.com/channels/1547427568599302287"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2 text-xs font-semibold shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition"
             >
               <span>Server Discord</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export function ClassDiscussions({
             type="button"
             onClick={() => setActiveTab("courses")}
             className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-all ${
-              activeTab === "courses" ? "bg-liquid-accent text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              activeTab === "courses" ? "bg-liquid-accent text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
@@ -375,7 +375,7 @@ export function ClassDiscussions({
             type="button"
             onClick={() => setActiveTab("announcements")}
             className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-all ${
-              activeTab === "announcements" ? "bg-liquid-accent text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              activeTab === "announcements" ? "bg-liquid-accent text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             <Pin className="h-3.5 w-3.5" />
@@ -386,7 +386,7 @@ export function ClassDiscussions({
             type="button"
             onClick={() => setActiveTab("discord")}
             className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-all ${
-              activeTab === "discord" ? "bg-liquid-accent text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              activeTab === "discord" ? "bg-liquid-accent text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             <Bot className="h-3.5 w-3.5" />
@@ -398,7 +398,7 @@ export function ClassDiscussions({
         {activeTab === "courses" && (
           <div className="grid gap-6 lg:grid-cols-4 items-start">
             {/* Left Column: Channels & Courses Picker */}
-            <div className="lg:col-span-1 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-3">
+            <div className="lg:col-span-1 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Saluran Diskusi</span>
                 <span className="text-[10px] font-semibold text-slate-400">{courses.length + 1} Saluran</span>
@@ -409,7 +409,7 @@ export function ClassDiscussions({
                 type="button"
                 onClick={() => setSelectedChannel(null)}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold text-left transition-all ${
-                  selectedChannel === null ? "bg-liquid-accent text-white shadow-xs" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  selectedChannel === null ? "bg-liquid-accent text-white shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -438,7 +438,7 @@ export function ClassDiscussions({
                           type="button"
                           onClick={() => setSelectedChannel({ id: c.id, name: c.name })}
                           className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-left transition-all ${
-                            isSelected ? "bg-liquid-accent text-white shadow-xs font-bold" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            isSelected ? "bg-liquid-accent text-white shadow-sm font-bold" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                           }`}
                         >
                           <div className="min-w-0 flex-1">
@@ -459,7 +459,7 @@ export function ClassDiscussions({
             {/* Right Column: Discussion Feed for selected course */}
             <div className="lg:col-span-3 space-y-4">
               {/* Channel Header Card */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
                     <BookOpen className="h-5 w-5" />
@@ -474,7 +474,7 @@ export function ClassDiscussions({
                   <button
                     type="button"
                     onClick={() => setTopicModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-95 active:scale-95 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:brightness-95 active:scale-95 transition"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Mulai Diskusi</span>
@@ -491,11 +491,11 @@ export function ClassDiscussions({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={`Cari topik diskusi di ${currentChannelTitle}... (bisa @mention teman)`}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2.5 pl-9 pr-3 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-liquid-accent shadow-xs"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2.5 pl-9 pr-3 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-liquid-accent shadow-sm"
                   />
                 </div>
 
-                <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-xs overflow-x-auto no-scrollbar shrink-0">
+                <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-sm overflow-x-auto no-scrollbar shrink-0">
                   {[
                     { id: "ALL" as const, label: `Semua (${discussions.length})` },
                     { id: "UNSOLVED" as const, label: `Belum Terjawab (${discussions.filter((d) => !d.isSolved).length})` },
@@ -507,7 +507,7 @@ export function ClassDiscussions({
                       onClick={() => setStatusFilter(tab.id)}
                       className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
                         statusFilter === tab.id
-                          ? "bg-liquid-accent text-white shadow-2xs"
+                          ? "bg-liquid-accent text-white shadow-sm"
                           : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
                       }`}
                     >
@@ -538,7 +538,7 @@ export function ClassDiscussions({
                   <button
                     type="button"
                     onClick={() => setTopicModalOpen(true)}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-4 py-2 text-xs font-semibold text-white shadow-xs hover:brightness-95 transition"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-4 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-95 transition"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Tanya Sesuatu</span>
@@ -560,10 +560,10 @@ export function ClassDiscussions({
                         key={d.id}
                         className={`rounded-2xl border p-5 transition-all ${
                           d.isSolved
-                            ? "border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/15 dark:bg-emerald-950/10 shadow-xs"
+                            ? "border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/15 dark:bg-emerald-950/10 shadow-sm"
                             : d.isPinned
-                              ? "border-amber-300/80 dark:border-amber-800 bg-amber-50/20 dark:bg-amber-950/20 shadow-xs"
-                              : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs"
+                              ? "border-amber-300/80 dark:border-amber-800 bg-amber-50/20 dark:bg-amber-950/20 shadow-sm"
+                              : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm"
                         }`}
                       >
                         {/* Topic Author Header */}
@@ -572,7 +572,7 @@ export function ClassDiscussions({
                             {d.author.avatar ? (
                               <img src={d.author.avatar} alt={d.author.username} className="h-8 w-8 rounded-lg object-cover ring-2 ring-slate-100 dark:ring-slate-800" />
                             ) : (
-                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-liquid-accent text-xs font-bold text-white shadow-xs">{d.author.username.charAt(0).toUpperCase()}</div>
+                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-liquid-accent text-xs font-bold text-white shadow-sm">{d.author.username.charAt(0).toUpperCase()}</div>
                             )}
 
                             <div>
@@ -680,7 +680,7 @@ export function ClassDiscussions({
                                         )}
                                         <span className="font-semibold text-slate-700 dark:text-slate-200 text-[11px]">{reply.author.username}</span>
                                         {isAccepted && (
-                                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-1.5 py-0.2 text-[9px] font-bold text-white">
+                                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
                                             <Award className="h-2.5 w-2.5" /> Jawaban Terbaik
                                           </span>
                                         )}
@@ -736,7 +736,7 @@ export function ClassDiscussions({
                           <button
                             type="submit"
                             disabled={!replyInputs[d.id]?.trim() || submittingReply[d.id]}
-                            className="inline-flex items-center gap-1 rounded-xl bg-liquid-accent px-3 py-2 text-xs font-semibold text-white shadow-xs hover:brightness-95 disabled:opacity-50 transition"
+                            className="inline-flex items-center gap-1 rounded-xl bg-liquid-accent px-3 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-95 disabled:opacity-50 transition"
                           >
                             {submittingReply[d.id] ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                             <span className="hidden sm:inline">Kirim</span>
@@ -762,7 +762,7 @@ export function ClassDiscussions({
               </div>
 
               {isPrivileged && (
-                <button type="button" onClick={() => setAnnModalOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-95 transition">
+                <button type="button" onClick={() => setAnnModalOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:brightness-95 transition">
                   <Plus className="h-3.5 w-3.5" />
                   <span>Buat Pengumuman</span>
                 </button>
@@ -785,7 +785,7 @@ export function ClassDiscussions({
                   <div
                     key={ann.id}
                     className={`rounded-2xl border p-5 transition-all ${
-                      ann.isPinned ? "border-amber-300/80 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 shadow-xs" : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs"
+                      ann.isPinned ? "border-amber-300/80 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 shadow-sm" : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
@@ -830,13 +830,13 @@ export function ClassDiscussions({
         {activeTab === "discord" && (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs space-y-3">
+              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-[#5865F2] text-white">
                     <Bot className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Bot FATISDA 2026</h3>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Bot FTSDUAENAM</h3>
                     <p className="text-xs text-slate-400">Terhubung ke Database Supabase</p>
                   </div>
                 </div>
@@ -848,7 +848,7 @@ export function ClassDiscussions({
                     href="https://discord.com/channels/1547427568599302287"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2 text-xs font-semibold shadow-xs transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition"
                   >
                     <span>Masuk ke Discord Server</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -856,7 +856,7 @@ export function ClassDiscussions({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs space-y-3">
+              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
                 <div className="flex items-center gap-2">
                   <Command className="h-4 w-4 text-liquid-accent dark:text-sky-400" />
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Daftar Perintah Slash Bot</h3>

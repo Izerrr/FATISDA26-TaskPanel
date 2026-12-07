@@ -191,8 +191,26 @@ const command: Command = {
         const idPrefix = context.options.getString("id", true).trim();
         const replyBody = context.options.getString("isi", true).trim();
 
+        if (idPrefix.length < 4) {
+          await reply(context, { content: "❌ Masukkan minimal 4 karakter awalan ID diskusi.", ephemeral: true });
+          return;
+        }
+
         const target = await prisma.courseDiscussion.findFirst({
-          where: { id: { startsWith: idPrefix } },
+          where: {
+            AND: [
+              { id: { startsWith: idPrefix } },
+              dbUser.prodi
+                ? {
+                    OR: [
+                      { prodi: dbUser.prodi, kelas: dbUser.kelas },
+                      { prodi: dbUser.prodi, kelas: null },
+                      { prodi: null, kelas: null },
+                    ],
+                  }
+                : { prodi: null },
+            ],
+          },
           select: { id: true, title: true, authorId: true },
         });
 

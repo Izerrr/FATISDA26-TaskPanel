@@ -18,7 +18,6 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
   const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -54,8 +53,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
     };
     window.addEventListener("storage", handleStorage);
-
-    setMounted(true);
 
     return () => {
       window.removeEventListener("storage", handleStorage);

@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { useCourses } from "@/hooks/useCourses";
 import { useRole } from "@/hooks/useRole";
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
+import { formatCourseCode } from "@/lib/course-code";
 import { CourseMaterialSection } from "@/components/courses/CourseMaterialSection";
 
 export default function CourseDetailPage() {
@@ -99,7 +100,7 @@ export default function CourseDetailPage() {
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-liquid-accent/10 px-2.5 py-1 text-[11px] font-bold text-liquid-accent dark:bg-sky-950/60 dark:text-sky-400">{course.code}</span>
+                  <span className="rounded-lg bg-liquid-accent/10 px-2.5 py-1 text-[11px] font-bold text-liquid-accent dark:bg-blue-950/60 dark:text-blue-400">{formatCourseCode(course.code, course.name)}</span>
 
                   {course.kelas && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kelas {course.kelas}</span>}
                 </div>

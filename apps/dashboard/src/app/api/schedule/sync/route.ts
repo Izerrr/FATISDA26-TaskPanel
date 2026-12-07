@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/lib/auth";
@@ -16,12 +17,20 @@ function isValidProdi(value: string | null): value is Prodi {
   return PRODI_VALUES.some((prodi) => prodi === value);
 }
 
-export async function GET(request: NextRequest) {
+function verifyCronSecretHeader(authHeader: string | null, cronSecret?: string): boolean {
+  const secret = cronSecret?.trim();
+  if (!secret || !authHeader) return false;
+  const expected = `Bearer ${secret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+async function handleSync(request: NextRequest) {
   try {
-    // 1. Cek Cron Secret jika sinkronisasi dipanggil oleh background cron eksternal
+    // 1. Cek Cron Secret secara constant-time jika dipanggil oleh background cron eksternal
     const authHeader = request.headers.get("authorization");
-    const cronSecret = process.env.CRON_SECRET;
-    const isCronAuthorized = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+    const isCronAuthorized = verifyCronSecretHeader(authHeader, process.env.CRON_SECRET);
 
     if (!isCronAuthorized) {
       // 2. Cek Session User jika dipanggil secara manual dari web
@@ -60,14 +69,22 @@ export async function GET(request: NextRequest) {
       ...result,
     });
   } catch (error) {
-    console.error("[GET /api/schedule/sync]", error);
+    console.error("[GET/POST /api/schedule/sync]", error);
 
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal melakukan sinkronisasi jadwal.",
+        error: "Gagal melakukan sinkronisasi jadwal.",
       },
       { status: 500 },
     );
   }
+}
+
+export async function GET(request: NextRequest) {
+  return handleSync(request);
+}
+
+export async function POST(request: NextRequest) {
+  return handleSync(request);
 }

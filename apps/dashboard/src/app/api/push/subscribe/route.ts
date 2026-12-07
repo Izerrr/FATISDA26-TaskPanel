@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
 import { getPublicVapidKey, isWebPushConfigured } from "@/lib/notifications";
 import { isMissingTableError } from "@/lib/task-access";
-import { normalizeSafeHttpUrl } from "@/lib/url-safety";
+import { normalizeSafePushEndpointUrl } from "@/lib/url-safety";
 
 export const dynamic = "force-dynamic";
 
@@ -49,31 +49,44 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const safeEndpoint = normalizeSafeHttpUrl(typeof body.endpoint === "string" ? body.endpoint : null);
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
+    const safeEndpoint = normalizeSafePushEndpointUrl(typeof body.endpoint === "string" ? body.endpoint : null);
     const p256dh = typeof body?.keys?.p256dh === "string" ? body.keys.p256dh.trim() : "";
     const auth = typeof body?.keys?.auth === "string" ? body.keys.auth.trim() : "";
 
-    if (!safeEndpoint || !p256dh || !auth) {
+    if (!safeEndpoint || !p256dh || !auth || p256dh.length > 256 || auth.length > 256) {
       return NextResponse.json({ error: "Data langganan push tidak lengkap atau tidak valid" }, { status: 400 });
     }
 
-    const sub = await prisma.pushSubscription.upsert({
+    const existing = await prisma.pushSubscription.findUnique({
       where: { endpoint: safeEndpoint },
-      update: {
-        userId,
-        p256dh,
-        auth,
-        userAgent: req.headers.get("user-agent")?.slice(0, 240) ?? null,
-      },
-      create: {
-        userId,
-        endpoint: safeEndpoint,
-        p256dh,
-        auth,
-        userAgent: req.headers.get("user-agent")?.slice(0, 240) ?? null,
-      },
+      select: { id: true, userId: true },
     });
+    if (existing && existing.userId !== userId) {
+      return NextResponse.json({ error: "Endpoint push sudah terdaftar pada akun lain" }, { status: 409 });
+    }
+
+    const sub = existing
+      ? await prisma.pushSubscription.update({
+          where: { id: existing.id },
+          data: {
+            p256dh,
+            auth,
+            userAgent: req.headers.get("user-agent")?.slice(0, 240) ?? null,
+          },
+        })
+      : await prisma.pushSubscription.create({
+          data: {
+            userId,
+            endpoint: safeEndpoint,
+            p256dh,
+            auth,
+            userAgent: req.headers.get("user-agent")?.slice(0, 240) ?? null,
+          },
+        });
 
     return NextResponse.json({ success: true, id: sub.id }, { status: 201 });
   } catch (error) {
@@ -91,12 +104,16 @@ export async function DELETE(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const endpoint = typeof body.endpoint === "string" ? body.endpoint.trim() : "";
+    const rawEndpoint = typeof body?.endpoint === "string" ? body.endpoint.trim() : "";
+    const safeEndpoint = rawEndpoint ? normalizeSafePushEndpointUrl(rawEndpoint) : null;
+    if (rawEndpoint && !safeEndpoint) {
+      return NextResponse.json({ error: "Endpoint push tidak valid" }, { status: 400 });
+    }
 
     try {
-      if (endpoint) {
+      if (safeEndpoint) {
         await prisma.pushSubscription.deleteMany({
-          where: { userId, endpoint },
+          where: { userId, endpoint: safeEndpoint },
         });
       } else {
         await prisma.pushSubscription.deleteMany({

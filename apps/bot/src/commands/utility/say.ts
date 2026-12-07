@@ -1,4 +1,4 @@
-import { ChannelType, PermissionFlagsBits, SlashCommandBuilder, TextChannel } from "discord.js";
+import { ChannelType, GuildMember, PermissionFlagsBits, SlashCommandBuilder, TextChannel } from "discord.js";
 import { Command } from "../../types.js";
 import { isSlash, reply, sendChannel } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
@@ -10,7 +10,7 @@ const command: Command = {
   data: new SlashCommandBuilder()
     .setName("say")
     .setDescription("Membuat bot mengirimkan pesan teks")
-    .addStringOption((option) => option.setName("message").setDescription("Isi pesan yang ingin dikirim").setRequired(true))
+    .addStringOption((option) => option.setName("message").setDescription("Isi pesan yang ingin dikirim").setMaxLength(1800).setRequired(true))
     .addChannelOption((option) =>
       option
         .setName("channel")
@@ -22,6 +22,9 @@ const command: Command = {
 
   async run(client, context, args) {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageMessages))) return;
+    const guild = context.guild;
+    const actor = context.member as GuildMember | null;
+    if (!guild || !actor) return;
 
     // Hapus chat asli (Hanya berlaku untuk sistem Prefix)
     if (!isSlash(context)) {
@@ -33,20 +36,35 @@ const command: Command = {
     ) as TextChannel | null;
 
     if (targetChannel) {
-      const msg = isSlash(context) ? context.options.getString("message") : args.slice(1).join(" ");
+      if (targetChannel.guildId !== guild.id) {
+        if (isSlash(context)) await reply(context, { content: "❌ Channel tujuan harus berada di server yang sama.", ephemeral: true });
+        return;
+      }
+      if (!targetChannel.permissionsFor(actor)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages])) {
+        if (isSlash(context)) await reply(context, { content: "❌ Kamu tidak punya izin mengirim pesan ke channel tersebut.", ephemeral: true });
+        return;
+      }
+      if (client.user && !targetChannel.permissionsFor(client.user)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages])) {
+        if (isSlash(context)) await reply(context, { content: "❌ Bot tidak punya izin mengirim pesan ke channel tersebut.", ephemeral: true });
+        return;
+      }
+
+      const msg = (isSlash(context) ? context.options.getString("message") : args.slice(1).join(" "))?.trim().slice(0, 1800);
       if (!msg) {
         if (isSlash(context)) await reply(context, { content: "Pesan tidak boleh kosong!", ephemeral: true });
         return;
       }
-      await targetChannel.send(msg);
+      await targetChannel.send({ content: msg, allowedMentions: { parse: [] } });
       if (isSlash(context)) await reply(context, { content: `Pesan sukses terkirim ke ${targetChannel}!`, ephemeral: true });
     } else {
-      const msg = isSlash(context) ? context.options.getString("message") : args.join(" ");
+      const msg = (isSlash(context) ? context.options.getString("message") : args.join(" "))?.trim().slice(0, 1800);
       if (!msg) {
         if (isSlash(context)) await reply(context, { content: "Pesan tidak boleh kosong!", ephemeral: true });
         return;
       }
-      await sendChannel(context.channel, { content: msg });
+      if (context.channel?.isSendable()) {
+        await context.channel.send({ content: msg, allowedMentions: { parse: [] } });
+      }
       if (isSlash(context)) await reply(context, { content: "Pesan sukses terkirim!", ephemeral: true });
     }
   },

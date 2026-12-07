@@ -28,10 +28,17 @@ function formatUtcStamp(date: Date): string {
   return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
 }
 
+function escapeIcsValue(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
+}
+
 function monthsFromNow(months: number): Date {
-  const date = new Date();
-  date.setUTCMonth(date.getUTCMonth() + months);
-  return date;
+  const nowParts = getWibParts();
+  return wibDate(nowParts.year, nowParts.month + months, nowParts.day, 23, 59);
 }
 
 /**
@@ -67,34 +74,51 @@ export function generateICS(
     const startICS = formatWibLocalStamp(baseDate, schedule.startTime);
     const endICS = formatWibLocalStamp(baseDate, schedule.endTime);
 
-    const description = [schedule.lecturer ? `Dosen: ${schedule.lecturer}` : "", schedule.room ? `Ruang: ${schedule.room}` : "", `Kelas: ${schedule.kelas} (${schedule.prodi})`, `Sync by TaskPanel FATISDA 2026`].filter(Boolean).join("\\n");
+    const descriptionText = [schedule.lecturer ? `Dosen: ${schedule.lecturer}` : "", schedule.room ? `Ruang: ${schedule.room}` : "", `Kelas: ${schedule.kelas} (${schedule.prodi})`, `Sync by TaskPanel FTSDUAENAM`].filter(Boolean).join("\n");
 
-    const location = schedule.room ? schedule.room.replace(/,/g, "\\,") : "Kampus FATISDA UNS";
+    const location = schedule.room?.trim() || "Kampus FTSDUAENAM UNS";
     const dayCode = DAY_MAP[schedule.day] || "MO";
 
     return [
       "BEGIN:VEVENT",
-      `UID:fatisda-schedule-${schedule.id}@ftsduaenam.web.id`,
+      `UID:ftsd26-schedule-${schedule.id}@ftsduaenam.web.id`,
       `DTSTAMP:${nowStr}`,
       `DTSTART;TZID=Asia/Jakarta:${startICS}`,
       `DTEND;TZID=Asia/Jakarta:${endICS}`,
       `RRULE:FREQ=WEEKLY;BYDAY=${dayCode};UNTIL=${untilStr}`,
-      `SUMMARY:${summary}`,
-      `DESCRIPTION:${description}`,
-      `LOCATION:${location}`,
+      `SUMMARY:${escapeIcsValue(summary)}`,
+      `DESCRIPTION:${escapeIcsValue(descriptionText)}`,
+      `LOCATION:${escapeIcsValue(location)}`,
       "STATUS:CONFIRMED",
       "BEGIN:VALARM",
       `TRIGGER:-PT${alarmMinutes}M`,
       "ACTION:DISPLAY",
-      `DESCRIPTION:Pengingat Kuliah ${summary}`,
+      `DESCRIPTION:${escapeIcsValue(`Pengingat Kuliah ${summary}`)}`,
       "END:VALARM",
       "END:VEVENT",
     ].join("\r\n");
   });
 
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FATISDA UNS//TaskPanel Calendar//ID", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Jadwal Kuliah FATISDA 2026", "X-WR-TIMEZONE:Asia/Jakarta", ...events, "END:VCALENDAR"].join(
-    "\r\n",
-  );
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//FTSDUAENAM//TaskPanel Calendar//ID",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:Jadwal Kuliah FTSDUAENAM",
+    "X-WR-TIMEZONE:Asia/Jakarta",
+    "BEGIN:VTIMEZONE",
+    "TZID:Asia/Jakarta",
+    "BEGIN:STANDARD",
+    "DTSTART:19700101T000000",
+    "TZOFFSETFROM:+0700",
+    "TZOFFSETTO:+0700",
+    "TZNAME:WIB",
+    "END:STANDARD",
+    "END:VTIMEZONE",
+    ...events,
+    "END:VCALENDAR",
+  ].join("\r\n");
 }
 
 /**
@@ -115,12 +139,12 @@ export function getGoogleCalendarUrl(schedule: Schedule): string {
     schedule.lecturer ? `Dosen: ${schedule.lecturer}` : "",
     schedule.room ? `Ruangan: ${schedule.room}` : "",
     `Kelas: ${schedule.kelas} - ${schedule.prodi}`,
-    `Sinkronisasi otomatis oleh FATISDA TaskPanel (https://taskpanel.ftsduaenam.web.id)`,
+    `Sinkronisasi otomatis oleh FTSDUAENAM TaskPanel (https://taskpanel.ftsduaenam.web.id)`,
   ]
     .filter(Boolean)
     .join("\n");
 
-  const location = schedule.room || "Kampus FATISDA UNS";
+  const location = schedule.room || "Kampus FTSDUAENAM UNS";
   const dayCode = DAY_MAP[schedule.day] || "MO";
 
   const params = new URLSearchParams({
@@ -148,5 +172,5 @@ export function downloadFile(content: string, filename: string, mimeType = "text
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

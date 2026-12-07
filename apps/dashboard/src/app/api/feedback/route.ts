@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { hasSuperManagerRole } from "@/lib/task-access";
+import { sanitizeInternalHref } from "@/lib/url-safety";
 
 export const dynamic = "force-dynamic";
+
+const anonRateLimitMap = new Map<string, number>();
+
+function getClientIpHash(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  const raw = forwarded || realIp || "unknown";
+  return createHash("sha256").update(`ftsd26-fb:${raw}`).digest("hex").slice(0, 24);
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,35 +27,56 @@ export async function POST(req: NextRequest) {
       user = await prisma.user.findUnique({ where: { id: userId } });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid." }, { status: 400 });
+    }
     const { category, message, pageUrl } = body;
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return NextResponse.json({ error: "Pesan masukan atau laporan wajib diisi." }, { status: 400 });
     }
+    if (message.trim().length > 2000) {
+      return NextResponse.json({ error: "Pesan maksimal 2000 karakter." }, { status: 400 });
+    }
 
     const validCategories = ["BUG", "JADWAL", "TUGAS", "FEATURE", "GENERAL"];
-    const chosenCategory = validCategories.includes(category) ? category : "GENERAL";
+    const chosenCategory = typeof category === "string" && validCategories.includes(category) ? category : "GENERAL";
+    const safePageUrl = typeof pageUrl === "string" && pageUrl.trim() ? sanitizeInternalHref(pageUrl.trim().slice(0, 200), "/dashboard") : null;
+    const userAgent = req.headers.get("user-agent")?.slice(0, 240) || null;
+    const ipHash = getClientIpHash(req);
 
-    const userAgent = req.headers.get("user-agent") || null;
-
-    // Proteksi anti-spam / rate limit 30 detik
-    const thirtySecondsAgo = new Date(Date.now() - 30 * 1000);
-    const recentFeedback = await prisma.feedback.findFirst({
-      where: {
-        OR: [
-          ...(user?.id ? [{ authorId: user.id }] : []),
-          ...(userAgent ? [{ userAgent, authorId: null }] : []),
-        ],
-        createdAt: { gte: thirtySecondsAgo },
-      },
-    });
-
-    if (recentFeedback) {
-      return NextResponse.json(
-        { error: "Mohon tunggu 30 detik sebelum mengirim masukan berikutnya." },
-        { status: 429 },
-      );
+    // Proteksi anti-spam / rate limit 30 detik (authenticated by user.id, anonymous by IP hash)
+    const now = Date.now();
+    const thirtySecondsAgo = new Date(now - 30 * 1000);
+    if (user?.id) {
+      const recentFeedback = await prisma.feedback.findFirst({
+        where: {
+          authorId: user.id,
+          createdAt: { gte: thirtySecondsAgo },
+        },
+        select: { id: true },
+      });
+      if (recentFeedback) {
+        return NextResponse.json(
+          { error: "Mohon tunggu 30 detik sebelum mengirim masukan berikutnya." },
+          { status: 429 },
+        );
+      }
+    } else {
+      const lastAnonTs = anonRateLimitMap.get(ipHash);
+      if (lastAnonTs && now - lastAnonTs < 30 * 1000) {
+        return NextResponse.json(
+          { error: "Mohon tunggu 30 detik sebelum mengirim masukan berikutnya." },
+          { status: 429 },
+        );
+      }
+      if (anonRateLimitMap.size > 1000) {
+        Array.from(anonRateLimitMap.entries()).forEach(([k, ts]) => {
+          if (now - ts >= 60 * 1000) anonRateLimitMap.delete(k);
+        });
+      }
+      anonRateLimitMap.set(ipHash, now);
     }
 
     const feedback = await prisma.feedback.create({
@@ -53,7 +86,7 @@ export async function POST(req: NextRequest) {
         authorId: user?.id ?? null,
         authorName: user?.username ?? (user?.email ? user.email.split("@")[0] : "Mahasiswa Anonim"),
         userAgent,
-        pageUrl: pageUrl ?? null,
+        pageUrl: safePageUrl,
         status: "OPEN",
       },
     });
@@ -72,8 +105,8 @@ export async function POST(req: NextRequest) {
 
         const embedPayload = {
           title: `[Feedback Closed Beta] ${categoryLabels[chosenCategory] || chosenCategory}`,
-          description: message.trim(),
-          color: chosenCategory === "BUG" ? 0xef4444 : chosenCategory === "FEATURE" ? 0x8b5cf6 : 0x0ea5e9,
+          description: message.trim().slice(0, 1500),
+          color: chosenCategory === "BUG" ? 0xef4444 : chosenCategory === "FEATURE" ? 0x8b5cf6 : 0x1d4ed8,
           fields: [
             {
               name: "Pengirim",
@@ -82,7 +115,7 @@ export async function POST(req: NextRequest) {
             },
             {
               name: "Halaman",
-              value: pageUrl ? `\`${pageUrl}\`` : "Dashboard",
+              value: safePageUrl ? `\`${safePageUrl}\`` : "Dashboard",
               inline: true,
             },
           ],
@@ -93,7 +126,8 @@ export async function POST(req: NextRequest) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            username: "FATISDA Feedback Bot",
+            username: "FTSDUAENAM Feedback Bot",
+            allowed_mentions: { parse: [] },
             embeds: [embedPayload],
           }),
         }).catch((err) => console.warn("[Feedback Webhook] warning:", err));
@@ -115,12 +149,11 @@ export async function GET(req: NextRequest) {
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const userId = (token.userId ?? token.discordId) as string;
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, roles: true } });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-    const isAdmin = user.roles?.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r));
-    if (!isAdmin) {
-      return NextResponse.json({ error: "Forbidden: Hanya pengurus/admin yang dapat melihat laporan." }, { status: 403 });
+    if (!hasSuperManagerRole(user.roles)) {
+      return NextResponse.json({ error: "Forbidden: Hanya administrator yang dapat melihat laporan." }, { status: 403 });
     }
 
     const statusFilter = req.nextUrl.searchParams.get("status")?.trim().toUpperCase();

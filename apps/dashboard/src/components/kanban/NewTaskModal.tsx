@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Bot, Check, HelpCircle, Loader2, Sparkles, User, Users, UsersRound, X } from "lucide-react";
 import type { Course, Role } from "@/types";
+import { formatCourseCode, generateCourseCode } from "@/lib/course-code";
 import { parseTaskNaturalLanguage, type ParsedTaskResult } from "@/lib/ai-task-parser";
+import { getWibParts, toWibInputValue, wibDate } from "@/lib/datetime";
 import { useSchedule } from "@/hooks/useSchedule";
 import { getNextCourseClassDueDate } from "@/lib/schedule-utils";
 import { GroupMemberPicker, type SelectedGroupMember } from "./GroupMemberPicker";
@@ -108,15 +110,9 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
   const canCreateClass = roles.some((role) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(String(role)));
 
   function setQuickDueDate(daysFromNow: number) {
-    const d = new Date();
-    d.setDate(d.getDate() + daysFromNow);
-    d.setHours(23, 59, 0, 0);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const hours = String(d.getHours()).padStart(2, "0");
-    const minutes = String(d.getMinutes()).padStart(2, "0");
-    setDueDate(`${year}-${month}-${day}T${hours}:${minutes}`);
+    const nowWib = getWibParts();
+    const target = wibDate(nowWib.year, nowWib.month, nowWib.day + daysFromNow, 23, 59);
+    setDueDate(toWibInputValue(target));
   }
 
   function handleAiParse() {
@@ -215,11 +211,14 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
   const selectedCourse =
     courses.find((c) => c.id === courseId) ||
     (courseId.startsWith("sched-")
-      ? {
-          id: courseId,
-          code: "MK",
-          name: decodeURIComponent(courseId.replace(/^sched-/, "")),
-        }
+      ? (() => {
+          const decodedName = decodeURIComponent(courseId.replace(/^sched-/, ""));
+          return {
+            id: courseId,
+            code: generateCourseCode(decodedName),
+            name: decodedName,
+          };
+        })()
       : null);
 
   const nextCourseClass = courseId ? getNextCourseClassDueDate(schedules, courseId, courses) : null;
@@ -256,7 +255,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
             onClick={() => setMode("MANUAL")}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-semibold transition ${
               mode === "MANUAL"
-                ? "bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-xs border border-slate-200/60 dark:border-slate-600"
+                ? "bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm border border-slate-200/60 dark:border-slate-600"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700/50"
             }`}
           >
@@ -290,7 +289,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     type="button"
                     onClick={() => setScope("PERSONAL")}
                     className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all ${
-                      scope === "PERSONAL" ? "bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      scope === "PERSONAL" ? "bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                     }`}
                   >
                     <User className="h-3.5 w-3.5" />
@@ -301,7 +300,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     type="button"
                     onClick={() => setScope("GROUP")}
                     className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all ${
-                      scope === "GROUP" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      scope === "GROUP" ? "bg-indigo-600 text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                     }`}
                   >
                     <UsersRound className="h-3.5 w-3.5" />
@@ -313,7 +312,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     disabled={!canCreateClass}
                     onClick={() => setScope("CLASS")}
                     className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all ${
-                      scope === "CLASS" ? "bg-blue-600 text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      scope === "CLASS" ? "bg-blue-600 text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                     } ${!canCreateClass ? "cursor-not-allowed opacity-40" : ""}`}
                     title={!canCreateClass ? "Hanya PJ Kelas/Matkul & Admin" : ""}
                   >
@@ -351,7 +350,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                           key={k}
                           type="button"
                           onClick={() => setTargetKelas(k)}
-                          className={`py-1 rounded-lg text-[11px] sm:text-xs font-bold transition ${targetKelas === k ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
+                          className={`py-1 rounded-lg text-[11px] sm:text-xs font-bold transition ${targetKelas === k ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
                         >
                           {k === "ALL" ? (
                             "Semua"
@@ -370,7 +369,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
 
               <div className="rounded-2xl border border-sky-100 dark:border-sky-900/50 bg-sky-50/70 dark:bg-sky-950/40 p-3.5">
                 <div className="flex items-start gap-2.5">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-600 text-white shadow-xs">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-600 text-white shadow-sm">
                     <Bot className="h-3.5 w-3.5" />
                   </div>
                   <div>
@@ -385,7 +384,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                 <textarea
                   value={aiInput}
                   onChange={(e) => setAiInput(e.target.value)}
-                  rows={2.5}
+                  rows={3}
                   placeholder="Contoh: fisika krakatau besok senin jam 2 siang"
                   className="w-full resize-none rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-3 text-xs outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800/90 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
@@ -411,7 +410,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
               <button
                 type="button"
                 onClick={handleAiParse}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 py-2.5 text-xs font-bold text-white shadow transition hover:opacity-95 active:scale-98"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 py-2.5 text-xs font-bold text-white shadow transition hover:opacity-95 active:scale-[0.98]"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>Analisis & Ekstrak Format AI</span>
@@ -433,7 +432,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
 
                     <div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Mata Kuliah:</span>
-                      <strong className="text-slate-800 dark:text-slate-100">{selectedCourse ? `${selectedCourse.code} · ${selectedCourse.name}` : "Tanpa mata kuliah"}</strong>
+                      <strong className="text-slate-800 dark:text-slate-100">{selectedCourse ? `${formatCourseCode(selectedCourse.code, selectedCourse.name)} · ${selectedCourse.name}` : "Tanpa mata kuliah"}</strong>
                     </div>
 
                     <div>
@@ -447,14 +446,14 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                         <button
                           type="button"
                           onClick={() => setScope("PERSONAL")}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${scope === "PERSONAL" ? "bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs" : "text-slate-600 dark:text-slate-400"}`}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${scope === "PERSONAL" ? "bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-sm" : "text-slate-600 dark:text-slate-400"}`}
                         >
                           Personal
                         </button>
                         <button
                           type="button"
                           onClick={() => setScope("GROUP")}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${scope === "GROUP" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400"}`}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${scope === "GROUP" ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400"}`}
                         >
                           Kelompok
                         </button>
@@ -462,7 +461,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                           type="button"
                           disabled={!canCreateClass}
                           onClick={() => setScope("CLASS")}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${scope === "CLASS" ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 disabled:opacity-40"}`}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${scope === "CLASS" ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 disabled:opacity-40"}`}
                         >
                           Kelas
                         </button>
@@ -497,7 +496,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     type="button"
                     onClick={() => setScope("PERSONAL")}
                     className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all ${
-                      scope === "PERSONAL" ? "bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      scope === "PERSONAL" ? "bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                     }`}
                   >
                     <User className="h-3.5 w-3.5" />
@@ -508,7 +507,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     type="button"
                     onClick={() => setScope("GROUP")}
                     className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all ${
-                      scope === "GROUP" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      scope === "GROUP" ? "bg-indigo-600 text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                     }`}
                   >
                     <UsersRound className="h-3.5 w-3.5" />
@@ -520,7 +519,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     disabled={!canCreateClass}
                     onClick={() => setScope("CLASS")}
                     className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all ${
-                      scope === "CLASS" ? "bg-blue-600 text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      scope === "CLASS" ? "bg-blue-600 text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                     } ${!canCreateClass ? "cursor-not-allowed opacity-40" : ""}`}
                     title={!canCreateClass ? "Hanya PJ Kelas/Matkul & Admin" : ""}
                   >
@@ -558,7 +557,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                           key={k}
                           type="button"
                           onClick={() => setTargetKelas(k)}
-                          className={`py-1 rounded-lg text-[11px] sm:text-xs font-bold transition ${targetKelas === k ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
+                          className={`py-1 rounded-lg text-[11px] sm:text-xs font-bold transition ${targetKelas === k ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
                         >
                           {k === "ALL" ? (
                             "Semua"
@@ -606,7 +605,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     )}
                     {courses.map((course) => (
                       <option key={course.id} value={course.id} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
-                        {course.code} — {course.name}
+                        {formatCourseCode(course.code, course.name)} — {course.name}
                       </option>
                     ))}
                   </select>
@@ -669,7 +668,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  rows={2.5}
+                  rows={3}
                   placeholder="Detail tugas atau instruksi pengerjaan..."
                   className="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />

@@ -19,24 +19,35 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const task = await prisma.task.findUnique({
-      where: { id: params.id },
-      select: {
-        id: true,
-        title: true,
-        scope: true,
-        createdById: true,
-        assignedTo: true,
-        members: { select: { userId: true } },
-      },
-    });
+    const [user, task] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, prodi: true, kelas: true, roles: true },
+      }),
+      prisma.task.findUnique({
+        where: { id: params.id },
+        select: {
+          id: true,
+          title: true,
+          scope: true,
+          prodi: true,
+          kelas: true,
+          createdById: true,
+          assignedTo: true,
+          members: { select: { userId: true } },
+        },
+      }),
+    ]);
 
+    if (!user) {
+      return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+    }
     if (!task) {
       return NextResponse.json({ error: "Tugas tidak ditemukan" }, { status: 404 });
     }
 
-    // Proteksi IDOR: Tugas PERSONAL & GROUP hanya dapat diakses pemilik/anggota terkait
-    if (!canAccessTask(task, userId)) {
+    // Proteksi IDOR: Tugas PERSONAL & GROUP & cross-class CLASS hanya dapat diakses pihak berwenang
+    if (!canAccessTask(task, user.id, user)) {
       return NextResponse.json({ error: "Akses ditolak" }, { status: 403 });
     }
 
@@ -68,32 +79,46 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const task = await prisma.task.findUnique({
-      where: { id: params.id },
-      select: {
-        id: true,
-        title: true,
-        scope: true,
-        createdById: true,
-        assignedTo: true,
-        members: { select: { userId: true } },
-      },
-    });
+    const [user, task] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, prodi: true, kelas: true, roles: true },
+      }),
+      prisma.task.findUnique({
+        where: { id: params.id },
+        select: {
+          id: true,
+          title: true,
+          scope: true,
+          prodi: true,
+          kelas: true,
+          createdById: true,
+          assignedTo: true,
+          members: { select: { userId: true } },
+        },
+      }),
+    ]);
 
+    if (!user) {
+      return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+    }
     if (!task) {
       return NextResponse.json({ error: "Tugas tidak ditemukan" }, { status: 404 });
     }
 
-    // Proteksi IDOR: Tugas PERSONAL & GROUP hanya dapat dikomentari pemilik/anggota terkait
-    if (!canAccessTask(task, userId)) {
+    // Proteksi IDOR: Tugas PERSONAL & GROUP & cross-class CLASS hanya dapat dikomentari pihak berwenang
+    if (!canAccessTask(task, user.id, user)) {
       return NextResponse.json({ error: "Akses ditolak" }, { status: 403 });
     }
 
-    const body = await req.json();
-    const { content } = body;
+    const body = await req.json().catch(() => null);
+    const content = body && typeof body === "object" ? body.content : undefined;
 
     if (!content || typeof content !== "string" || content.trim() === "") {
       return NextResponse.json({ error: "Komentar wajib diisi" }, { status: 400 });
+    }
+    if (content.trim().length > 2000) {
+      return NextResponse.json({ error: "Komentar maksimal 2000 karakter" }, { status: 400 });
     }
 
     // Proteksi anti-spam / rate limit 5 detik
@@ -126,7 +151,19 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
     const actorName = newComment.author?.name || newComment.author?.username || "Seseorang";
     const commentPreview = content.trim().slice(0, 90);
-    const mentionIds = await resolveUserIdsByMentions(content.trim());
+    const mentionScope =
+      task.scope === "CLASS"
+        ? { prodi: task.prodi, kelas: task.kelas }
+        : {
+            allowedUserIds: Array.from(
+              new Set([
+                task.createdById,
+                ...(task.assignedTo ? [task.assignedTo] : []),
+                ...task.members.map((m) => m.userId),
+              ]),
+            ),
+          };
+    const mentionIds = await resolveUserIdsByMentions(content.trim(), mentionScope);
     const mentionSet = new Set(mentionIds);
 
     const participantIds = new Set<string>();

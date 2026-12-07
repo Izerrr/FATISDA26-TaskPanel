@@ -7,6 +7,24 @@
  * - "2026-10-25 23:59", "2026-10-25"
  * - "25-10-2026 23:59", "25/10/2026 23:59", "25-10-2026", "25/10/2026"
  */
+function isValidClockTime(hours: number, minutes: number): boolean {
+  return Number.isInteger(hours) && Number.isInteger(minutes) && hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
+}
+
+function makeValidatedWibDate(year: number, month0: number, day: number, hours: number, minutes: number): Date | null {
+  if (!isValidClockTime(hours, minutes)) return null;
+  if (month0 < 0 || month0 > 11 || day < 1 || day > 31) return null;
+  const calCheck = new Date(Date.UTC(year, month0, day));
+  if (
+    calCheck.getUTCFullYear() !== year ||
+    calCheck.getUTCMonth() !== month0 ||
+    calCheck.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return new Date(Date.UTC(year, month0, day, hours - 7, minutes, 0));
+}
+
 export function parseWibDeadline(input: string | null | undefined): Date | null {
   if (!input || typeof input !== "string") return null;
   const raw = input.trim().toLowerCase();
@@ -35,6 +53,7 @@ export function parseWibDeadline(input: string | null | undefined): Date | null 
       targetHours = parseInt(relativeMatch[2], 10);
       targetMinutes = parseInt(relativeMatch[3], 10);
     }
+    if (!isValidClockTime(targetHours, targetMinutes)) return null;
     // Bentuk UTC Date yang sesuai dengan WIB
     return new Date(Date.UTC(targetYear, targetMonth, targetDate, targetHours - 7, targetMinutes, 0));
   }
@@ -49,7 +68,7 @@ export function parseWibDeadline(input: string | null | undefined): Date | null 
       targetHours = parseInt(isoMatch[4], 10);
       targetMinutes = parseInt(isoMatch[5], 10);
     }
-    return new Date(Date.UTC(targetYear, targetMonth, targetDate, targetHours - 7, targetMinutes, 0));
+    return makeValidatedWibDate(targetYear, targetMonth, targetDate, targetHours, targetMinutes);
   }
 
   // Format Indonesia: DD-MM-YYYY atau DD/MM/YYYY [HH:mm]
@@ -62,10 +81,10 @@ export function parseWibDeadline(input: string | null | undefined): Date | null 
       targetHours = parseInt(idMatch[4], 10);
       targetMinutes = parseInt(idMatch[5], 10);
     }
-    return new Date(Date.UTC(targetYear, targetMonth, targetDate, targetHours - 7, targetMinutes, 0));
+    return makeValidatedWibDate(targetYear, targetMonth, targetDate, targetHours, targetMinutes);
   }
 
-  // Fallback ke native Date parser jika input valid ISO
+  // Fallback ke native Date parser jika input valid ISO dengan T/zona waktu eksplisit
   const parsed = new Date(raw);
   if (!isNaN(parsed.getTime())) {
     return parsed;

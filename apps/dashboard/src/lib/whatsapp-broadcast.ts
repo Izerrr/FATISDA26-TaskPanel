@@ -1,4 +1,5 @@
 import { formatExamDuration } from "./schedule/exam/constants";
+import { APP_TIME_ZONE, getWibParts, getWibWeekday } from "./datetime";
 
 export type BroadcastTiming = "tomorrow" | "today" | "scheduled";
 export type BroadcastTone = "casual_en" | "formal_id" | "concise";
@@ -61,21 +62,19 @@ export function detectDefaultTiming(
   if (options.date) {
     const target = typeof options.date === "string" ? new Date(options.date) : options.date;
     if (!isNaN(target.getTime())) {
-      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const targetMidnight = new Date(
-        target.getFullYear(),
-        target.getMonth(),
-        target.getDate(),
-      ).getTime();
-      const diffDays = Math.round((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+      const todayWib = getWibParts(now);
+      const targetWib = getWibParts(target);
+      const todayUtcDay = Date.UTC(todayWib.year, todayWib.month - 1, todayWib.day);
+      const targetUtcDay = Date.UTC(targetWib.year, targetWib.month - 1, targetWib.day);
+      const diffDays = Math.round((targetUtcDay - todayUtcDay) / (1000 * 60 * 60 * 24));
       if (diffDays === 0) return "today";
       if (diffDays === 1) return "tomorrow";
-      return "tomorrow";
+      return "scheduled";
     }
   }
 
   if (typeof options.dayNum === "number") {
-    const currentDay = now.getDay(); // 0 = Sun, 1 = Mon .. 6 = Sat
+    const currentDay = getWibWeekday(now); // 1 = Mon .. 7 = Sun
     if (options.dayNum === currentDay) {
       return "today";
     }
@@ -83,6 +82,7 @@ export function detectDefaultTiming(
     if (options.dayNum === nextDay) {
       return "tomorrow";
     }
+    return "scheduled";
   }
 
   return "tomorrow";
@@ -97,6 +97,7 @@ function formatShortDeadline(dueDate?: string | Date | null): string {
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: APP_TIME_ZONE,
   });
 }
 

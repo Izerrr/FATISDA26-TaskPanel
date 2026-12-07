@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { Kelas, Prodi } from "@/types";
+import { isValidGoogleSheetGid, isValidGoogleSheetId } from "./url-safety";
 import {
   DEFAULT_CLASS_GROUP_SOURCES,
   DEFAULT_EXAM_MODE,
@@ -158,36 +159,56 @@ export async function upsertClassGroupSource(
   entry: ClassGroupSource,
   userId?: string,
 ): Promise<ClassGroupSource[]> {
-  const current = await getClassGroupSourcesSetting();
-  const next = current.filter(
-    (s) => !(s.prodi === entry.prodi && s.kelas === entry.kelas && s.semester === entry.semester),
-  );
-  if (entry.spreadsheetId.trim()) {
+  if (!isValidGoogleSheetId(entry.spreadsheetId) || !isValidGoogleSheetGid(entry.gid || "0")) {
+    throw new Error("Spreadsheet ID atau GID tab Google Sheets tidak valid.");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('class_group_sources'))`;
+    const row = await tx.systemSetting.findUnique({ where: { key: "class_group_sources" } });
+    let current: ClassGroupSource[] = [...DEFAULT_CLASS_GROUP_SOURCES];
+    if (row?.value) {
+      try {
+        const parsed = JSON.parse(row.value) as ClassGroupSource[];
+        if (Array.isArray(parsed)) {
+          current = parsed.filter((s) => isValidGoogleSheetId(s?.spreadsheetId));
+          for (const def of DEFAULT_CLASS_GROUP_SOURCES) {
+            if (!current.some((m) => m.prodi === def.prodi && m.kelas === def.kelas && m.semester === def.semester)) {
+              current.push(def);
+            }
+          }
+        }
+      } catch {}
+    }
+
+    const next = current.filter(
+      (s) => !(s.prodi === entry.prodi && s.kelas === entry.kelas && s.semester === entry.semester),
+    );
     next.push({
       prodi: entry.prodi,
       kelas: entry.kelas,
       semester: entry.semester,
       spreadsheetId: entry.spreadsheetId.trim(),
       gid: (entry.gid || "0").trim(),
-      label: entry.label?.trim() || `${entry.prodi} Kelas ${entry.kelas} (Semester ${entry.semester})`,
+      label: (entry.label?.trim() || `${entry.prodi} Kelas ${entry.kelas} (Semester ${entry.semester})`).slice(0, 120),
     });
-  }
 
-  await prisma.systemSetting.upsert({
-    where: { key: "class_group_sources" },
-    create: {
-      key: "class_group_sources",
-      value: JSON.stringify(next),
-      description: "Konfigurasi Google Sheets Kelompok Kelas per Prodi, Kelas & Semester",
-      updatedById: userId ?? null,
-    },
-    update: {
-      value: JSON.stringify(next),
-      updatedById: userId ?? null,
-    },
+    await tx.systemSetting.upsert({
+      where: { key: "class_group_sources" },
+      create: {
+        key: "class_group_sources",
+        value: JSON.stringify(next),
+        description: "Konfigurasi Google Sheets Kelompok Kelas per Prodi, Kelas & Semester",
+        updatedById: userId ?? null,
+      },
+      update: {
+        value: JSON.stringify(next),
+        updatedById: userId ?? null,
+      },
+    });
+
+    return next;
   });
-
-  return next;
 }
 
 export async function getSourcesHistorySetting(): Promise<SourcesHistorySetting | null> {
@@ -229,98 +250,176 @@ export async function saveAdminSettings(
   },
   userId?: string,
 ) {
-  if (payload.scheduleSources || payload.examSources || payload.classGroupSources) {
-    const [currentSchedule, currentExam, currentGroups] = await Promise.all([
-      getScheduleSourcesSetting(),
-      getExamSourcesSetting(),
-      getClassGroupSourcesSetting(),
-    ]);
+  const validProdis = new Set<Prodi>(["INFORMATIKA", "SAINS_DATA", "INFORMATIKA_PSDKU_KEBUMEN"]);
+  const validKelas = new Set<Kelas>(["A", "B", "C", "D", "E"]);
 
-    const historySnapshot: SourcesHistorySetting = {
-      scheduleSources: currentSchedule,
-      examSources: currentExam,
-      classGroupSources: currentGroups,
-      savedAt: new Date().toISOString(),
-    };
+  const cleanExamMode: ExamModeSetting | undefined = payload.examMode
+    ? {
+        enabled: Boolean(payload.examMode.enabled),
+        activeType: payload.examMode.activeType === "UAS" ? "UAS" : "UTS",
+        semesterLabel:
+          typeof payload.examMode.semesterLabel === "string" && payload.examMode.semesterLabel.trim()
+            ? payload.examMode.semesterLabel.trim().slice(0, 80)
+            : DEFAULT_EXAM_MODE.semesterLabel,
+      }
+    : undefined;
 
-    await prisma.systemSetting.upsert({
-      where: { key: "sources_history" },
-      create: {
-        key: "sources_history",
-        value: JSON.stringify(historySnapshot),
-        description: "Backup 1-step rollback konfigurasi Google Sheets",
-        updatedById: userId ?? null,
-      },
-      update: {
-        value: JSON.stringify(historySnapshot),
-        updatedById: userId ?? null,
-      },
-    });
-  }
+  const cleanScheduleSources = payload.scheduleSources
+    ? payload.scheduleSources.map((item) => {
+        if (!item || !validProdis.has(item.prodi) || !isValidGoogleSheetId(item.spreadsheetId) || !isValidGoogleSheetGid(item.gid || "0")) {
+          throw new Error("Konfigurasi scheduleSources memuat Prodi, Spreadsheet ID, atau GID yang tidak valid.");
+        }
+        return {
+          prodi: item.prodi,
+          spreadsheetId: item.spreadsheetId.trim(),
+          gid: (item.gid || "0").trim(),
+          label: typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 120) : item.prodi,
+        };
+      })
+    : undefined;
 
-  if (payload.examMode) {
-    await prisma.systemSetting.upsert({
-      where: { key: "exam_mode" },
-      create: {
-        key: "exam_mode",
-        value: JSON.stringify(payload.examMode),
-        description: "Konfigurasi visibilitas dan tipe Mode Ujian di Overview",
-        updatedById: userId ?? null,
-      },
-      update: {
-        value: JSON.stringify(payload.examMode),
-        updatedById: userId ?? null,
-      },
-    });
-  }
+  const cleanExamSources = payload.examSources
+    ? payload.examSources.map((item) => {
+        if (
+          !item ||
+          !validProdis.has(item.prodi) ||
+          (item.type !== "UTS" && item.type !== "UAS") ||
+          !isValidGoogleSheetId(item.spreadsheetId) ||
+          !isValidGoogleSheetGid(item.gid || "0")
+        ) {
+          throw new Error("Konfigurasi examSources memuat Prodi, tipe ujian, Spreadsheet ID, atau GID yang tidak valid.");
+        }
+        return {
+          prodi: item.prodi,
+          type: item.type,
+          spreadsheetId: item.spreadsheetId.trim(),
+          gid: (item.gid || "0").trim(),
+          label: typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 120) : `${item.type} ${item.prodi}`,
+        };
+      })
+    : undefined;
 
-  if (payload.scheduleSources) {
-    await prisma.systemSetting.upsert({
-      where: { key: "schedule_sources" },
-      create: {
-        key: "schedule_sources",
-        value: JSON.stringify(payload.scheduleSources),
-        description: "Konfigurasi Google Sheets Jadwal Kuliah Reguler per Prodi",
-        updatedById: userId ?? null,
-      },
-      update: {
-        value: JSON.stringify(payload.scheduleSources),
-        updatedById: userId ?? null,
-      },
-    });
-  }
+  const cleanClassGroupSources = payload.classGroupSources
+    ? payload.classGroupSources.map((item) => {
+        if (
+          !item ||
+          !validProdis.has(item.prodi) ||
+          !validKelas.has(item.kelas) ||
+          !Number.isInteger(item.semester) ||
+          item.semester < 1 ||
+          item.semester > 8 ||
+          !isValidGoogleSheetId(item.spreadsheetId) ||
+          !isValidGoogleSheetGid(item.gid || "0")
+        ) {
+          throw new Error("Konfigurasi classGroupSources memuat metadata atau ID Google Sheets yang tidak valid.");
+        }
+        return {
+          prodi: item.prodi,
+          kelas: item.kelas,
+          semester: item.semester,
+          spreadsheetId: item.spreadsheetId.trim(),
+          gid: (item.gid || "0").trim(),
+          label: typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 120) : `${item.prodi} ${item.kelas}`,
+        };
+      })
+    : undefined;
 
-  if (payload.examSources) {
-    await prisma.systemSetting.upsert({
-      where: { key: "exam_sources" },
-      create: {
-        key: "exam_sources",
-        value: JSON.stringify(payload.examSources),
-        description: "Konfigurasi Google Sheets Jadwal Ujian (UTS/UAS) per Prodi",
-        updatedById: userId ?? null,
-      },
-      update: {
-        value: JSON.stringify(payload.examSources),
-        updatedById: userId ?? null,
-      },
-    });
-  }
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('admin_settings'))`;
 
-  if (payload.classGroupSources) {
-    await prisma.systemSetting.upsert({
-      where: { key: "class_group_sources" },
-      create: {
-        key: "class_group_sources",
-        value: JSON.stringify(payload.classGroupSources),
-        description: "Konfigurasi Google Sheets Kelompok Kelas per Prodi, Kelas & Semester",
-        updatedById: userId ?? null,
-      },
-      update: {
-        value: JSON.stringify(payload.classGroupSources),
-        updatedById: userId ?? null,
-      },
-    });
-  }
+    if (cleanScheduleSources || cleanExamSources || cleanClassGroupSources) {
+      const [currentSchedule, currentExam, currentGroups] = await Promise.all([
+        getScheduleSourcesSetting(),
+        getExamSourcesSetting(),
+        getClassGroupSourcesSetting(),
+      ]);
+
+      const historySnapshot: SourcesHistorySetting = {
+        scheduleSources: currentSchedule,
+        examSources: currentExam,
+        classGroupSources: currentGroups,
+        savedAt: new Date().toISOString(),
+      };
+
+      await tx.systemSetting.upsert({
+        where: { key: "sources_history" },
+        create: {
+          key: "sources_history",
+          value: JSON.stringify(historySnapshot),
+          description: "Backup 1-step rollback konfigurasi Google Sheets",
+          updatedById: userId ?? null,
+        },
+        update: {
+          value: JSON.stringify(historySnapshot),
+          updatedById: userId ?? null,
+        },
+      });
+    }
+
+    if (cleanExamMode) {
+      await tx.systemSetting.upsert({
+        where: { key: "exam_mode" },
+        create: {
+          key: "exam_mode",
+          value: JSON.stringify(cleanExamMode),
+          description: "Konfigurasi visibilitas dan tipe Mode Ujian di Overview",
+          updatedById: userId ?? null,
+        },
+        update: {
+          value: JSON.stringify(cleanExamMode),
+          updatedById: userId ?? null,
+        },
+      });
+    }
+
+    if (cleanScheduleSources) {
+      await tx.systemSetting.upsert({
+        where: { key: "schedule_sources" },
+        create: {
+          key: "schedule_sources",
+          value: JSON.stringify(cleanScheduleSources),
+          description: "Konfigurasi Google Sheets Jadwal Kuliah Reguler per Prodi",
+          updatedById: userId ?? null,
+        },
+        update: {
+          value: JSON.stringify(cleanScheduleSources),
+          updatedById: userId ?? null,
+        },
+      });
+    }
+
+    if (cleanExamSources) {
+      await tx.systemSetting.upsert({
+        where: { key: "exam_sources" },
+        create: {
+          key: "exam_sources",
+          value: JSON.stringify(cleanExamSources),
+          description: "Konfigurasi Google Sheets Jadwal Ujian (UTS/UAS) per Prodi",
+          updatedById: userId ?? null,
+        },
+        update: {
+          value: JSON.stringify(cleanExamSources),
+          updatedById: userId ?? null,
+        },
+      });
+    }
+
+    if (cleanClassGroupSources) {
+      await tx.systemSetting.upsert({
+        where: { key: "class_group_sources" },
+        create: {
+          key: "class_group_sources",
+          value: JSON.stringify(cleanClassGroupSources),
+          description: "Konfigurasi Google Sheets Kelompok Kelas per Prodi, Kelas & Semester",
+          updatedById: userId ?? null,
+        },
+        update: {
+          value: JSON.stringify(cleanClassGroupSources),
+          updatedById: userId ?? null,
+        },
+      });
+    }
+  });
 
   return getAllAdminSettings();
 }
@@ -331,7 +430,7 @@ export async function rollbackSourcesSetting(userId?: string) {
     throw new Error("Belum ada riwayat konfigurasi sebelumnya untuk dikembalikan.");
   }
 
-  await Promise.all([
+  await prisma.$transaction([
     prisma.systemSetting.upsert({
       where: { key: "schedule_sources" },
       create: {
@@ -358,6 +457,23 @@ export async function rollbackSourcesSetting(userId?: string) {
         updatedById: userId ?? null,
       },
     }),
+    ...(Array.isArray(history.classGroupSources)
+      ? [
+          prisma.systemSetting.upsert({
+            where: { key: "class_group_sources" },
+            create: {
+              key: "class_group_sources",
+              value: JSON.stringify(history.classGroupSources),
+              description: "Konfigurasi Google Sheets Kelompok Kelas (Restored)",
+              updatedById: userId ?? null,
+            },
+            update: {
+              value: JSON.stringify(history.classGroupSources),
+              updatedById: userId ?? null,
+            },
+          }),
+        ]
+      : []),
   ]);
 
   return getAllAdminSettings();

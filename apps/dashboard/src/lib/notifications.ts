@@ -2,6 +2,8 @@ import * as webpush from "web-push";
 import { prisma } from "./prisma";
 import { extractMentionUsernames } from "./mentions";
 import { isMissingTableError } from "./task-access";
+import { normalizeSafePushEndpointUrl, sanitizeInternalHref } from "./url-safety";
+import type { Kelas, Prisma, Prodi } from "@prisma/client";
 
 export type NotificationType =
   | "GROUP_INVITE"
@@ -9,7 +11,9 @@ export type NotificationType =
   | "DISCUSSION_REPLY"
   | "MENTION"
   | "VAULT_APPROVED"
-  | "VAULT_REJECTED";
+  | "VAULT_REJECTED"
+  | "NEW_TASK"
+  | "DEADLINE_REMINDER";
 
 export interface NotifyUsersPayload {
   recipientIds: string[];
@@ -34,16 +38,38 @@ export function isWebPushConfigured(): boolean {
 /**
  * Resolves @username mentions in user-authored text to existing User IDs.
  */
-export async function resolveUserIdsByMentions(text: string): Promise<string[]> {
+export interface MentionScopeFilter {
+  prodi?: Prodi | null;
+  kelas?: Kelas | null;
+  allowedUserIds?: string[];
+}
+
+/**
+ * Resolves @username mentions in user-authored text to existing User IDs,
+ * optionally scoped to users in the same class or explicit member list.
+ */
+export async function resolveUserIdsByMentions(
+  text: string,
+  scope?: MentionScopeFilter,
+): Promise<string[]> {
   const usernames = extractMentionUsernames(text);
   if (usernames.length === 0) return [];
 
+  if (scope?.allowedUserIds && scope.allowedUserIds.length === 0) {
+    return [];
+  }
+
+  const where: Prisma.UserWhereInput = {
+    OR: usernames.map((u) => ({
+      username: { equals: u, mode: "insensitive" },
+    })),
+    ...(scope?.prodi ? { prodi: scope.prodi } : {}),
+    ...(scope?.kelas ? { kelas: scope.kelas } : {}),
+    ...(scope?.allowedUserIds ? { id: { in: scope.allowedUserIds } } : {}),
+  };
+
   const matched = await prisma.user.findMany({
-    where: {
-      OR: usernames.map((u) => ({
-        username: { equals: u, mode: "insensitive" },
-      })),
-    },
+    where,
     select: { id: true },
     take: 10,
   });
@@ -62,6 +88,7 @@ export async function notifyUsers(payload: NotifyUsersPayload): Promise<{ create
   }
 
   let created = 0;
+  const safeHref = payload.href ? sanitizeInternalHref(payload.href, "/dashboard") : null;
   try {
     const result = await prisma.notification.createMany({
       data: targets.map((userId) => ({
@@ -69,7 +96,7 @@ export async function notifyUsers(payload: NotifyUsersPayload): Promise<{ create
         type: payload.type,
         title: payload.title.slice(0, 120),
         body: payload.body.slice(0, 280),
-        href: payload.href ?? null,
+        href: safeHref,
       })),
     });
     created = result.count;
@@ -106,18 +133,23 @@ export async function notifyUsers(payload: NotifyUsersPayload): Promise<{ create
     const pushBody = JSON.stringify({
       title: payload.title.slice(0, 120),
       body: payload.body.slice(0, 220),
-      href: payload.href || "/dashboard",
-      tag: `fatisda-${payload.type.toLowerCase()}`,
+      href: safeHref || "/dashboard",
+      tag: `ftsd26-${payload.type.toLowerCase()}`,
     });
 
     const expiredIds: string[] = [];
 
     await Promise.all(
       subscriptions.map(async (sub) => {
+        const safeEndpoint = normalizeSafePushEndpointUrl(sub.endpoint);
+        if (!safeEndpoint) {
+          expiredIds.push(sub.id);
+          return;
+        }
         try {
           await webpush.sendNotification(
             {
-              endpoint: sub.endpoint,
+              endpoint: safeEndpoint,
               keys: { p256dh: sub.p256dh, auth: sub.auth },
             },
             pushBody,

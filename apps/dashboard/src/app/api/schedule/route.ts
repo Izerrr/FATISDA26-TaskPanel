@@ -1,15 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import type { Prodi, Kelas } from "@prisma/client";
+import type { Prisma, Prodi, Kelas } from "@prisma/client";
 
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getScheduleSource, syncSchedule } from "@/lib/schedule";
+import { getDynamicScheduleSource } from "@/lib/settings";
 import { OFFICIAL_PRODI_ROOMS, matchesAgamaFilter } from "@/lib/schedule/constants";
 
 export const dynamic = "force-dynamic";
 
 const STALE_AFTER_MS = 30 * 60 * 1000; // 30 menit
+const inFlightScheduleSyncs = new Map<Prodi, Promise<unknown>>();
+
+function runDeduplicatedScheduleSync(prodi: Prodi) {
+  const existing = inFlightScheduleSyncs.get(prodi);
+  if (existing) return existing;
+  const promise = syncSchedule(prodi).finally(() => {
+    inFlightScheduleSyncs.delete(prodi);
+  });
+  inFlightScheduleSyncs.set(prodi, promise);
+  return promise;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -68,7 +80,8 @@ export async function GET(request: NextRequest) {
     const prodi = prodiParam || user.prodi || "INFORMATIKA";
     const kelas = kelasParam || user.kelas;
     const parsedSemester = semesterParam ? parseInt(semesterParam, 10) : NaN;
-    const semester = !Number.isNaN(parsedSemester) ? parsedSemester : (user.semester ?? 1);
+    const validParsedSemester = Number.isInteger(parsedSemester) && parsedSemester >= 1 && parsedSemester <= 8 ? parsedSemester : NaN;
+    const semester = !Number.isNaN(validParsedSemester) ? validParsedSemester : (user.semester ?? 1);
 
     if (!isGrandMode && (!prodi || !kelas)) {
       return NextResponse.json({
@@ -86,12 +99,12 @@ export async function GET(request: NextRequest) {
     }
 
     /*
-     * Pastikan source spreadsheet untuk prodi ini tersedia.
+     * Pastikan source spreadsheet untuk prodi ini tersedia (dinamis atau fallback).
      */
-    const source = getScheduleSource(prodi);
+    const source = (await getDynamicScheduleSource(prodi)) ?? getScheduleSource(prodi);
 
     if (!source) {
-      const fallbackWhere: any = { prodi };
+      const fallbackWhere: Prisma.ScheduleWhereInput = { prodi };
       if (!isGrandMode && kelas) fallbackWhere.kelas = kelas;
       if (!isGrandMode) fallbackWhere.semester = semester;
 
@@ -132,11 +145,11 @@ export async function GET(request: NextRequest) {
 
     /*
      * Kalau data belum pernah sync atau sudah >30 menit,
-     * ambil versi terbaru dari Google Sheets secara aman.
+     * ambil versi terbaru dari Google Sheets secara aman (terdeduplikasi per prodi).
      */
     if (isStale) {
       try {
-        await syncSchedule(prodi);
+        await runDeduplicatedScheduleSync(prodi);
       } catch (syncErr) {
         console.warn(`[GET /api/schedule] Auto-sync background gagal untuk ${prodi}:`, syncErr);
       }
@@ -145,13 +158,13 @@ export async function GET(request: NextRequest) {
     /*
      * Ambil jadwal berdasarkan prodi, kelas, dan semester yang dipilih.
      */
-    const whereClause: any = { prodi };
+    const whereClause: Prisma.ScheduleWhereInput = { prodi };
     if (!isGrandMode) {
       if (semester) whereClause.semester = semester;
       if (kelas) whereClause.kelas = kelas;
     } else {
-      if (!Number.isNaN(parsedSemester) && parsedSemester > 0) {
-        whereClause.semester = parsedSemester;
+      if (!Number.isNaN(validParsedSemester)) {
+        whereClause.semester = validParsedSemester;
       }
       if (rawKelas && rawKelas !== "ALL" && validKelas.includes(rawKelas as Kelas)) {
         whereClause.kelas = rawKelas as Kelas;
@@ -259,7 +272,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal mengambil jadwal.",
+        error: "Gagal mengambil jadwal.",
       },
       { status: 500 },
     );

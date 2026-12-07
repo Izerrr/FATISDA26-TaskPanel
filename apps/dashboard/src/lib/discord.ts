@@ -56,13 +56,17 @@ function getRoleId(envKey: string): string | null {
   return value?.trim() ? value.trim() : null;
 }
 
+export function isValidDiscordSnowflake(value: unknown): value is string {
+  return typeof value === "string" && /^\d{17,20}$/.test(value.trim());
+}
+
 function hasRole(discordRoles: string[], targetRoleId: string | null): boolean {
   return Boolean(targetRoleId && discordRoles.includes(targetRoleId));
 }
 
 async function loadGuildBotConfigs(guildId: string): Promise<{ channels: BotChannelsConfig; roles: BotRolesConfig }> {
   try {
-    const rows = await prisma.systemSetting?.findMany({
+    const rows = await prisma.systemSetting.findMany({
       where: {
         key: { in: [`bot_channels:${guildId}`, `bot_roles:${guildId}`] },
       },
@@ -85,6 +89,9 @@ async function loadGuildBotConfigs(guildId: string): Promise<{ channels: BotChan
 }
 
 export async function fetchGuildMembers(guildId: string): Promise<DiscordMember[]> {
+  if (!isValidDiscordSnowflake(guildId)) {
+    return [];
+  }
   const botToken = process.env.DISCORD_BOT_TOKEN;
 
   if (!botToken) {
@@ -94,20 +101,41 @@ export async function fetchGuildMembers(guildId: string): Promise<DiscordMember[
   }
 
   try {
-    const response = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members?limit=1000`, {
-      headers: {
-        Authorization: `Bot ${botToken}`,
-      },
-      cache: "no-store",
-    });
+    const allMembers: DiscordMember[] = [];
+    let after: string | undefined;
 
-    if (!response.ok) {
-      console.error("[Discord] fetchGuildMembers", response.status, await response.text());
+    for (let page = 0; page < 10; page++) {
+      const url = new URL(`https://discord.com/api/v10/guilds/${guildId}/members`);
+      url.searchParams.set("limit", "1000");
+      if (after) url.searchParams.set("after", after);
 
-      return [];
+      const response = await fetch(url.toString(), {
+        headers: {
+          Authorization: `Bot ${botToken}`,
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      });
+
+      if (!response.ok) {
+        console.error("[Discord] fetchGuildMembers", response.status, await response.text());
+        break;
+      }
+
+      const batch = (await response.json()) as DiscordMember[];
+      if (!Array.isArray(batch) || batch.length === 0) {
+        break;
+      }
+
+      allMembers.push(...batch);
+      if (batch.length < 1000) {
+        break;
+      }
+      after = batch[batch.length - 1]?.user?.id;
+      if (!after) break;
     }
 
-    return (await response.json()) as DiscordMember[];
+    return allMembers;
   } catch (error) {
     console.error("[Discord] fetchGuildMembers", error);
 
@@ -116,6 +144,9 @@ export async function fetchGuildMembers(guildId: string): Promise<DiscordMember[
 }
 
 export async function fetchGuildMember(guildId: string, userId: string): Promise<DiscordMember | null> {
+  if (!isValidDiscordSnowflake(guildId) || !isValidDiscordSnowflake(userId)) {
+    return null;
+  }
   const botToken = process.env.DISCORD_BOT_TOKEN;
 
   if (!botToken) {
@@ -130,6 +161,7 @@ export async function fetchGuildMember(guildId: string, userId: string): Promise
         Authorization: `Bot ${botToken}`,
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
 
     if (response.status === 404) {
@@ -151,6 +183,9 @@ export async function fetchGuildMember(guildId: string, userId: string): Promise
 }
 
 export async function fetchGuildDetails(guildId: string): Promise<DiscordGuildDetails | null> {
+  if (!isValidDiscordSnowflake(guildId)) {
+    return null;
+  }
   const botToken = process.env.DISCORD_BOT_TOKEN;
 
   if (!botToken) {
@@ -165,6 +200,7 @@ export async function fetchGuildDetails(guildId: string): Promise<DiscordGuildDe
         Authorization: `Bot ${botToken}`,
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!response.ok) {
@@ -188,6 +224,7 @@ export async function fetchUserGuilds(accessToken: string): Promise<DiscordGuild
         Authorization: `Bearer ${accessToken}`,
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!response.ok) {
@@ -319,7 +356,10 @@ function mappedKelas(discordRoles: string[], dbRoles?: BotRolesConfig): Kelas | 
 }
 
 export async function syncCurrentUser(userId: string): Promise<void> {
-  const candidateGuildIds = Array.from(new Set([process.env.DISCORD_GUILD_ID, "1547427568599302287", "1509522755928985622"].filter(Boolean) as string[]));
+  const configuredGuildId = process.env.DISCORD_GUILD_ID?.trim() || null;
+  const candidateGuildIds = configuredGuildId
+    ? [configuredGuildId]
+    : ["1547427568599302287", "1509522755928985622"];
 
   let member: DiscordMember | null = null;
   let guild: DiscordGuildDetails | null = null;
@@ -334,17 +374,23 @@ export async function syncCurrentUser(userId: string): Promise<void> {
   }
 
   if (!member) {
-    throw new Error("Akun Discord kamu tidak ditemukan di server FATISDA 2026.");
+    throw new Error("Akun Discord kamu tidak ditemukan di server FTSDUAENAM.");
   }
 
   if (!guild) {
-    throw new Error("Server Discord FATISDA 2026 tidak dapat diakses oleh bot.");
+    throw new Error("Server Discord FTSDUAENAM tidak dapat diakses oleh bot.");
   }
 
-  const { roles: dbRoles } = await loadGuildBotConfigs(guild.id);
+  const isPrimaryGuild = configuredGuildId ? guild.id === configuredGuildId : true;
+  const { roles: dbRoles } = isPrimaryGuild
+    ? await loadGuildBotConfigs(guild.id)
+    : { roles: {} as BotRolesConfig };
   const discordRoles = member.roles ?? [];
 
-  const isGuildOwner = guild.owner_id === member.user.id;
+  const isGuildOwner = isPrimaryGuild && guild.owner_id === member.user.id;
+  const effectiveRoles = isPrimaryGuild ? mappedRoles(discordRoles, isGuildOwner, dbRoles) : (["STUDENT"] as TaskPanelRole[]);
+  const effectiveProdi = isPrimaryGuild ? mappedProdi(discordRoles, dbRoles) : null;
+  const effectiveKelas = isPrimaryGuild ? mappedKelas(discordRoles, dbRoles) : null;
 
   const avatar = member.user.avatar ? `https://cdn.discordapp.com/avatars/${member.user.id}/${member.user.avatar}.png` : null;
   const discordHandle = member.user.username;
@@ -367,10 +413,10 @@ export async function syncCurrentUser(userId: string): Promise<void> {
         name: existingUser.name ?? defaultDisplayName,
         username: existingUser.username || discordHandle,
         avatar: useDiscordAvatar ? (avatar ?? existingUser.avatar) : existingUser.avatar,
-        discordRoles,
-        roles: mappedRoles(discordRoles, isGuildOwner, dbRoles),
-        prodi: mappedProdi(discordRoles, dbRoles) ?? existingUser.prodi,
-        kelas: mappedKelas(discordRoles, dbRoles) ?? existingUser.kelas,
+        discordRoles: isPrimaryGuild ? discordRoles : existingUser.discordRoles,
+        roles: isPrimaryGuild ? effectiveRoles : existingUser.roles,
+        prodi: effectiveProdi ?? existingUser.prodi,
+        kelas: effectiveKelas ?? existingUser.kelas,
         hasAccessedApp: true,
         lastActiveAt: new Date(),
       },
@@ -386,10 +432,10 @@ export async function syncCurrentUser(userId: string): Promise<void> {
         name: defaultDisplayName,
         username: discordHandle,
         avatar,
-        discordRoles,
-        roles: mappedRoles(discordRoles, isGuildOwner, dbRoles),
-        prodi: mappedProdi(discordRoles, dbRoles),
-        kelas: mappedKelas(discordRoles, dbRoles),
+        discordRoles: isPrimaryGuild ? discordRoles : [],
+        roles: effectiveRoles,
+        prodi: effectiveProdi,
+        kelas: effectiveKelas,
         hasAccessedApp: true,
         lastLoginAt: new Date(),
         lastActiveAt: new Date(),
@@ -473,7 +519,7 @@ export async function syncGuildMembers(guildId: string): Promise<DiscordMember[]
   const CHUNK_SIZE = 20;
   for (let i = 0; i < humanMembers.length; i += CHUNK_SIZE) {
     const chunk = humanMembers.slice(i, i + CHUNK_SIZE);
-    await Promise.all(
+    await Promise.allSettled(
       chunk.map(async (member) => {
         const discordRoles = member.roles ?? [];
         const isGuildOwner = guild?.owner_id === member.user.id;
@@ -619,17 +665,23 @@ export async function sendDiscordNotification(guildId: string, embedDescription:
 
   const botToken = process.env.DISCORD_BOT_TOKEN;
 
-  const mentionPrefix = options?.roleIdToMention ? `<@&${options.roleIdToMention}> ${options.mentionText ?? "Ada tugas kelas baru!"}\n` : (options?.content ?? "");
+  const safeRoleId = options?.roleIdToMention && isValidDiscordSnowflake(options.roleIdToMention)
+    ? options.roleIdToMention.trim()
+    : null;
+  const rawMentionPrefix = safeRoleId
+    ? `<@&${safeRoleId}> ${options?.mentionText ?? "Ada tugas kelas baru!"}\n`
+    : (options?.content ?? "");
+  const safeContent = rawMentionPrefix.trim().slice(0, 1950);
 
   const embedPayload = {
     title: "📋 Pengumuman Tugas Kuliah",
-    description: embedDescription,
-    color: 0x0077b6,
+    description: embedDescription.slice(0, 4000),
+    color: 0x1d4ed8,
     timestamp: new Date().toISOString(),
   };
 
   // 1. Kirim langsung via Bot Token jika Channel ID tugas tersedia
-  if (taskChannelId && botToken) {
+  if (isValidDiscordSnowflake(taskChannelId) && botToken) {
     try {
       const response = await fetch(`https://discord.com/api/v10/channels/${taskChannelId}/messages`, {
         method: "POST",
@@ -638,13 +690,14 @@ export async function sendDiscordNotification(guildId: string, embedDescription:
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          content: mentionPrefix.trim() || undefined,
+          content: safeContent || undefined,
           embeds: [embedPayload],
           allowed_mentions: {
             parse: [],
-            roles: options?.roleIdToMention ? [options.roleIdToMention] : [],
+            roles: safeRoleId ? [safeRoleId] : [],
           },
         }),
+        signal: AbortSignal.timeout(10000),
       });
 
       if (response.ok) {
@@ -673,15 +726,16 @@ export async function sendDiscordNotification(guildId: string, embedDescription:
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          content: mentionPrefix.trim() || undefined,
-          username: "FATISDA TaskPanel",
+          content: safeContent || undefined,
+          username: "FTSDUAENAM TaskPanel",
           avatar_url: "https://cdn.discordapp.com/embed/avatars/0.png",
           embeds: [embedPayload],
           allowed_mentions: {
             parse: [],
-            roles: options?.roleIdToMention ? [options.roleIdToMention] : [],
+            roles: safeRoleId ? [safeRoleId] : [],
           },
         }),
+        signal: AbortSignal.timeout(10000),
       });
 
       if (response.ok) {

@@ -1,7 +1,7 @@
 import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { getAuthor, getStringArg, reply } from "../../lib/context.js";
-import { requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
+import { assertModeratorHierarchy, requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 import { sendModLog } from "../../lib/modLog.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 
@@ -26,16 +26,13 @@ const command: Command = {
       await reply(context, { content: "Can't seem to find this user. Sorry 'bout that :/", ephemeral: true });
       return;
     }
+    if (!(await assertModeratorHierarchy(context, targetMember))) return;
     if (!targetMember.bannable) {
       await reply(context, { content: "This user can't be banned.", ephemeral: true });
       return;
     }
-    if (targetMember.id === author.id) {
-      await reply(context, { content: "Bruh, you can't ban yourself!", ephemeral: true });
-      return;
-    }
 
-    const banReason = getStringArg(context, args, "reason", 1) ?? "Unspecified";
+    const banReason = (getStringArg(context, args, "reason", 1) ?? "Unspecified").slice(0, 500);
 
     try {
       await targetMember.ban({ reason: banReason });

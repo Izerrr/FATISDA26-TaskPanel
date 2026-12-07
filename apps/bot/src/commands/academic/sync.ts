@@ -2,6 +2,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { requirePermissions } from "../../lib/moderation.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 import { syncAllGuildMembers } from "../../lib/sync.js";
 
 const command: Command = {
@@ -14,9 +15,9 @@ const command: Command = {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageGuild))) return;
 
     const guild = context.guild;
-    if (!guild) {
+    if (!guild || !isAuthorizedGuild(guild.id)) {
       await reply(context, {
-        content: "❌ Perintah ini hanya dapat dijalankan di dalam server Discord!",
+        content: "❌ Perintah ini hanya dapat dijalankan di dalam server resmi FTSDUAENAM!",
         ephemeral: true,
       });
       return;

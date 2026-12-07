@@ -33,10 +33,6 @@ function isKnownMarker(value: string, prodi: Prodi): boolean {
   return MARKERS_BY_PRODI[prodi]?.some((marker) => marker.toLowerCase() === value.toLowerCase()) ?? false;
 }
 
-function isMkuCode(value: string): boolean {
-  return /^[AB][12]$/i.test(value);
-}
-
 function extractParenthesizedTokens(value: string): string[] {
   const matches = value.match(/\(([^)]+)\)/g);
 

@@ -1,20 +1,24 @@
 import crypto from "crypto";
 
 export function signLinkIntent(userId: string, secret: string): string {
+  const cleanUserId = userId.trim();
+  if (!cleanUserId || cleanUserId.includes(":") || !secret) {
+    throw new Error("Invalid link intent parameters");
+  }
   const expiresAt = Date.now() + 5 * 60 * 1000; // Valid for 5 minutes
-  const payload = `${userId}:${expiresAt}`;
+  const payload = `${cleanUserId}:${expiresAt}`;
   const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return `${payload}:${hmac}`;
 }
 
 export function verifyLinkIntent(tokenString: string, secret: string): string | null {
   try {
+    if (!tokenString || !secret) return null;
     const parts = tokenString.split(":");
     if (parts.length !== 3) return null;
 
     const [userId, expiresAtStr, receivedHmac] = parts;
-    const expiresAt = parseInt(expiresAtStr, 10);
-    if (isNaN(expiresAt) || Date.now() > expiresAt) {
+    if (!userId || !/^\d{10,16}$/.test(expiresAtStr) || !/^[0-9a-f]{64}$/i.test(receivedHmac)) {
       return null;
     }
 
@@ -25,6 +29,11 @@ export function verifyLinkIntent(tokenString: string, secret: string): string | 
     const expectedBuf = Buffer.from(expectedHmac, "hex");
 
     if (receivedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(receivedBuf, expectedBuf)) {
+      return null;
+    }
+
+    const expiresAt = Number(expiresAtStr);
+    if (!Number.isSafeInteger(expiresAt) || Date.now() > expiresAt) {
       return null;
     }
 

@@ -1,10 +1,12 @@
 import { Guild, GuildMember } from "discord.js";
+import { Kelas as PrismaKelas, Prodi as PrismaProdi, Role as PrismaRole } from "@prisma/client";
 import { prisma } from "./prisma.js";
 import { Kelas, Prodi, TaskPanelRole } from "../types.js";
 import {
   EffectiveRolesConfig,
   getEffectiveGuildRoles,
   hasEffectiveRoleMappings,
+  isAuthorizedGuild,
   mapDiscordMemberKelas,
   mapDiscordMemberProdi,
   mapDiscordMemberRoles,
@@ -28,6 +30,7 @@ export function mappedKelas(discordRoles: string[], cfg?: EffectiveRolesConfig):
 }
 
 export async function syncGuildToDatabase(guild: Guild) {
+  if (!isAuthorizedGuild(guild.id)) return;
   try {
     await prisma.guild.upsert({
       where: { id: guild.id },
@@ -73,15 +76,16 @@ async function upsertSyncedMember(
   existingUser: ExistingSyncUser | null,
   rolesCfg: EffectiveRolesConfig,
 ) {
+  if (!isAuthorizedGuild(member.guild.id)) return;
   const discordRoles = member.roles.cache.map((r) => r.id);
   const isGuildOwner = member.guild.ownerId === member.user.id;
   const avatar = member.user.avatar ? `https://cdn.discordapp.com/avatars/${member.user.id}/${member.user.avatar}.png` : null;
   const discordHandle = member.user.username;
   const defaultDisplayName = member.nickname ?? member.user.globalName ?? member.user.username;
-  const nextProdi = mappedProdi(discordRoles, rolesCfg);
-  const nextKelas = mappedKelas(discordRoles, rolesCfg);
+  const nextProdi = mappedProdi(discordRoles, rolesCfg) as PrismaProdi | null;
+  const nextKelas = mappedKelas(discordRoles, rolesCfg) as PrismaKelas | null;
   const shouldSyncRoles = hasRoleMappingsConfigured(rolesCfg);
-  const nextRoles = mappedRoles(discordRoles, isGuildOwner, rolesCfg);
+  const nextRoles = mappedRoles(discordRoles, isGuildOwner, rolesCfg) as PrismaRole[];
 
   if (existingUser) {
     const useDiscordAvatar = existingUser.avatarSource !== "google" || !existingUser.avatar;
@@ -96,9 +100,9 @@ async function upsertSyncedMember(
         username: existingUser.username || discordHandle,
         avatar: useDiscordAvatar ? (avatar ?? existingUser.avatar) : existingUser.avatar,
         discordRoles,
-        ...(shouldSyncRoles ? { roles: nextRoles as any } : {}),
-        ...(nextProdi !== null ? { prodi: nextProdi as any } : {}),
-        ...(nextKelas !== null ? { kelas: nextKelas as any } : {}),
+        ...(shouldSyncRoles ? { roles: nextRoles } : {}),
+        ...(nextProdi !== null ? { prodi: nextProdi } : {}),
+        ...(nextKelas !== null ? { kelas: nextKelas } : {}),
       },
     });
     return;
@@ -115,15 +119,15 @@ async function upsertSyncedMember(
       username: discordHandle,
       avatar,
       discordRoles,
-      roles: nextRoles as any,
-      prodi: nextProdi as any,
-      kelas: nextKelas as any,
+      roles: nextRoles,
+      prodi: nextProdi,
+      kelas: nextKelas,
     },
   });
 }
 
 export async function syncMemberToDatabase(member: GuildMember) {
-  if (member.user.bot) return;
+  if (member.user.bot || !isAuthorizedGuild(member.guild.id)) return;
 
   try {
     const [existingUser, rolesCfg] = await Promise.all([
@@ -143,6 +147,7 @@ export async function syncMemberToDatabase(member: GuildMember) {
 }
 
 export async function syncAllGuildMembers(guild: Guild): Promise<number> {
+  if (!isAuthorizedGuild(guild.id)) return 0;
   await syncGuildToDatabase(guild);
 
   const [members, rolesCfg] = await Promise.all([guild.members.fetch(), getEffectiveGuildRoles(guild.id)]);

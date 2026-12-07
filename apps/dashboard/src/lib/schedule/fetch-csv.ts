@@ -2,31 +2,20 @@ import type { Prodi } from "./types";
 
 import { getScheduleSource, type ScheduleSource } from "./sources";
 import { getDynamicScheduleSource } from "@/lib/settings";
-
-function buildCsvUrl(source: ScheduleSource): string {
-  const params = new URLSearchParams({
-    format: "csv",
-    gid: source.gid,
-  });
-
-  return `https://docs.google.com/spreadsheets/d/${source.spreadsheetId}/export?${params.toString()}`;
-}
+import { buildGoogleSheetCsvExportUrl, fetchAllowedGoogleUrlText } from "@/lib/google-sheets-fetch";
 
 export async function fetchScheduleCsv(source: ScheduleSource): Promise<string> {
-  const url = buildCsvUrl(source);
+  const url = buildGoogleSheetCsvExportUrl(source.spreadsheetId, source.gid);
 
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: {
-      Accept: "text/csv,text/plain,*/*",
-    },
+  const response = await fetchAllowedGoogleUrlText(url, {
+    Accept: "text/csv,text/plain,*/*",
   });
 
   if (!response.ok) {
     throw new Error(`Gagal mengambil ${source.label}: HTTP ${response.status}`);
   }
 
-  const csv = await response.text();
+  const csv = response.text;
 
   if (!csv.trim()) {
     throw new Error(`${source.label} mengembalikan CSV kosong.`);

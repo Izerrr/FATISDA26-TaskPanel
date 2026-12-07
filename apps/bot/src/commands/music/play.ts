@@ -11,12 +11,23 @@ import ytSearch from "yt-search";
 import { GuildMember, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { deferReply, getAuthor, getStringArg, isSlash, reply, sendChannel } from "../../lib/context.js";
-import queue, { GuildQueue, Song } from "../../handlers/musicQueue.js";
+import queue, { GuildQueue, Song, cleanupGuildMusic, killGuildAudioProcess } from "../../handlers/musicQueue.js";
 
-function isURL(str: string): boolean {
+const ALLOWED_YOUTUBE_HOSTS = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtu.be",
+]);
+
+const joiningGuilds = new Set<string>();
+
+function isAllowedYouTubeUrl(str: string): boolean {
   try {
     const parsed = new URL(str);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+    return ALLOWED_YOUTUBE_HOSTS.has(parsed.hostname.toLowerCase());
   } catch {
     return false;
   }
@@ -29,7 +40,7 @@ function isURL(str: string): boolean {
 function createYtDlpResource(videoUrl: string) {
   const proc = spawn(
     "yt-dlp",
-    ["--no-playlist", "-f", "bestaudio/best", "--quiet", "-o", "-", videoUrl],
+    ["--no-playlist", "-f", "bestaudio/best", "--quiet", "-o", "-", "--", videoUrl],
     { stdio: ["ignore", "pipe", "pipe"] },
   );
 
@@ -42,7 +53,7 @@ function createYtDlpResource(videoUrl: string) {
     console.error("[yt-dlp spawn error]", err.message);
   });
 
-  return createAudioResource(proc.stdout);
+  return { resource: createAudioResource(proc.stdout), proc };
 }
 
 function hasYtDlpBinary(): Promise<boolean> {
@@ -54,7 +65,9 @@ function hasYtDlpBinary(): Promise<boolean> {
 }
 
 async function playSong(serverQueue: GuildQueue, song: Song): Promise<void> {
-  const resource = createYtDlpResource(song.url);
+  killGuildAudioProcess(serverQueue);
+  const { resource, proc } = createYtDlpResource(song.url);
+  serverQueue.activeProcess = proc;
   serverQueue.player.play(resource);
   await sendChannel(serverQueue.textChannel, {
     content: `🎶 Sekarang memutar: **${song.title}** (diminta oleh ${song.requestedBy})`,
@@ -81,13 +94,19 @@ const command: Command = {
       return;
     }
 
+    const botVoiceId = guild.members.me?.voice.channelId;
+    if (botVoiceId && botVoiceId !== voiceChannel.id) {
+      await reply(context, { content: "❌ Bot sedang digunakan di voice channel lain.", ephemeral: true });
+      return;
+    }
+
     const permissions = client.user && voiceChannel.permissionsFor(client.user);
     if (!permissions?.has(PermissionFlagsBits.Connect) || !permissions.has(PermissionFlagsBits.Speak)) {
       await reply(context, { content: "❌ Bot tidak punya izin Connect / Speak di voice channel itu.", ephemeral: true });
       return;
     }
 
-    const queryInput = getStringArg(context, args, "query");
+    const queryInput = getStringArg(context, args, "query")?.trim().slice(0, 200);
     if (!queryInput) {
       await reply(context, { content: "❌ Masukkan judul lagu atau URL YouTube.", ephemeral: true });
       return;
@@ -108,9 +127,13 @@ const command: Command = {
     let videoTitle: string;
     const firstWord = isSlash(context) ? queryInput : args[0];
 
-    if (isURL(firstWord)) {
+    if (/^https?:\/\//i.test(firstWord)) {
+      if (!isAllowedYouTubeUrl(firstWord)) {
+        await reply(context, { content: "❌ Hanya URL YouTube resmi (`youtube.com` / `youtu.be`) yang diizinkan." });
+        return;
+      }
       videoUrl = firstWord;
-      videoTitle = queryInput;
+      videoTitle = queryInput.slice(0, 150);
     } else {
       const searchResult = await ytSearch(queryInput).catch(() => null);
       const video = searchResult?.videos?.[0];
@@ -119,7 +142,7 @@ const command: Command = {
         return;
       }
       videoUrl = video.url;
-      videoTitle = video.title;
+      videoTitle = video.title.slice(0, 150);
     }
 
     const song: Song = {
@@ -137,71 +160,78 @@ const command: Command = {
       return;
     }
 
+    if (joiningGuilds.has(guild.id)) {
+      await reply(context, { content: "⏳ Bot sedang menyambung ke voice channel, coba lagi beberapa detik." });
+      return;
+    }
+
     const textChannel = context.channel;
     if (!textChannel) {
       await reply(context, { content: "❌ Channel teks tidak ditemukan." });
       return;
     }
 
-    const connection = joinVoiceChannel({
-      channelId: voiceChannel.id,
-      guildId: guild.id,
-      adapterCreator: guild.voiceAdapterCreator,
-    });
-
-    const player = createAudioPlayer();
-    connection.subscribe(player);
-
+    joiningGuilds.add(guild.id);
     try {
-      await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
-    } catch {
-      connection.destroy();
-      await reply(context, { content: "❌ Gagal tersambung ke voice channel dalam batas waktu." });
-      return;
-    }
+      const connection = joinVoiceChannel({
+        channelId: voiceChannel.id,
+        guildId: guild.id,
+        adapterCreator: guild.voiceAdapterCreator,
+      });
 
-    serverQueue = { connection, player, textChannel, songs: [song] };
-    queue.set(guild.id, serverQueue);
+      const player = createAudioPlayer();
+      connection.subscribe(player);
 
-    player.on(AudioPlayerStatus.Idle, async () => {
-      const current = queue.get(guild.id);
-      if (!current?.songs) {
-        connection.destroy();
-        queue.delete(guild.id);
-        return;
-      }
-      current.songs.shift();
-      const next = current.songs[0];
-      if (!next) {
-        connection.destroy();
-        queue.delete(guild.id);
-        return;
-      }
       try {
-        await playSong(current, next);
-      } catch (err) {
-        console.error("[Music Idle Next Error]", err);
+        await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
+      } catch {
         connection.destroy();
-        queue.delete(guild.id);
+        await reply(context, { content: "❌ Gagal tersambung ke voice channel dalam batas waktu." });
+        return;
       }
-    });
 
-    player.on("error", (err) => {
-      console.error("[Music Player Error]", err);
-      sendChannel(textChannel, { content: "❌ Terjadi gangguan saat memutar stream audio." }).catch(() => {});
-      connection.destroy();
-      queue.delete(guild.id);
-    });
+      serverQueue = { connection, player, textChannel, songs: [song], activeProcess: null };
+      queue.set(guild.id, serverQueue);
 
-    try {
-      const resource = createYtDlpResource(song.url);
-      serverQueue.player.play(resource);
-      await reply(context, { content: `🎶 Sekarang memutar: **${song.title}**!` });
-    } catch (err) {
-      console.error("[Music Play Error]", err);
-      connection.destroy();
-      queue.delete(guild.id);
-      await reply(context, { content: "❌ Gagal memutar audio YouTube. Pastikan `yt-dlp` dan `ffmpeg` tersedia." });
+      player.on(AudioPlayerStatus.Idle, async () => {
+        const current = queue.get(guild.id);
+        killGuildAudioProcess(current);
+        if (!current?.songs) {
+          cleanupGuildMusic(guild.id);
+          return;
+        }
+        current.songs.shift();
+        const next = current.songs[0];
+        if (!next) {
+          cleanupGuildMusic(guild.id);
+          return;
+        }
+        try {
+          await playSong(current, next);
+        } catch (err) {
+          console.error("[Music Idle Next Error]", err);
+          cleanupGuildMusic(guild.id);
+        }
+      });
+
+      player.on("error", (err) => {
+        console.error("[Music Player Error]", err);
+        sendChannel(textChannel, { content: "❌ Terjadi gangguan saat memutar stream audio." }).catch(() => {});
+        cleanupGuildMusic(guild.id);
+      });
+
+      try {
+        const { resource, proc } = createYtDlpResource(song.url);
+        serverQueue.activeProcess = proc;
+        serverQueue.player.play(resource);
+        await reply(context, { content: `🎶 Sekarang memutar: **${song.title}**!` });
+      } catch (err) {
+        console.error("[Music Play Error]", err);
+        cleanupGuildMusic(guild.id);
+        await reply(context, { content: "❌ Gagal memutar audio YouTube. Pastikan `yt-dlp` dan `ffmpeg` tersedia." });
+      }
+    } finally {
+      joiningGuilds.delete(guild.id);
     }
   },
 };

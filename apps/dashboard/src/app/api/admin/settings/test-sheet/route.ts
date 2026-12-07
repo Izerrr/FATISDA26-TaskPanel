@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { Prodi } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { fetchGoogleSheetCsv } from "@/lib/schedule/exam/sync-exam";
+import { buildGoogleSheetCsvExportUrl, fetchAllowedGoogleUrlText } from "@/lib/google-sheets-fetch";
+import { isValidGoogleSheetGid, isValidGoogleSheetId } from "@/lib/url-safety";
 import { parseExamCsv } from "@/lib/schedule/exam/parse-exam";
 import { normalizeScheduleEntries, parseScheduleCsv } from "@/lib/schedule";
-import type { Prodi } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+const VALID_PRODIS = new Set<string>(Object.values(Prodi));
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,22 +35,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const spreadsheetId = String(body.spreadsheetId || "").trim();
-    const gid = String(body.gid || "0").trim();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ success: false, error: "Payload tidak valid." }, { status: 400 });
+    }
+    const spreadsheetId = typeof body.spreadsheetId === "string" ? body.spreadsheetId.trim() : "";
+    const gid = typeof body.gid === "string" && body.gid.trim() ? body.gid.trim() : "0";
     const mode = body.mode === "exam" ? "exam" : "schedule";
-    const prodi = (body.prodi || "INFORMATIKA") as Prodi;
+    const rawProdi = typeof body.prodi === "string" ? body.prodi.trim() : "INFORMATIKA";
+    if (!VALID_PRODIS.has(rawProdi)) {
+      return NextResponse.json({ success: false, error: "Program studi tidak valid." }, { status: 400 });
+    }
+    const prodi = rawProdi as Prodi;
     const examType = body.examType === "UAS" ? "UAS" : "UTS";
 
-    if (!spreadsheetId) {
+    if (!isValidGoogleSheetId(spreadsheetId)) {
       return NextResponse.json(
-        { success: false, error: "Spreadsheet ID tidak boleh kosong." },
+        { success: false, error: "Spreadsheet ID Google Sheets tidak valid." },
+        { status: 400 },
+      );
+    }
+    if (!isValidGoogleSheetGid(gid)) {
+      return NextResponse.json(
+        { success: false, error: "GID Google Sheets harus berupa angka." },
         { status: 400 },
       );
     }
 
-    const exportUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&gid=${gid}`;
-    const csvContent = await fetchGoogleSheetCsv(exportUrl);
+    const exportUrl = buildGoogleSheetCsvExportUrl(spreadsheetId, gid);
+    const res = await fetchAllowedGoogleUrlText(exportUrl);
+    if (!res.ok) {
+      return NextResponse.json(
+        { success: false, error: `Google Sheets merespons status HTTP ${res.status}.` },
+        { status: 400 },
+      );
+    }
+    const csvContent = res.text;
 
     if (!csvContent.trim()) {
       return NextResponse.json(
@@ -93,10 +116,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Gagal menguji koneksi ke Google Sheets.",
+        error: "Gagal menguji koneksi ke Google Sheets.",
       },
       { status: 500 },
     );

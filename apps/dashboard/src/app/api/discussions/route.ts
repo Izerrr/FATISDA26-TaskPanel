@@ -103,11 +103,20 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
     const { courseId, courseName, title, content, isPinned } = body;
 
-    if (!title?.trim() || !content?.trim()) {
+    if (typeof title !== "string" || !title.trim() || typeof content !== "string" || !content.trim()) {
       return NextResponse.json({ error: "Judul dan isi diskusi wajib diisi" }, { status: 400 });
+    }
+    if (title.trim().length > 160) {
+      return NextResponse.json({ error: "Judul diskusi maksimal 160 karakter" }, { status: 400 });
+    }
+    if (content.trim().length > 4000) {
+      return NextResponse.json({ error: "Isi diskusi maksimal 4000 karakter" }, { status: 400 });
     }
 
     // Proteksi anti-spam / rate limit 15 detik
@@ -129,13 +138,13 @@ export async function POST(req: NextRequest) {
 
     const discussion = await prisma.courseDiscussion.create({
       data: {
-        courseId: courseId || null,
-        courseName: courseName || null,
+        courseId: typeof courseId === "string" && courseId.trim() ? courseId.trim().slice(0, 120) : null,
+        courseName: typeof courseName === "string" && courseName.trim() ? courseName.trim().slice(0, 120) : null,
         prodi: user.prodi,
         kelas: user.kelas,
         title: title.trim(),
         content: content.trim(),
-        isPinned: isPrivileged && isPinned ? true : false,
+        isPinned: Boolean(isPrivileged && isPinned),
         authorId: user.id,
       },
       include: {

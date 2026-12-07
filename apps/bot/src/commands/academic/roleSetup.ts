@@ -3,7 +3,7 @@ import { Command, Kelas, Prodi } from "../../types.js";
 import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 import { requirePermissions } from "../../lib/moderation.js";
-import { clearProdiKelasOverrides, GuildRoleSlot, resolveAllRoleAudit, updateGuildRoleSlot } from "../../lib/roles.js";
+import { clearProdiKelasOverrides, GuildRoleSlot, isAuthorizedGuild, resolveAllRoleAudit, updateGuildRoleSlot } from "../../lib/roles.js";
 import { syncAllGuildMembers } from "../../lib/sync.js";
 
 const command: Command = {
@@ -115,7 +115,10 @@ const command: Command = {
   async run(_client, context) {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageGuild))) return;
     const guild = context.guild;
-    if (!guild) return;
+    if (!guild || !isAuthorizedGuild(guild.id)) {
+      await reply(context, { content: "❌ Konfigurasi role TaskPanel hanya tersedia di server resmi FTSDUAENAM.", ephemeral: true });
+      return;
+    }
 
     const author = getAuthor(context);
     const sub = isSlash(context) ? context.options.getSubcommand() : "status";

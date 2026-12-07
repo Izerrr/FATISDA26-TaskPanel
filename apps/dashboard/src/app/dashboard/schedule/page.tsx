@@ -332,7 +332,7 @@ export default function SchedulePage() {
                   })),
                 })
               }
-              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-2xs transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 sm:w-auto"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-sm transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 sm:w-auto"
             >
               <MessageSquareShare className="h-3.5 w-3.5 shrink-0" />
               <span>Broadcast Hari {selectedDayLabel}</span>
@@ -391,7 +391,7 @@ export default function SchedulePage() {
                     className="group flex flex-col gap-3 rounded-2xl border border-slate-100 p-3.5 transition-all duration-200 hover:border-slate-200 hover:shadow-sm dark:border-slate-800 dark:hover:border-slate-700 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                   >
                     <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
-                      <div className="w-14 shrink-0 sm:w-18">
+                      <div className="w-14 shrink-0 sm:w-[4.5rem]">
                         <p className="text-sm font-bold text-liquid-text dark:text-slate-100">
                           {schedule.startTime}
                         </p>

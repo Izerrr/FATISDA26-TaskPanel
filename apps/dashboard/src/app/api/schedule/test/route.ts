@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { normalizeScheduleEntries, parseScheduleCsv } from "@/lib/schedule";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +15,18 @@ export async function GET() {
   }
 
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { roles: true },
+    });
+    if (!user?.roles.some((r) => ["ADMIN", "OWNER"].includes(r))) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const csvPath = path.join(process.cwd(), "schedule-informatika.csv");
 
     const csv = await readFile(csvPath, "utf8");
@@ -48,7 +63,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Parser test gagal.",
+        error: "Parser test gagal.",
       },
       {
         status: 500,

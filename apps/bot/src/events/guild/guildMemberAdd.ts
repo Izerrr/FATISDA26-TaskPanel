@@ -1,11 +1,14 @@
 import { GuildMember, TextChannel } from "discord.js";
 import { createWelcomeEmbed, resolveWelcomeChannelId } from "../../lib/welcomeEmbed.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 import { syncMemberToDatabase } from "../../lib/sync.js";
 
 export const name = "guildMemberAdd";
 
 export const execute = async (member: GuildMember) => {
-  await syncMemberToDatabase(member);
+  if (isAuthorizedGuild(member.guild.id)) {
+    await syncMemberToDatabase(member);
+  }
 
   const welcomeId = await resolveWelcomeChannelId(member.guild);
   if (!welcomeId) return;

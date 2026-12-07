@@ -1,4 +1,6 @@
 import { buildGoogleSheetsEditUrl, type ClassGroupSource } from "@/lib/settings-shared";
+import { buildGoogleSheetCsvExportUrl, fetchAllowedGoogleUrlText } from "@/lib/google-sheets-fetch";
+import { isValidGoogleSheetId } from "@/lib/url-safety";
 import {
   extractTabsFromSheetHtml,
   parseSheetTabCsv,
@@ -24,34 +26,36 @@ export function invalidateClassGroupsCache(spreadsheetId?: string) {
     groupsCache.clear();
     return;
   }
-  groupsCache.delete(spreadsheetId);
+  const cleanPrefix = `${spreadsheetId.trim()}:`;
+  groupsCache.forEach((_, key) => {
+    if (key === spreadsheetId || key.startsWith(cleanPrefix)) {
+      groupsCache.delete(key);
+    }
+  });
 }
 
 async function fetchTabCsv(spreadsheetId: string, gid: string): Promise<string> {
-  const params = new URLSearchParams({
-    format: "csv",
-    gid,
-  });
-  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?${params.toString()}`;
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: {
-      Accept: "text/csv,text/plain,*/*",
-    },
+  const url = buildGoogleSheetCsvExportUrl(spreadsheetId, gid);
+  const response = await fetchAllowedGoogleUrlText(url, {
+    Accept: "text/csv,text/plain,*/*",
   });
 
   if (!response.ok) {
     throw new Error(`Gagal mengunduh CSV tab (gid=${gid}): HTTP ${response.status}`);
   }
 
-  return response.text();
+  return response.text;
 }
 
 export async function fetchClassGroupsData(
   source: ClassGroupSource,
   forceRefresh = false,
 ): Promise<ClassGroupsPayload> {
-  const cacheKey = source.spreadsheetId;
+  if (!isValidGoogleSheetId(source.spreadsheetId)) {
+    throw new Error("Format Spreadsheet ID sumber kelompok tidak valid.");
+  }
+
+  const cacheKey = `${source.spreadsheetId.trim()}:${(source.gid || "0").trim()}`;
   const now = Date.now();
 
   if (!forceRefresh) {
@@ -65,16 +69,12 @@ export async function fetchClassGroupsData(
   let discoveredTabs: SheetTabMeta[] = [];
 
   try {
-    const editUrl = `https://docs.google.com/spreadsheets/d/${source.spreadsheetId}/edit`;
-    const htmlRes = await fetch(editUrl, {
-      cache: "no-store",
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; FATISDA26TaskPanel/3.0)",
-      },
+    const editUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(source.spreadsheetId.trim())}/edit`;
+    const htmlRes = await fetchAllowedGoogleUrlText(editUrl, {
+      "User-Agent": "Mozilla/5.0 (compatible; FTSDUAENAMTaskPanel/4.1)",
     });
     if (htmlRes.ok) {
-      const html = await htmlRes.text();
-      const extracted = extractTabsFromSheetHtml(html);
+      const extracted = extractTabsFromSheetHtml(htmlRes.text);
       documentTitle = extracted.documentTitle;
       discoveredTabs = extracted.tabs;
     }

@@ -1,25 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WifiOff, Wifi } from "lucide-react";
 
 export function NetworkStatus() {
   const [isOffline, setIsOffline] = useState(false);
   const [showReconnected, setShowReconnected] = useState(false);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    function clearReconnectTimer() {
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+    }
+
     function handleOffline() {
+      clearReconnectTimer();
       setIsOffline(true);
       setShowReconnected(false);
     }
 
     function handleOnline() {
+      clearReconnectTimer();
       setIsOffline(false);
       setShowReconnected(true);
-      const timer = setTimeout(() => {
+      reconnectTimerRef.current = setTimeout(() => {
         setShowReconnected(false);
       }, 3000);
-      return () => clearTimeout(timer);
     }
 
     if (typeof window !== "undefined") {
@@ -29,6 +38,7 @@ export function NetworkStatus() {
     }
 
     return () => {
+      clearReconnectTimer();
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
     };

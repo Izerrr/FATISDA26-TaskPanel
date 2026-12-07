@@ -39,7 +39,7 @@ function LoginContent() {
         <div className="flex flex-col items-center text-center">
           <TaskPanelLogo className="h-16 w-16 drop-shadow-lg" />
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">TaskPanel</h1>
-          <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Panel tugas &amp; jadwal FATISDA UNS 2026</p>
+          <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Panel tugas &amp; jadwal FTSDUAENAM</p>
         </div>
 
         {/* Error: Inactivity Expired */}
@@ -73,7 +73,7 @@ function LoginContent() {
             <div>
               <p className="text-xs font-bold text-rose-800 dark:text-rose-300">Belum Terdaftar di Server</p>
               <p className="text-[11px] text-rose-700 dark:text-rose-400 leading-relaxed">
-                Akun Discord ini belum bergabung di server Discord FATISDA 2026. Silakan join server terlebih dahulu, atau gunakan opsi <strong>Masuk dengan Akun UNS</strong> di bawah.
+                Akun Discord ini belum bergabung di server Discord FTSDUAENAM. Silakan join server terlebih dahulu, atau gunakan opsi <strong>Masuk dengan Akun UNS</strong> di bawah.
               </p>
             </div>
           </div>
@@ -99,7 +99,7 @@ function LoginContent() {
             <div>
               <p className="text-xs font-bold text-rose-800 dark:text-rose-300">Gagal Verifikasi Server</p>
               <p className="text-[11px] text-rose-700 dark:text-rose-400 leading-relaxed">
-                Akun Discord kamu tidak ditemukan di server FATISDA 2026 atau bot tidak dapat memverifikasi statusmu. Silakan gunakan opsi <strong>Masuk dengan Akun UNS</strong> jika kamu mahasiswa.
+                Akun Discord kamu tidak ditemukan di server FTSDUAENAM atau bot tidak dapat memverifikasi statusmu. Silakan gunakan opsi <strong>Masuk dengan Akun UNS</strong> jika kamu mahasiswa.
               </p>
             </div>
           </div>
@@ -253,7 +253,7 @@ function LoginContent() {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-indigo-100 dark:border-indigo-900/50 text-[10px] text-slate-500 dark:text-slate-400">Syarat: Terdaftar di server Discord FATISDA 2026.</div>
+                <div className="mt-4 pt-3 border-t border-indigo-100 dark:border-indigo-900/50 text-[10px] text-slate-500 dark:text-slate-400">Syarat: Terdaftar di server Discord FTSDUAENAM.</div>
               </div>
 
               {/* Option 2: Google Student */}

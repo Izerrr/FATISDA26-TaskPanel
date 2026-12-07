@@ -79,6 +79,7 @@ export async function GET(req: NextRequest) {
       pjMatkulCount,
       ketuaAngkatanCount,
       ownerCount,
+      studentOnlyCount,
     ] = await Promise.all([
       // Total seluruh member Discord yang tersinkronisasi di database
       prisma.user.count(),
@@ -190,6 +191,14 @@ export async function GET(req: NextRequest) {
       prisma.user.count({ where: { AND: [accessedUserWhere, { roles: { has: "PJ_MATKUL" } }] } }),
       prisma.user.count({ where: { AND: [accessedUserWhere, { roles: { has: "KETUA_ANGKATAN" } }] } }),
       prisma.user.count({ where: { AND: [accessedUserWhere, { roles: { has: "OWNER" } }] } }),
+      prisma.user.count({
+        where: {
+          AND: [
+            accessedUserWhere,
+            { NOT: { roles: { hasSome: ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"] } } },
+          ],
+        },
+      }),
     ]);
 
     // Format sebaran Prodi bagi user yang mengakses app
@@ -265,11 +274,6 @@ export async function GET(req: NextRequest) {
       if (item.status === "RESOLVED") feedbackResolved += item._count.id;
       else feedbackOpen += item._count.id;
     }
-
-    const studentOnlyCount = Math.max(
-      0,
-      totalAccessedUsers - (adminCount + ownerCount + ketuaAngkatanCount + pjKelasCount + pjMatkulCount)
-    );
 
     return NextResponse.json({
       analytics: {

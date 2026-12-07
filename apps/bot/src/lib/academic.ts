@@ -107,18 +107,37 @@ export async function resolveOrCreateCourse(
   if (matchedCourse) return matchedCourse;
 
   const words = scheduleRef.courseName.replace(/[^a-zA-Z0-9\s]/g, "").split(/\s+/).filter(Boolean);
-  const generatedCode =
+  const baseCode =
     words.length > 1
       ? words.map((w) => w[0]?.toUpperCase()).join("").slice(0, 6)
       : words[0]?.slice(0, 4).toUpperCase() || "MK";
 
-  return prisma.course.create({
-    data: {
-      code: generatedCode,
-      name: scheduleRef.courseName,
-      prodi: targetProdi,
-      kelas: targetKelas,
-    },
+  for (let suffix = 1; suffix <= 50; suffix++) {
+    const candidateCode = suffix === 1 ? baseCode : `${baseCode.slice(0, 8)}${suffix}`;
+    try {
+      return await prisma.course.create({
+        data: {
+          code: candidateCode,
+          name: scheduleRef.courseName,
+          prodi: targetProdi,
+          kelas: targetKelas,
+        },
+      });
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code;
+      if (code === "P2002") {
+        const raced = await prisma.course.findFirst({
+          where: { name: { equals: scheduleRef.courseName, mode: "insensitive" }, prodi: targetProdi },
+        });
+        if (raced) return raced;
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  return prisma.course.findFirst({
+    where: { name: { equals: scheduleRef.courseName, mode: "insensitive" }, prodi: targetProdi },
   });
 }
 
@@ -132,21 +151,29 @@ export async function ensureBotUser(
   const existing = await findBotUser(discordUser.id);
   if (existing) return existing;
 
-  return prisma.user.create({
-    data: {
-      id: discordUser.id,
-      discordId: discordUser.id,
-      username: discordUser.username,
-      avatar: typeof discordUser.displayAvatarURL === "function" ? discordUser.displayAvatarURL() : null,
-      prodi: defaults?.prodi ?? null,
-      kelas: defaults?.kelas ?? null,
-      roles: defaults?.isPrivileged ? ["PJ_KELAS"] : ["STUDENT"],
-    },
-  });
+  try {
+    return await prisma.user.create({
+      data: {
+        id: discordUser.id,
+        discordId: discordUser.id,
+        username: discordUser.username,
+        avatar: typeof discordUser.displayAvatarURL === "function" ? discordUser.displayAvatarURL() : null,
+        prodi: defaults?.prodi ?? null,
+        kelas: defaults?.kelas ?? null,
+        roles: defaults?.isPrivileged ? ["PJ_KELAS"] : ["STUDENT"],
+      },
+    });
+  } catch (err) {
+    if ((err as { code?: string } | null)?.code === "P2002") {
+      const raced = await findBotUser(discordUser.id);
+      if (raced) return raced;
+    }
+    throw err;
+  }
 }
 
 /**
- * Normalizes user-supplied URLs to http/https only, rejecting dangerous schemes.
+ * Normalizes user-supplied URLs to http/https only, rejecting dangerous schemes and userinfo.
  */
 export function normalizeSafeHttpUrl(url?: string | null): string | null {
   if (typeof url !== "string") return null;
@@ -159,6 +186,7 @@ export function normalizeSafeHttpUrl(url?: string | null): string | null {
   try {
     const parsed = new URL(candidate);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password) return null;
     return parsed.toString();
   } catch {
     return null;
@@ -175,6 +203,7 @@ export async function updateTaskStatusForUser(
   userId: string,
   nextStatus: TaskStatus,
   canManageClass: boolean,
+  userScope?: { prodi?: Prodi | null; kelas?: Kelas | null },
 ) {
   const task = await prisma.task.findUnique({
     where: { id: taskId },
@@ -192,8 +221,17 @@ export async function updateTaskStatusForUser(
   const isOwner = task.createdById === userId;
   const isGroupMember = task.scope === "GROUP" && (isOwner || task.members.some((m) => m.userId === userId));
 
-  if (!isClassTask && !isOwner && !isGroupMember && task.assignedTo !== userId && !canManageClass) {
+  if (!isClassTask && !isOwner && !isGroupMember && task.assignedTo !== userId) {
     return { ok: false as const, error: "Kamu tidak memiliki izin mengubah status tugas ini." };
+  }
+
+  if (isClassTask && !canManageClass) {
+    if (task.prodi && userScope?.prodi && task.prodi !== userScope.prodi) {
+      return { ok: false as const, error: "Kamu tidak memiliki akses ke tugas prodi lain." };
+    }
+    if (task.kelas && userScope?.kelas && task.kelas !== userScope.kelas) {
+      return { ok: false as const, error: "Kamu tidak memiliki akses ke tugas kelas lain." };
+    }
   }
 
   if (isClassTask) {

@@ -48,9 +48,11 @@ export function useExamSchedule(options: UseExamScheduleOptions = {}) {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
         setCachedData(JSON.parse(raw) as ExamScheduleResponse);
+      } else {
+        setCachedData(null);
       }
     } catch {
-      // Ignore storage error
+      setCachedData(null);
     }
   }, [storageKey]);
 

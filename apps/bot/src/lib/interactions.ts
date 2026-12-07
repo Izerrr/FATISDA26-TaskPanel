@@ -12,8 +12,10 @@ import { TaskStatus } from "../types.js";
 import { APP_URL, AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "./constants.js";
 import { isMissingTableError, prisma } from "./prisma.js";
 import { parseWibDeadline } from "./dateParser.js";
+import { getAuthorizedGuildIds, isAuthorizedGuild } from "./roles.js";
 import {
   STATUS_LABELS,
+  VALID_TASK_STATUSES,
   ensureBotUser,
   findBotUser,
   hasTaskPanelPrivilege,
@@ -21,6 +23,32 @@ import {
   resolveOrCreateCourse,
   updateTaskStatusForUser,
 } from "./academic.js";
+
+function canViewTaskRecord(
+  task: {
+    scope: string;
+    prodi: string | null;
+    kelas: string | null;
+    createdById: string;
+    assignedTo: string | null;
+    members: Array<{ userId: string }>;
+  },
+  userId: string,
+  userProdi: string | null,
+  userKelas: string | null,
+  canManageClass: boolean,
+): boolean {
+  if (task.scope === "PERSONAL") {
+    return task.createdById === userId || task.assignedTo === userId;
+  }
+  if (task.scope === "GROUP") {
+    return task.createdById === userId || task.assignedTo === userId || task.members.some((m) => m.userId === userId);
+  }
+  if (canManageClass) return true;
+  if (task.prodi && userProdi && task.prodi !== userProdi) return false;
+  if (task.kelas && userKelas && task.kelas !== userKelas) return false;
+  return true;
+}
 
 function canMutateSubtasks(
   task: { scope: string; createdById: string; assignedTo: string | null; members: Array<{ userId: string }> },
@@ -34,13 +62,20 @@ function canMutateSubtasks(
   return task.createdById === userId || task.assignedTo === userId;
 }
 
-async function buildInteractiveTaskPayload(taskId: string, userId: string, canManageClass: boolean) {
+async function buildInteractiveTaskPayload(
+  taskId: string,
+  userId: string,
+  userProdi: string | null,
+  userKelas: string | null,
+  canManageClass: boolean,
+) {
   const fetchTask = async (includeExtras: boolean): Promise<{
     id: string;
     title: string;
     description: string | null;
     status: string;
     scope: string;
+    prodi: string | null;
     kelas: string | null;
     createdById: string;
     assignedTo: string | null;
@@ -76,7 +111,7 @@ async function buildInteractiveTaskPayload(taskId: string, userId: string, canMa
   };
 
   const task = await fetchTask(true);
-  if (!task) return null;
+  if (!task || !canViewTaskRecord(task, userId, userProdi, userKelas, canManageClass)) return null;
 
   const effectiveStatus = (
     task.scope === "CLASS" ? (task.userProgress?.[0]?.status ?? task.status) : task.status
@@ -170,11 +205,13 @@ export async function handleStringSelectMenu(interaction: StringSelectMenuIntera
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   const dbUser = await ensureBotUser(interaction.user);
-  const canManage = memberHasDiscordAdminPerm(interaction.member) || hasTaskPanelPrivilege(dbUser.roles);
-  const payload = await buildInteractiveTaskPayload(taskId, dbUser.id, canManage);
+  const canManage =
+    hasTaskPanelPrivilege(dbUser.roles) ||
+    (isAuthorizedGuild(interaction.guildId) && memberHasDiscordAdminPerm(interaction.member));
+  const payload = await buildInteractiveTaskPayload(taskId, dbUser.id, dbUser.prodi, dbUser.kelas, canManage);
 
   if (!payload) {
-    await interaction.editReply({ content: "❌ Tugas ini sudah tidak ditemukan di database." });
+    await interaction.editReply({ content: "❌ Tugas tidak ditemukan atau kamu tidak memiliki akses." });
     return;
   }
 
@@ -186,19 +223,30 @@ export async function handleButtonInteraction(interaction: ButtonInteraction): P
 
   if (parts[0] === "tugas" && parts[1] === "status" && parts[2] && parts[3]) {
     const [, , taskId, statusRaw] = parts;
+    if (!VALID_TASK_STATUSES.includes(statusRaw as TaskStatus)) {
+      await interaction.reply({ content: "❌ Status tugas tidak valid.", flags: MessageFlags.Ephemeral });
+      return;
+    }
     const nextStatus = statusRaw as TaskStatus;
     const dbUser = await ensureBotUser(interaction.user);
-    const canManage = memberHasDiscordAdminPerm(interaction.member) || hasTaskPanelPrivilege(dbUser.roles);
+    const canManage =
+      hasTaskPanelPrivilege(dbUser.roles) ||
+      (isAuthorizedGuild(interaction.guildId) && memberHasDiscordAdminPerm(interaction.member));
 
-    const res = await updateTaskStatusForUser(taskId, dbUser.id, nextStatus, canManage);
+    const res = await updateTaskStatusForUser(taskId, dbUser.id, nextStatus, canManage, {
+      prodi: dbUser.prodi,
+      kelas: dbUser.kelas,
+    });
     if (!res.ok) {
       await interaction.reply({ content: `❌ ${res.error}`, flags: MessageFlags.Ephemeral });
       return;
     }
 
-    const updatedPayload = await buildInteractiveTaskPayload(taskId, dbUser.id, canManage);
+    const updatedPayload = await buildInteractiveTaskPayload(taskId, dbUser.id, dbUser.prodi, dbUser.kelas, canManage);
     if (updatedPayload) {
-      await interaction.update(updatedPayload);
+      await interaction.update(updatedPayload).catch(async () => {
+        await interaction.reply({ ...updatedPayload, flags: MessageFlags.Ephemeral }).catch(() => {});
+      });
     } else {
       await interaction.reply({
         content: `✅ Status **${res.task.title}** diubah menjadi ${STATUS_LABELS[nextStatus]}.`,
@@ -211,12 +259,22 @@ export async function handleButtonInteraction(interaction: ButtonInteraction): P
   if (parts[0] === "subtask" && parts[1] === "toggle" && parts[2] && parts[3]) {
     const [, , taskId, subtaskId] = parts;
     const dbUser = await ensureBotUser(interaction.user);
-    const canManage = memberHasDiscordAdminPerm(interaction.member) || hasTaskPanelPrivilege(dbUser.roles);
+    const canManage =
+      hasTaskPanelPrivilege(dbUser.roles) ||
+      (isAuthorizedGuild(interaction.guildId) && memberHasDiscordAdminPerm(interaction.member));
 
     const [task, subtask] = await Promise.all([
       prisma.task.findUnique({
         where: { id: taskId },
-        select: { id: true, scope: true, createdById: true, assignedTo: true, members: { select: { userId: true } } },
+        select: {
+          id: true,
+          scope: true,
+          prodi: true,
+          kelas: true,
+          createdById: true,
+          assignedTo: true,
+          members: { select: { userId: true } },
+        },
       }),
       prisma.taskSubtask.findUnique({ where: { id: subtaskId } }),
     ]);
@@ -226,7 +284,10 @@ export async function handleButtonInteraction(interaction: ButtonInteraction): P
       return;
     }
 
-    if (!canMutateSubtasks(task, dbUser.id, canManage)) {
+    if (
+      !canViewTaskRecord(task, dbUser.id, dbUser.prodi, dbUser.kelas, canManage) ||
+      !canMutateSubtasks(task, dbUser.id, canManage)
+    ) {
       await interaction.reply({
         content: "❌ Subtugas tugas kelas hanya dapat diubah oleh PJ/Admin atau pemilik tugas.",
         flags: MessageFlags.Ephemeral,
@@ -239,9 +300,11 @@ export async function handleButtonInteraction(interaction: ButtonInteraction): P
       data: { isDone: !subtask.isDone },
     });
 
-    const refreshed = await buildInteractiveTaskPayload(taskId, dbUser.id, canManage);
+    const refreshed = await buildInteractiveTaskPayload(taskId, dbUser.id, dbUser.prodi, dbUser.kelas, canManage);
     if (refreshed) {
-      await interaction.update(refreshed);
+      await interaction.update(refreshed).catch(async () => {
+        await interaction.reply({ ...refreshed, flags: MessageFlags.Ephemeral }).catch(() => {});
+      });
     }
     return;
   }
@@ -249,7 +312,9 @@ export async function handleButtonInteraction(interaction: ButtonInteraction): P
   if (parts[0] === "diskusi" && parts[1] === "solve" && parts[2]) {
     const discussionId = parts[2];
     const dbUser = await findBotUser(interaction.user.id);
-    const canManage = memberHasDiscordAdminPerm(interaction.member) || hasTaskPanelPrivilege(dbUser?.roles);
+    const canManage =
+      hasTaskPanelPrivilege(dbUser?.roles) ||
+      (isAuthorizedGuild(interaction.guildId) && memberHasDiscordAdminPerm(interaction.member));
 
     const discussion = await prisma.courseDiscussion.findUnique({ where: { id: discussionId } });
     if (!discussion) {
@@ -284,7 +349,9 @@ export async function handleButtonInteraction(interaction: ButtonInteraction): P
       new ButtonBuilder().setLabel("Buka Forum Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/discussions`),
     );
 
-    await interaction.update({ components: [updatedRow] });
+    await interaction.update({ components: [updatedRow] }).catch(async () => {
+      await interaction.reply({ content: "✅ Diskusi ditandai terjawab.", flags: MessageFlags.Ephemeral }).catch(() => {});
+    });
   }
 }
 
@@ -293,10 +360,10 @@ export async function handleModalSubmit(interaction: ModalSubmitInteraction): Pr
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-  const judul = interaction.fields.getTextInputValue("judul").trim();
-  const matkulInput = interaction.fields.getTextInputValue("matkul").trim();
-  const deadlineRaw = interaction.fields.getTextInputValue("deadline").trim();
-  const catatanRaw = interaction.fields.getTextInputValue("catatan").trim();
+  const judul = interaction.fields.getTextInputValue("judul").trim().slice(0, 120);
+  const matkulInput = interaction.fields.getTextInputValue("matkul").trim().slice(0, 100);
+  const deadlineRaw = interaction.fields.getTextInputValue("deadline").trim().slice(0, 64);
+  const catatanRaw = interaction.fields.getTextInputValue("catatan").trim().slice(0, 2000);
 
   if (!judul) {
     await interaction.editReply({ content: "❌ Judul tugas tidak boleh kosong." });
@@ -313,11 +380,20 @@ export async function handleModalSubmit(interaction: ModalSubmitInteraction): Pr
 
   try {
     const dbUser = await ensureBotUser(interaction.user);
-    const guildId = interaction.guildId || process.env.DISCORD_GUILD_ID || "1547427568599302287";
+    const authorizedGuildId = isAuthorizedGuild(interaction.guildId)
+      ? interaction.guildId!
+      : getAuthorizedGuildIds()[0];
+    if (!authorizedGuildId) {
+      await interaction.editReply({ content: "❌ Konfigurasi server TaskPanel belum tersedia." });
+      return;
+    }
 
     await prisma.guild.upsert({
-      where: { id: guildId },
-      create: { id: guildId, name: interaction.guild?.name || "FATISDA UNS 2026" },
+      where: { id: authorizedGuildId },
+      create: {
+        id: authorizedGuildId,
+        name: (isAuthorizedGuild(interaction.guildId) ? interaction.guild?.name : null) || "FTSDUAENAM",
+      },
       update: {},
     });
 
@@ -326,7 +402,7 @@ export async function handleModalSubmit(interaction: ModalSubmitInteraction): Pr
 
     const task = await prisma.task.create({
       data: {
-        guildId,
+        guildId: authorizedGuildId,
         title: judul,
         description: catatanRaw || null,
         status: "TODO",

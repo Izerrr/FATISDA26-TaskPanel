@@ -61,8 +61,8 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
         setSuccess(false);
         onClose();
       }, 2000);
-    } catch (err: any) {
-      setErrorMsg(err.message || "Terjadi kesalahan saat mengirim masukan.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Terjadi kesalahan saat mengirim masukan.");
     } finally {
       setSubmitting(false);
     }
@@ -111,7 +111,7 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                       onClick={() => setCategory(item.id)}
                       className={`flex items-center gap-2 rounded-xl border p-2 text-xs font-semibold transition text-left ${
                         isSelected
-                          ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-300 shadow-2xs"
+                          ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-300 shadow-sm"
                           : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                       }`}
                     >

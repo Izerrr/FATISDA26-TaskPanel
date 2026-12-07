@@ -4,6 +4,11 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolveDiscordTaskRoute, sendDiscordNotification } from "@/lib/discord";
 import { formatWib } from "@/lib/datetime";
+import { canManageTargetScope } from "@/lib/task-access";
+import { Kelas, Prodi } from "@prisma/client";
+
+const VALID_PRODIS = new Set<string>(Object.values(Prodi));
+const VALID_KELAS = new Set<string>(Object.values(Kelas));
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +40,7 @@ export async function POST(req: NextRequest) {
       where: { id: session.user.id },
       select: {
         id: true,
+        discordId: true,
         username: true,
         roles: true,
         prodi: true,
@@ -53,11 +59,29 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const targetProdi = body.prodi || user.prodi || "INFORMATIKA";
-    const targetKelas = body.kelas || user.kelas || "A";
-    const customTitle = body.title?.trim() || "Simulasi Pengujian Notifikasi Tugas";
-    const customDescription = body.description?.trim() || "Ini adalah pesan pengujian dari Admin Testing Environment untuk memastikan routing notifikasi Discord dan mention role berjalan dengan sempurna.";
-    const includePing = body.includePing !== false;
+    const rawProdi = typeof body?.prodi === "string" ? body.prodi.trim() : null;
+    const rawKelas = typeof body?.kelas === "string" ? body.kelas.trim() : null;
+    if (rawProdi && !VALID_PRODIS.has(rawProdi)) {
+      return NextResponse.json({ error: "Program studi tidak valid" }, { status: 400 });
+    }
+    if (rawKelas && !VALID_KELAS.has(rawKelas)) {
+      return NextResponse.json({ error: "Kelas tidak valid" }, { status: 400 });
+    }
+
+    const targetProdi = (rawProdi as Prodi | null) || user.prodi || "INFORMATIKA";
+    const targetKelas = (rawKelas as Kelas | null) || user.kelas || "A";
+
+    if (!canManageTargetScope(user, targetProdi, targetKelas)) {
+      return NextResponse.json({ error: "Tidak memiliki izin simulasi untuk prodi/kelas tersebut" }, { status: 403 });
+    }
+
+    const customTitle = (typeof body?.title === "string" && body.title.trim() ? body.title.trim() : "Simulasi Pengujian Notifikasi Tugas").slice(0, 120);
+    const customDescription = (
+      typeof body?.description === "string" && body.description.trim()
+        ? body.description.trim()
+        : "Ini adalah pesan pengujian dari Admin Testing Environment untuk memastikan routing notifikasi Discord dan mention role berjalan dengan sempurna."
+    ).slice(0, 500);
+    const includePing = body?.includePing !== false;
 
     const guildId = process.env.DISCORD_GUILD_ID || "default-guild";
     const route = await resolveDiscordTaskRoute(guildId, targetProdi, targetKelas);
@@ -96,7 +120,7 @@ export async function POST(req: NextRequest) {
         minute: "2-digit",
       })} WIB`,
       `🏷️ **Tipe:** Tugas Kelas (${prodiLabel} ${targetKelas})`,
-      `👤 **Penguji:** <@${user.id}> (${user.username})`,
+      `👤 **Penguji:** ${user.discordId ? `<@${user.discordId}> (${user.username})` : user.username}`,
       `⚙️ **Metode Pengiriman:** \`${deliveryMethod}\``,
     ];
 
@@ -141,7 +165,7 @@ export async function POST(req: NextRequest) {
     console.error("[POST /api/tasks/test-notify]", error);
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : "Gagal menjalankan test pengiriman notifikasi",
+        error: "Gagal menjalankan test pengiriman notifikasi",
       },
       { status: 500 },
     );

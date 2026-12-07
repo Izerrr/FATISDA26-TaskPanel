@@ -29,6 +29,7 @@ export interface Command {
   aliases?: string[];
   kind?: "slash" | "context";
   run?: (client: ExtendedClient, context: CommandContext, args: string[]) => Promise<unknown>;
+  execute?: (client: ExtendedClient, interaction: ChatInputCommandInteraction) => Promise<unknown>;
   runContextMenu?: (client: ExtendedClient, interaction: MessageContextMenuCommandInteraction) => Promise<unknown>;
 }
 

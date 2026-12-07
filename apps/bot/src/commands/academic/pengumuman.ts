@@ -11,6 +11,7 @@ import {
   memberHasDiscordAdminPerm,
 } from "../../lib/academic.js";
 import { fetchGuildChannelSafe, resolveConfiguredChannelId } from "../../lib/channels.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "pengumuman",
@@ -88,7 +89,9 @@ const command: Command = {
 
         const dbUser = await ensureBotUser(author);
         const member = context.guild?.members.cache.get(author.id);
-        const isAllowed = hasTaskPanelPrivilege(dbUser.roles) || memberHasDiscordAdminPerm(member);
+        const isAllowed =
+          hasTaskPanelPrivilege(dbUser.roles) ||
+          (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(member));
 
         if (!isAllowed) {
           await reply(context, {
@@ -158,14 +161,16 @@ const command: Command = {
 
       if (sub === "hapus") {
         const rawId = isSlash(context) ? context.options.getString("id", true).trim() : args[1]?.trim();
-        if (!rawId) {
-          await reply(context, { content: "❌ Masukkan ID pengumuman yang ingin dihapus.", ephemeral: true });
+        if (!rawId || rawId.length < 4) {
+          await reply(context, { content: "❌ Masukkan minimal 4 karakter ID pengumuman yang ingin dihapus.", ephemeral: true });
           return;
         }
 
         const dbUser = await ensureBotUser(author);
         const member = context.guild?.members.cache.get(author.id);
-        const isPriv = hasTaskPanelPrivilege(dbUser.roles) || memberHasDiscordAdminPerm(member);
+        const isPriv =
+          hasTaskPanelPrivilege(dbUser.roles) ||
+          (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(member));
 
         const matches = await prisma.announcement.findMany({
           where: rawId.length >= 20 ? { id: rawId } : { id: { endsWith: rawId } },

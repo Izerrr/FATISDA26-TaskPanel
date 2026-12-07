@@ -28,9 +28,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
     }
 
-    if (userBefore.discordId) {
-      await syncCurrentUser(userBefore.discordId);
+    if (!userBefore.discordId) {
+      return NextResponse.json(
+        { error: "Akun belum terhubung dengan Discord." },
+        { status: 400 },
+      );
     }
+
+    await syncCurrentUser(userBefore.discordId);
 
     const user = await prisma.user.findUnique({
       where: {
@@ -59,7 +64,7 @@ export async function POST(req: NextRequest) {
     console.error("[POST /api/me/sync]", error);
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : "Gagal menyinkronkan profil Discord",
+        error: "Gagal menyinkronkan profil Discord",
       },
       { status: 500 },
     );

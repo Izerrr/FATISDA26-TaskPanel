@@ -78,7 +78,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal memuat pengaturan sistem.",
+        error: "Gagal memuat pengaturan sistem.",
       },
       { status: 500 },
     );
@@ -90,7 +90,10 @@ export async function PUT(request: NextRequest) {
     const auth = await requireAdminSession();
     if (!auth.authorized) return auth.response;
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ success: false, error: "Payload pengaturan tidak valid." }, { status: 400 });
+    }
     const updated = await saveAdminSettings(
       {
         examMode: body.examMode,
@@ -111,12 +114,15 @@ export async function PUT(request: NextRequest) {
     });
   } catch (error) {
     console.error("[PUT /api/admin/settings]", error);
+    const isValidationError =
+      error instanceof Error &&
+      (error.message.includes("URL Google Sheets") || error.message.includes("harus berupa objek"));
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal menyimpan pengaturan sistem.",
+        error: isValidationError ? error.message : "Gagal menyimpan pengaturan sistem.",
       },
-      { status: 500 },
+      { status: isValidationError ? 400 : 500 },
     );
   }
 }
@@ -127,8 +133,9 @@ export async function POST(request: NextRequest) {
     if (!auth.authorized) return auth.response;
 
     const body = await request.json().catch(() => ({}));
-    if (body.action === "rollback") {
+    if (body?.action === "rollback") {
       const restored = await rollbackSourcesSetting(auth.userId);
+      invalidateClassGroupsCache();
       return NextResponse.json({
         success: true,
         message: "Konfigurasi tautan Google Sheets berhasil dikembalikan ke versi sebelumnya.",
@@ -145,7 +152,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "Gagal memproses aksi pengaturan.",
+        error: "Gagal memproses aksi pengaturan.",
       },
       { status: 500 },
     );

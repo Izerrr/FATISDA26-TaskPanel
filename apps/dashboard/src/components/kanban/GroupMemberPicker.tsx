@@ -213,7 +213,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
             return (
               <div
                 key={member.id}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs shadow-sm"
               >
                 {member.avatar ? (
                   <img src={member.avatar} alt={displayName} className="h-4 w-4 rounded-full object-cover" />
@@ -247,7 +247,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
           onClick={() => setPickerMode("auto")}
           className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold transition ${
             pickerMode === "auto"
-              ? "bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-2xs"
+              ? "bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-sm"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
           }`}
         >
@@ -260,7 +260,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
           onClick={() => setPickerMode("manual")}
           className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold transition ${
             pickerMode === "manual"
-              ? "bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-2xs"
+              ? "bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-sm"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
           }`}
         >
@@ -285,13 +285,13 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
                     type="button"
                     onClick={() => handleQuickImportAssignment(assign)}
                     disabled={importing}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition active:scale-95 disabled:opacity-50 shadow-2xs"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition active:scale-95 disabled:opacity-50 shadow-sm"
                   >
                     <Users className="h-3 w-3 text-indigo-500" />
                     <span>
                       {assign.tabName} · {assign.teamName}
                     </span>
-                    <span className="rounded-md bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.2 text-[10px] font-mono">
+                    <span className="rounded-md bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 text-[10px] font-mono">
                       +{assign.memberCount}
                     </span>
                   </button>
@@ -353,7 +353,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
                   type="button"
                   onClick={() => handleImportTeam(`${activeTab.name} - ${activeTeam.name}`, activeTeam.members)}
                   disabled={importing || activeTeam.members.length === 0}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-indigo-700 transition active:scale-95 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 transition active:scale-95 disabled:opacity-50"
                 >
                   {importing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

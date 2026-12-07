@@ -118,7 +118,7 @@ export default function AdminAnalyticsPage() {
           </h1>
           <p className="mt-2.5 text-sm text-liquid-text-secondary dark:text-slate-400">
             Halaman analitik dan pemantauan platform ini hanya dapat diakses oleh akun dengan hak istimewa
-            Administrator, Owner, atau Ketua Angkatan FATISDA 2026.
+            Administrator, Owner, atau Ketua Angkatan FTSDUAENAM.
           </p>
           <div className="mt-6 flex justify-center">
             <Link
@@ -181,7 +181,7 @@ export default function AdminAnalyticsPage() {
               type="button"
               onClick={() => void mutate()}
               disabled={isLoading || isValidating}
-              className="inline-flex items-center gap-2 rounded-xl border border-liquid-border bg-white px-3.5 py-2 text-xs font-semibold text-liquid-text transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 shadow-2xs"
+              className="inline-flex items-center gap-2 rounded-xl border border-liquid-border bg-white px-3.5 py-2 text-xs font-semibold text-liquid-text transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 shadow-sm"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isValidating ? "animate-spin" : ""}`} />
               <span>{isValidating ? "Menyegarkan..." : "Segarkan Data"}</span>
@@ -210,7 +210,7 @@ export default function AdminAnalyticsPage() {
             {/* Top 4 KPI Metrics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {/* Card 1: Total Users who accessed TaskPanel */}
-              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-2xs transition hover:shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">
                     Mahasiswa Aktif TaskPanel
@@ -232,7 +232,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {/* Card 2: Google UNS Users */}
-              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-2xs transition hover:shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">
                     Akun Google UNS
@@ -255,7 +255,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {/* Card 3: Discord Users */}
-              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-2xs transition hover:shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">
                     Login via Discord
@@ -278,7 +278,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {/* Card 4: Linked Both */}
-              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-2xs transition hover:shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="relative overflow-hidden rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">
                     Akun Tertaut Ganda
@@ -304,7 +304,7 @@ export default function AdminAnalyticsPage() {
             {/* Row 2: Adopsi Autentikasi & Progres Tugas */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Box 1: Status Adopsi Platform & Provider */}
-              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
@@ -387,7 +387,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {/* Box 2: Statistik Manajemen Tugas */}
-              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
@@ -510,7 +510,7 @@ export default function AdminAnalyticsPage() {
             {/* Row 3: Sebaran Prodi & Sebaran Kelas */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Sebaran Prodi */}
-              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
                   Sebaran Program Studi (Prodi)
                 </h2>
@@ -556,7 +556,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {/* Sebaran Kelas */}
-              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
                   Sebaran Kelas Mahasiswa
                 </h2>
@@ -612,7 +612,7 @@ export default function AdminAnalyticsPage() {
             {/* Row 4: Komunitas & Laporan Feedback */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {/* Ekosistem Ringkas */}
-              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
                   Ekosistem Akademik
                 </h2>
@@ -669,7 +669,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {/* Laporan Feedback & Bug Terbaru */}
-              <div className="lg:col-span-2 rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="lg:col-span-2 rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
@@ -690,7 +690,7 @@ export default function AdminAnalyticsPage() {
                           onClick={() => setFeedbackStatusFilter(st)}
                           className={`rounded-lg px-2 py-1 transition cursor-pointer ${
                             feedbackStatusFilter === st
-                              ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs"
+                              ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
                               : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                           }`}
                         >
@@ -811,7 +811,7 @@ export default function AdminAnalyticsPage() {
             </div>
 
             {/* Row 5: 12 Mahasiswa Terdaftar Terbaru */}
-            <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="rounded-2xl border border-liquid-border/80 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between pb-1">
                 <div>
                   <h2 className="text-base font-bold text-liquid-text dark:text-slate-100">
@@ -843,7 +843,7 @@ export default function AdminAnalyticsPage() {
                               className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                             />
                           ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-liquid-accent text-xs font-bold text-white shadow-2xs">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-liquid-accent text-xs font-bold text-white shadow-sm">
                               {u.username.charAt(0).toUpperCase()}
                             </div>
                           )}
@@ -937,7 +937,7 @@ export default function AdminAnalyticsPage() {
                                   className="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                                 />
                               ) : (
-                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-liquid-accent text-xs font-bold text-white shadow-2xs">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-liquid-accent text-xs font-bold text-white shadow-sm">
                                   {u.username.charAt(0).toUpperCase()}
                                 </div>
                               )}

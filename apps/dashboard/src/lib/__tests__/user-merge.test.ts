@@ -13,6 +13,15 @@ describe("mergeUserAccounts (atomic account linking)", () => {
       courseDiscussion: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       discussionReply: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       feedback: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      taskSubtask: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      vaultSuggestion: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      notification: { updateMany: vi.fn().mockResolvedValue({ count: 2 }) },
+      pushSubscription: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      calendarFeedToken: {
+        findUnique: vi.fn().mockResolvedValue(null),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+        deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      },
       taskUserProgress: {
         findMany: vi.fn().mockResolvedValue([{ taskId: "task-1", status: "IN_PROGRESS" }]),
         createMany: vi.fn().mockResolvedValue({ count: 1 }),
@@ -74,6 +83,26 @@ describe("mergeUserAccounts (atomic account linking)", () => {
     expect(tx.feedback.updateMany).toHaveBeenCalledWith({
       where: { authorId: "google_123" },
       data: { authorId: "discord_999" },
+    });
+    expect(tx.taskSubtask.updateMany).toHaveBeenCalledWith({
+      where: { assigneeId: "google_123" },
+      data: { assigneeId: "discord_999" },
+    });
+    expect(tx.vaultSuggestion.updateMany).toHaveBeenCalledWith({
+      where: { authorId: "google_123" },
+      data: { authorId: "discord_999" },
+    });
+    expect(tx.notification.updateMany).toHaveBeenCalledWith({
+      where: { userId: "google_123" },
+      data: { userId: "discord_999" },
+    });
+    expect(tx.pushSubscription.updateMany).toHaveBeenCalledWith({
+      where: { userId: "google_123" },
+      data: { userId: "discord_999" },
+    });
+    expect(tx.calendarFeedToken.updateMany).toHaveBeenCalledWith({
+      where: { userId: "google_123" },
+      data: { userId: "discord_999" },
     });
 
     expect(tx.taskUserProgress.createMany).toHaveBeenCalledWith({

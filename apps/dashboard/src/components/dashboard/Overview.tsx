@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { AlertCircle, BarChart3, Check, CheckCircle2, Clock3, Flame, ListTodo, Loader2, TrendingUp } from "lucide-react";
-import type { Course, Schedule, Task, TaskStatus } from "@/types";
+import type { Course, Schedule, Task } from "@/types";
 import { formatWib } from "@/lib/datetime";
+import { formatCourseCode } from "@/lib/course-code";
 import { OverviewSchedule } from "./OverviewSchedule";
 import { OverviewExam } from "./OverviewExam";
 import { OverviewClassGroups } from "./OverviewClassGroups";
@@ -16,9 +17,18 @@ interface OverviewProps {
   roles?: string[];
   userId?: string;
   onTaskMutate?: () => void;
+  taskBoardSlot?: React.ReactNode;
 }
 
-export function Overview({ tasks, schedules, courses = [], roles = [], userId, onTaskMutate }: OverviewProps) {
+export function Overview({
+  tasks,
+  schedules,
+  courses = [],
+  roles = [],
+  userId,
+  onTaskMutate,
+  taskBoardSlot,
+}: OverviewProps) {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
@@ -110,18 +120,25 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
   ];
 
   return (
-    <div className="w-full max-w-full min-w-0 space-y-5 sm:space-y-6">
-      {/* 4 Quick Stat Cards */}
+    <div className="w-full max-w-full min-w-0 space-y-4 sm:space-y-5">
+      {/* 1. 4 Quick Stat Cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
-            <div key={stat.label} className="min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+            <div
+              key={stat.label}
+              className="min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5"
+            >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-liquid-text-secondary dark:text-slate-400">{stat.label}</p>
-                  <p className="mt-1 text-2xl font-bold text-liquid-text dark:text-slate-100 sm:text-3xl">{stat.value}</p>
+                  <p className="truncate text-xs font-medium text-liquid-text-secondary dark:text-slate-400">
+                    {stat.label}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-liquid-text dark:text-slate-100 sm:text-3xl">
+                    {stat.value}
+                  </p>
                 </div>
 
                 <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${stat.tone}`}>
@@ -133,17 +150,19 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
         })}
       </div>
 
-      {/* Productivity Progress & Countdown Bar */}
-      <section className="w-full max-w-full min-w-0 rounded-3xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      {/* 2. Productivity Progress & Countdown Bar */}
+      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-liquid-text dark:text-slate-100">Tingkat Penyelesaian Tugas</h3>
-                <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">{completionRate}% Selesai</span>
+                <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                  {completionRate}% Selesai
+                </span>
               </div>
               <p className="mt-0.5 truncate text-xs text-liquid-text-secondary dark:text-slate-400">
                 {done} dari {tasks.length} tugas telah diselesaikan
@@ -153,7 +172,7 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
 
           {closestTask && closestHours !== null && (
             <div
-              className={`flex w-full max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-2xl border px-3.5 py-2 text-xs sm:w-auto sm:max-w-md ${
+              className={`flex w-full max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-xl border px-3.5 py-2 text-xs sm:w-auto sm:max-w-md ${
                 closestHours < 0
                   ? "border-rose-200/70 bg-rose-50/90 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
                   : "border-amber-200/60 bg-amber-50/80 text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-300"
@@ -166,7 +185,10 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
               />
               <div className="min-w-0 truncate">
                 <span>{closestHours < 0 ? "Terlewat: " : "Deadline Terdekat: "}</span>
-                <strong className="inline-block max-w-[130px] truncate align-bottom font-bold text-slate-800 dark:text-slate-100 sm:max-w-[200px]" title={closestTask.title}>
+                <strong
+                  className="inline-block max-w-[130px] truncate align-bottom font-bold text-slate-800 dark:text-slate-100 sm:max-w-[200px]"
+                  title={closestTask.title}
+                >
                   {closestTask.title}
                 </strong>{" "}
                 <span className="shrink-0 whitespace-nowrap">
@@ -188,41 +210,45 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
         </div>
 
         {/* Visual Progress Bar */}
-        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-          <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-500" style={{ width: `${completionRate}%` }} />
+        <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-liquid-accent to-emerald-500 transition-all duration-500"
+            style={{ width: `${completionRate}%` }}
+          />
         </div>
       </section>
 
-      {/* Jadwal UTS / UAS Terdekat & Agenda Ujian */}
+      {/* 3. Jadwal UTS / UAS (Collapsible, defaults collapsed) */}
       <OverviewExam />
 
-      {/* Ruang Kelas & Pembagian Kelompok */}
-      <OverviewClassGroups />
-
-      {/* Main Grid: Deadlines & Today's Schedule */}
-      <div className="grid w-full max-w-full min-w-0 gap-5 sm:gap-6 lg:grid-cols-3">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-6 lg:col-span-2">
+      {/* 4. Deadline & Pengingat Tugas + Jadwal Hari Ini (with Exam events integrated) */}
+      <div className="grid w-full max-w-full min-w-0 gap-4 sm:gap-5 lg:grid-cols-3">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="font-bold text-liquid-text dark:text-slate-100">Deadline &amp; Pengingat Tugas</h2>
-              <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">Tugas yang perlu segera diselesaikan, termasuk yang melewati tenggat.</p>
+              <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">
+                Tugas yang perlu segera diselesaikan, termasuk yang melewati tenggat.
+              </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
               {overdueList.length > 0 && (
-                <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
+                <span className="whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
                   {overdueList.length} terlewat
                 </span>
               )}
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-600 dark:bg-blue-950/60 dark:text-blue-300">
+              <span className="whitespace-nowrap rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-liquid-accent dark:bg-blue-950/60 dark:text-blue-300">
                 {urgentDeadlines.length} tugas
               </span>
             </div>
           </div>
 
-          <div className="mt-4 space-y-3 sm:mt-5">
+          <div className="mt-4 space-y-2.5 sm:space-y-3">
             {urgentDeadlines.length === 0 ? (
-              <div className="rounded-xl bg-slate-50 p-5 text-sm text-liquid-text-secondary dark:bg-slate-800/50 dark:text-slate-400">🎉 Belum ada deadline yang mendekat. Waktunya santai!</div>
+              <div className="rounded-xl bg-slate-50 p-5 text-sm text-liquid-text-secondary dark:bg-slate-800/50 dark:text-slate-400">
+                🎉 Belum ada deadline yang mendekat. Waktunya santai!
+              </div>
             ) : (
               urgentDeadlines.map((task) => {
                 const isOverdue = Boolean(task.dueDate && new Date(task.dueDate) < now);
@@ -240,7 +266,7 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
                     className={`group flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition sm:p-4 ${
                       isOverdue
                         ? "border-rose-200/80 bg-rose-50/40 hover:border-rose-300 hover:bg-rose-50/70 dark:border-rose-900/50 dark:bg-rose-950/20 dark:hover:bg-rose-950/35"
-                        : "border-slate-100 hover:border-liquid-accent/40 hover:bg-slate-50/80 dark:border-slate-800 dark:hover:border-sky-500/40 dark:hover:bg-slate-800/60"
+                        : "border-slate-100 hover:border-liquid-accent/40 hover:bg-slate-50/80 dark:border-slate-800 dark:hover:border-blue-500/40 dark:hover:bg-slate-800/60"
                     }`}
                   >
                     {/* Quick Complete Checkbox */}
@@ -260,27 +286,39 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <p className="truncate text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-sky-400">
+                        <p className="truncate text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400">
                           {task.title}
                         </p>
-                        <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${scopeBadge.cls}`}>
+                        <span
+                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${scopeBadge.cls}`}
+                        >
                           {scopeBadge.label}
                         </span>
                       </div>
                       <p className="mt-0.5 truncate text-xs text-liquid-text-secondary dark:text-slate-400">
-                        {task.course ? `${task.course.code} · ${task.course.name}` : "Tanpa mata kuliah"}
+                        {task.course
+                          ? `${formatCourseCode(task.course.code, task.course.name)} · ${task.course.name}`
+                          : "Tanpa mata kuliah"}
                       </p>
                     </div>
 
                     <div className="ml-2 shrink-0 text-right">
-                      <p className={`text-xs font-semibold ${isOverdue ? "text-rose-600 dark:text-rose-400" : "text-liquid-text dark:text-slate-100"}`}>
+                      <p
+                        className={`text-xs font-semibold ${
+                          isOverdue ? "text-rose-600 dark:text-rose-400" : "text-liquid-text dark:text-slate-100"
+                        }`}
+                      >
                         {isOverdue ? "Terlewat · " : ""}
                         {formatWib(task.dueDate!, {
                           day: "2-digit",
                           month: "short",
                         })}
                       </p>
-                      <p className={`text-[11px] ${isOverdue ? "text-rose-500 dark:text-rose-400/90" : "text-liquid-text-secondary dark:text-slate-400"}`}>
+                      <p
+                        className={`text-[11px] ${
+                          isOverdue ? "text-rose-500 dark:text-rose-400/90" : "text-liquid-text-secondary dark:text-slate-400"
+                        }`}
+                      >
                         {formatWib(task.dueDate!, {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -297,6 +335,12 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
 
         <OverviewSchedule schedules={schedules} />
       </div>
+
+      {/* 5. Papan Tugas (slot passed from DashboardShell) */}
+      {taskBoardSlot}
+
+      {/* 6. Kelompok Kuliah Saya */}
+      <OverviewClassGroups />
 
       {/* Task Detail Modal for Overview */}
       {selectedTask && (
@@ -332,10 +376,10 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
         />
       )}
 
-      {/* Course Workload & Task Composition */}
-      <div className="grid w-full max-w-full min-w-0 gap-5 sm:gap-6 md:grid-cols-2">
+      {/* 7. Course Workload & Task Composition */}
+      <div className="grid w-full max-w-full min-w-0 gap-4 sm:gap-5 md:grid-cols-2">
         {/* Distribusi Beban per Matkul */}
-        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
             <div className="flex min-w-0 items-center gap-2">
               <BarChart3 className="h-4 w-4 shrink-0 text-liquid-accent" />
@@ -350,13 +394,14 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
             ) : (
               topCourseWorkloads.map((cw) => {
                 const percentage = Math.min(100, Math.round((cw.count / Math.max(1, inProgress + overdue)) * 100));
+                const shortCode = formatCourseCode(cw.code, cw.name);
                 return (
                   <div key={cw.code} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="min-w-0 flex-1 truncate font-medium text-liquid-text dark:text-slate-200">
-                        [{cw.code}] {cw.name}
+                        [{shortCode}] {cw.name}
                       </span>
-                      <span className="shrink-0 font-semibold text-liquid-accent dark:text-sky-400">{cw.count} tugas</span>
+                      <span className="shrink-0 font-semibold text-liquid-accent dark:text-blue-400">{cw.count} tugas</span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div className="h-full rounded-full bg-liquid-accent" style={{ width: `${percentage}%` }} />
@@ -369,7 +414,7 @@ export function Overview({ tasks, schedules, courses = [], roles = [], userId, o
         </section>
 
         {/* Komposisi Tugas (Personal vs Kelas) */}
-        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
           <h2 className="border-b border-slate-100 pb-3 text-sm font-bold text-liquid-text dark:border-slate-800 dark:text-slate-100">Komposisi &amp; Cakupan Tugas</h2>
 
           <div className="mt-4 space-y-4">

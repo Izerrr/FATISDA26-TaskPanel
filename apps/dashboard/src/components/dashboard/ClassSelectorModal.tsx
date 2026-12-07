@@ -60,14 +60,20 @@ export function ClassSelectorModal({
     setError(null);
 
     try {
+      const payload: { prodi?: Prodi; kelas?: Kelas; semester: number } = {
+        semester,
+      };
+      if (prodi !== initialProdi || !initialProdi) {
+        payload.prodi = prodi;
+      }
+      if (kelas !== initialKelas || !initialKelas) {
+        payload.kelas = kelas;
+      }
+
       const res = await fetch("/api/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prodi,
-          kelas,
-          semester,
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {

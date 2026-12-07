@@ -1,7 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../types.js";
 import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
-import { requirePermissions } from "../../lib/moderation.js";
+import { assertModeratorHierarchy, requirePermissions, resolveTargetMember } from "../../lib/moderation.js";
 import { clearWarnings, getWarnings } from "../../lib/warnings.js";
 import { sendModLog } from "../../lib/modLog.js";
 
@@ -22,9 +22,12 @@ const command: Command = {
     if (!guild) return;
 
     const author = getAuthor(context);
-    const userTarget = isSlash(context)
-      ? context.options.getUser("target")
-      : context.mentions.users.first() ?? (await client.users.fetch(args[0]).catch(() => null));
+    const targetMember = await resolveTargetMember(context, args);
+    const userTarget =
+      targetMember?.user ??
+      (isSlash(context)
+        ? context.options.getUser("target")
+        : context.mentions.users.first() ?? (args[0] ? await client.users.fetch(args[0]).catch(() => null) : null));
 
     if (!userTarget) {
       await reply(context, { content: "Please specify a user via mention or ID", ephemeral: true });
@@ -34,7 +37,9 @@ const command: Command = {
       await reply(context, { content: "You can't manage bot warnings", ephemeral: true });
       return;
     }
-    if (userTarget.id === author.id) {
+    if (targetMember) {
+      if (!(await assertModeratorHierarchy(context, targetMember))) return;
+    } else if (userTarget.id === author.id) {
       await reply(context, { content: "You can't clear your own warnings", ephemeral: true });
       return;
     }

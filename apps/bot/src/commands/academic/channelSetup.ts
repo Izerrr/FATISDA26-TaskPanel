@@ -5,6 +5,7 @@ import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from 
 import { requirePermissions } from "../../lib/moderation.js";
 import { setModLogChannelId } from "../../lib/modLog.js";
 import { GuildChannelSlot, resolveAllChannelAudit, updateGuildChannelSlot } from "../../lib/channels.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "channel-setup",
@@ -125,7 +126,10 @@ const command: Command = {
   async run(_client, context) {
     if (!(await requirePermissions(context, PermissionFlagsBits.ManageGuild))) return;
     const guild = context.guild;
-    if (!guild) return;
+    if (!guild || !isAuthorizedGuild(guild.id)) {
+      await reply(context, { content: "❌ Konfigurasi channel TaskPanel hanya tersedia di server resmi FTSDUAENAM.", ephemeral: true });
+      return;
+    }
 
     const author = getAuthor(context);
     const sub = isSlash(context) ? context.options.getSubcommand() : "status";

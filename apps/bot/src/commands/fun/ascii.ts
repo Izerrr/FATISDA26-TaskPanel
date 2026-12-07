@@ -14,11 +14,15 @@ const command: Command = {
       option.setName("teks").setDescription("Teks yang ingin diubah menjadi ASCII").setRequired(true)
     ),
 
-  async run(client, context, args) {
-    const msg = getStringArg(context, args, "teks");
+  async run(_client, context, args) {
+    const msg = getStringArg(context, args, "teks")?.trim();
 
     if (!msg) {
       await reply(context, { content: "Teks tidak boleh kosong!", ephemeral: true });
+      return;
+    }
+    if (msg.length > 60) {
+      await reply(context, { content: "❌ Maksimal 60 karakter untuk konversi ASCII art.", ephemeral: true });
       return;
     }
 
@@ -30,12 +34,13 @@ const command: Command = {
       await reply(context, { content: "Something went wrong", ephemeral: true });
       return;
     }
-    if (data.length > 2000) {
+    const sanitized = data.replace(/```/g, "'''");
+    if (sanitized.length > 1990) {
       await reply(context, { content: "Text is too long!", ephemeral: true });
       return;
     }
 
-    await reply(context, { content: "```" + data + "```" });
+    await reply(context, { content: "```" + sanitized + "```" });
   },
 };
 

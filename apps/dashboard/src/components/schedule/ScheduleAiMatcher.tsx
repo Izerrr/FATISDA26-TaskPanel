@@ -70,7 +70,7 @@ function MarkdownBlock({ text }: { text: string }) {
     if (line.startsWith("> ")) {
       const quoteText = line.replace(/^>\s+/, "");
       renderedElements.push(
-        <div key={`quote-${idx}`} className="rounded-xl border-l-4 border-amber-400 bg-amber-50/70 p-2.5 my-1.5 text-xs text-amber-950 dark:border-amber-500 dark:bg-amber-950/30 dark:text-amber-200 leading-relaxed shadow-xs">
+        <div key={`quote-${idx}`} className="rounded-xl border-l-4 border-amber-400 bg-amber-50/70 p-2.5 my-1.5 text-xs text-amber-950 dark:border-amber-500 dark:bg-amber-950/30 dark:text-amber-200 leading-relaxed shadow-sm">
           {renderInline(quoteText)}
         </div>,
       );
@@ -174,7 +174,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
             type="button"
             onClick={() => handleSearch(prompt)}
             disabled={loading}
-            className="rounded-full border border-sky-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-sky-700 shadow-xs transition hover:border-sky-300 hover:bg-sky-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-700"
+            className="rounded-full border border-sky-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-700"
           >
             ⚡ {prompt}
           </button>
@@ -246,7 +246,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
                   const classesDisplay = slot.classesFree.every((c) => c.length === 1) ? slot.classesFree.map((c) => `Kls ${c}`).join(" & ") : slot.classesFree.join(" ✕ ");
 
                   return (
-                    <div key={idx} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-xs hover:border-sky-200 dark:border-slate-800 dark:bg-slate-800/90 transition">
+                    <div key={idx} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm hover:border-sky-200 dark:border-slate-800 dark:bg-slate-800/90 transition">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
                         <Clock className="h-4 w-4" />
                       </div>

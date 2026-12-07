@@ -7,17 +7,17 @@ const command: Command = {
   name: "instagram",
   aliases: ["insta"],
   category: "info",
-  description: "Instagram link FATISDA26",
-  data: new SlashCommandBuilder().setName("instagram").setDescription("Menampilkan link Instagram resmi FATISDA26"),
+  description: "Link Instagram resmi FTSDUAENAM",
+  data: new SlashCommandBuilder().setName("instagram").setDescription("Menampilkan link Instagram resmi FTSDUAENAM"),
 
   async run(client, context) {
     const author = getAuthor(context);
 
     const embed = new EmbedBuilder()
       .setColor(BRAND_COLOR)
-      .setTitle("Hello There! ")
+      .setTitle("📸 Instagram Resmi FTSDUAENAM")
       .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setDescription("Link Instagram FATISDA26, Yaitu:")
+      .setDescription("Kunjungi akun Instagram FTSDUAENAM di:")
       .addFields({ name: "Link", value: "https://instagram.com/FATISDA26" })
       .setImage(FOOTER_ICON)
       .setTimestamp()
