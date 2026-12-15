@@ -76,6 +76,47 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  return handleUpsert(request, "single");
+}
+
+export async function POST(request: NextRequest) {
+  return handleUpsert(request, "batch");
+}
+
+interface NormalizedGuidelineInput {
+  courseName: string;
+  natureType: ExamNatureType;
+  examFormat: string;
+  materialScope: string;
+  equipmentNotes: string;
+  clear: boolean;
+}
+
+function normalizeGuidelineInputItem(raw: unknown): NormalizedGuidelineInput | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const item = raw as Record<string, unknown>;
+  const courseName =
+    typeof item.courseName === "string" ? item.courseName.trim().slice(0, 120) : "";
+  if (!courseName) return null;
+
+  const rawNature = typeof item.natureType === "string" ? item.natureType.trim() : "OTHER";
+  const natureType: ExamNatureType = VALID_EXAM_NATURES.has(rawNature as ExamNatureType)
+    ? (rawNature as ExamNatureType)
+    : "OTHER";
+
+  return {
+    courseName,
+    natureType,
+    examFormat: typeof item.examFormat === "string" ? item.examFormat.trim().slice(0, 600) : "",
+    materialScope:
+      typeof item.materialScope === "string" ? item.materialScope.trim().slice(0, 1000) : "",
+    equipmentNotes:
+      typeof item.equipmentNotes === "string" ? item.equipmentNotes.trim().slice(0, 1500) : "",
+    clear: Boolean(item.clear),
+  };
+}
+
+async function handleUpsert(request: NextRequest, mode: "single" | "batch") {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -105,17 +146,12 @@ export async function PUT(request: NextRequest) {
     const prodiRaw = typeof body.prodi === "string" ? body.prodi.trim() : "";
     const kelasRaw = typeof body.kelas === "string" ? body.kelas.trim() : "";
     const semester = typeof body.semester === "number" ? body.semester : Number(body.semester);
-    const courseName =
-      typeof body.courseName === "string" ? body.courseName.trim().slice(0, 120) : "";
 
     if (!VALID_PRODIS.has(prodiRaw) || !VALID_KELAS.has(kelasRaw)) {
       return NextResponse.json({ success: false, error: "Prodi atau kelas tidak valid." }, { status: 400 });
     }
     if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
       return NextResponse.json({ success: false, error: "Semester harus 1–8." }, { status: 400 });
-    }
-    if (!courseName) {
-      return NextResponse.json({ success: false, error: "Nama mata kuliah wajib diisi." }, { status: 400 });
     }
 
     const prodi = prodiRaw as Prodi;
@@ -132,37 +168,46 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const rawNature = typeof body.natureType === "string" ? body.natureType.trim() : "OTHER";
-    if (!VALID_EXAM_NATURES.has(rawNature as ExamNatureType)) {
-      return NextResponse.json({ success: false, error: "Sifat ujian tidak valid." }, { status: 400 });
+    let items: NormalizedGuidelineInput[] = [];
+    if (mode === "batch") {
+      if (!Array.isArray(body.items) || body.items.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "Daftar mata kuliah (items) wajib diisi." },
+          { status: 400 },
+        );
+      }
+      if (body.items.length > 40) {
+        return NextResponse.json(
+          { success: false, error: "Maksimal 40 mata kuliah dalam satu batch." },
+          { status: 400 },
+        );
+      }
+      items = body.items
+        .map(normalizeGuidelineInputItem)
+        .filter((x): x is NormalizedGuidelineInput => x !== null);
+      if (items.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "Tidak ada data mata kuliah valid untuk disimpan." },
+          { status: 400 },
+        );
+      }
+    } else {
+      const single = normalizeGuidelineInputItem(body);
+      if (!single) {
+        return NextResponse.json(
+          { success: false, error: "Nama mata kuliah wajib diisi." },
+          { status: 400 },
+        );
+      }
+      items = [single];
     }
-    const natureType = rawNature as ExamNatureType;
-
-    const examFormat = typeof body.examFormat === "string" ? body.examFormat.trim().slice(0, 600) : "";
-    const materialScope =
-      typeof body.materialScope === "string" ? body.materialScope.trim().slice(0, 1000) : "";
-    const equipmentNotes =
-      typeof body.equipmentNotes === "string" ? body.equipmentNotes.trim().slice(0, 1500) : "";
-    const clear = Boolean(body.clear);
 
     const settingKey = examGuidelineSettingKey(examType, prodi, semester, kelas);
-    const courseKey = normalizeExamCourseKey(courseName);
+    const updatedByName = user.name?.trim() || user.username;
+    const nowIso = new Date().toISOString();
+    const savedEntries: ExamGuideline[] = [];
 
-    const savedEntry: ExamGuideline | null = clear
-      ? null
-      : {
-          courseKey,
-          courseName,
-          natureType,
-          examFormat,
-          materialScope,
-          equipmentNotes,
-          updatedById: user.id,
-          updatedByName: user.name?.trim() || user.username,
-          updatedAt: new Date().toISOString(),
-        };
-
-    await prisma.$transaction(async (tx) => {
+    const mergedMap = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${settingKey}))`;
 
       const existingRow = await tx.systemSetting.findUnique({ where: { key: settingKey } });
@@ -175,10 +220,25 @@ export async function PUT(request: NextRequest) {
         }
       }
 
-      if (savedEntry) {
-        currentMap[courseKey] = savedEntry;
-      } else {
-        delete currentMap[courseKey];
+      for (const item of items) {
+        const courseKey = normalizeExamCourseKey(item.courseName);
+        if (item.clear) {
+          delete currentMap[courseKey];
+          continue;
+        }
+        const entry: ExamGuideline = {
+          courseKey,
+          courseName: item.courseName,
+          natureType: item.natureType,
+          examFormat: item.examFormat,
+          materialScope: item.materialScope,
+          equipmentNotes: item.equipmentNotes,
+          updatedById: user.id,
+          updatedByName,
+          updatedAt: nowIso,
+        };
+        currentMap[courseKey] = entry;
+        savedEntries.push(entry);
       }
 
       await tx.systemSetting.upsert({
@@ -194,14 +254,18 @@ export async function PUT(request: NextRequest) {
           updatedById: user.id,
         },
       });
+
+      return currentMap;
     });
 
     return NextResponse.json({
       success: true,
-      guideline: savedEntry,
+      count: savedEntries.length,
+      guideline: savedEntries[0] ?? null,
+      guidelines: mergedMap,
     });
   } catch (error) {
-    console.error("[PUT /api/schedule/exam/guidelines]", error);
+    console.error(`[${mode === "batch" ? "POST" : "PUT"} /api/schedule/exam/guidelines]`, error);
     return NextResponse.json(
       { success: false, error: "Gagal menyimpan ketentuan ujian." },
       { status: 500 },

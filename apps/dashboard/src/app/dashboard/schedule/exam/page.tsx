@@ -13,6 +13,7 @@ import {
   CalendarDays,
   ChevronDown,
   ClipboardCheck,
+  ClipboardPaste,
   Clock,
   Download,
   GraduationCap,
@@ -64,6 +65,14 @@ const ExamGuidelineModal = dynamic(
   () => import("@/components/schedule/ExamGuidelineModal").then((m) => m.ExamGuidelineModal),
   { ssr: false }
 );
+
+const ExamGuidelineMasterModal = dynamic(
+  () =>
+    import("@/components/schedule/ExamGuidelineMasterModal").then(
+      (m) => m.ExamGuidelineMasterModal,
+    ),
+  { ssr: false }
+);
 import { formatExamDuration } from "@/lib/schedule/exam/constants";
 import { getWibParts } from "@/lib/datetime";
 import { escapeIcsText } from "@/lib/calendar-feed";
@@ -111,6 +120,7 @@ export default function ExamSchedulePage() {
   const [showSyncPanel, setShowSyncPanel] = useState(false);
   const [broadcastTarget, setBroadcastTarget] = useState<BroadcastModalTarget | null>(null);
   const [editingGuidelineExam, setEditingGuidelineExam] = useState<ExamSchedule | null>(null);
+  const [showMasterModal, setShowMasterModal] = useState(false);
   const [expandedGuidelineIds, setExpandedGuidelineIds] = useState<Record<string, boolean>>({});
   const [studyTaskPreset, setStudyTaskPreset] = useState<TaskInitialPreset | null>(null);
   const [studyTaskNotice, setStudyTaskNotice] = useState<string | null>(null);
@@ -694,14 +704,27 @@ export default function ExamSchedulePage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={openRecapBroadcast}
-              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-95 sm:w-auto"
-            >
-              <MessageSquareShare className="h-3.5 w-3.5 shrink-0" />
-              <span>Rekap &amp; Broadcast WA Kelas</span>
-            </button>
+            <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+              {canEditCurrentView && (
+                <button
+                  type="button"
+                  onClick={() => setShowMasterModal(true)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-300/90 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 shadow-sm transition hover:bg-amber-100 active:scale-95 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/50 sm:flex-initial"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5 shrink-0" />
+                  <span>Input Master</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={openRecapBroadcast}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-95 sm:flex-initial"
+              >
+                <MessageSquareShare className="h-3.5 w-3.5 shrink-0" />
+                <span>Rekap &amp; Broadcast WA Kelas</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -1071,6 +1094,28 @@ export default function ExamSchedulePage() {
         onSaved={() => {
           void mutate();
           setStudyTaskNotice("Ketentuan & batasan materi ujian berhasil diperbarui.");
+        }}
+      />
+
+      <ExamGuidelineMasterModal
+        open={showMasterModal}
+        examType={activeType}
+        prodi={prodi}
+        semester={
+          typeof querySemester === "number" ? querySemester : (user?.semester ?? 1)
+        }
+        kelas={
+          (typeof queryKelas === "string" && queryKelas !== "all"
+            ? queryKelas
+            : user?.kelas ?? "A") as Kelas
+        }
+        exams={filteredExams}
+        onClose={() => setShowMasterModal(false)}
+        onSaved={(savedCount) => {
+          void mutate();
+          setStudyTaskNotice(
+            `${savedCount} ketentuan mata kuliah berhasil disimpan sekaligus.`,
+          );
         }}
       />
 

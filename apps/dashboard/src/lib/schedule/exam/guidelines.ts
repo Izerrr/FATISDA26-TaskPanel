@@ -142,3 +142,179 @@ export function sanitizeExamGuidelineMap(raw: unknown): Record<string, ExamGuide
   }
   return out;
 }
+
+export interface ParsedMasterExamGuideline {
+  index: number;
+  courseName: string;
+  matchedCourseName: string | null;
+  natureType: ExamNatureType;
+  examFormat: string;
+  materialScope: string;
+  equipmentNotes: string;
+  scheduleNote: string;
+}
+
+function cleanOuterWaFormatting(text: string): string {
+  const trimmed = text.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith("*") && trimmed.endsWith("*") && !trimmed.slice(1, -1).includes("*")) ||
+      (trimmed.startsWith("_") && trimmed.endsWith("_") && !trimmed.slice(1, -1).includes("_")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+export function inferExamNatureType(examFormat: string, equipmentNotes: string): ExamNatureType {
+  const normalized = `${examFormat} ${equipmentNotes}`.replace(/[*_]/g, " ").toLowerCase();
+  if (!normalized.trim() || /\b(menunggu info|belum ada info|tba)\b/i.test(examFormat.replace(/[*_]/g, " "))) {
+    if (!/open\s*book|close\s*book|online|proyek|presentasi/i.test(normalized)) {
+      return "PENDING";
+    }
+  }
+  if (/\b(online|daring)\b/i.test(normalized)) return "ONLINE";
+  if (/\b(presentasi|demo proyek)\b/i.test(normalized)) return "PRESENTATION";
+  if (/(penugasan proyek|proyek akhir|artikel ilmiah|non-ujian tulis|luaran)/i.test(normalized)) {
+    return "PROJECT";
+  }
+  if (/(close\s*book|tertutup|tidak diperbolehkan membawa catatan|tanpa catatan)/i.test(normalized)) {
+    return "CLOSE_BOOK";
+  }
+  if (/(open\s*book|bebas catatan|cheatsheet)/i.test(normalized)) return "OPEN_BOOK";
+  return "OTHER";
+}
+
+function matchCourseFromSchedule(courseName: string, availableCourses: string[]): string | null {
+  if (availableCourses.length === 0) return null;
+  const targetKey = normalizeExamCourseKey(courseName);
+  const exact = availableCourses.find((c) => normalizeExamCourseKey(c) === targetKey);
+  if (exact) return exact;
+
+  const targetTokens = targetKey.split(" ").filter((t) => t.length >= 3);
+  return (
+    availableCourses.find((candidate) => {
+      const candKey = normalizeExamCourseKey(candidate);
+      if (candKey.includes(targetKey) || targetKey.includes(candKey)) return true;
+      return targetTokens.length > 0 && targetTokens.every((tok) => candKey.includes(tok));
+    }) ?? null
+  );
+}
+
+/**
+ * Parses a pasted master WhatsApp exam guidelines message (with numbered subjects and sub-fields)
+ * into structured per-course guideline entries ready for batch saving.
+ */
+export function parseMasterExamGuidelinesText(
+  rawText: string,
+  availableCourses: string[] = [],
+): ParsedMasterExamGuideline[] {
+  if (!rawText || typeof rawText !== "string") return [];
+
+  const lines = rawText.replace(/\r\n/g, "\n").split("\n");
+  const headerRegex = /^\s*\*?\s*(\d{1,2})\.\s*(.+?)\s*\*?\s*$/;
+  const sectionRegex =
+    /^\s*[-•*]\s*(?:\*?\s*)?(Jadwal\s*(?:&|dan)\s*Ruang|Bentuk\s*(?:&|dan)\s*Sifat\s*Ujian|Batasan\s*Materi|Catatan\s*(?:\/|atau)?\s*Perlengkapan)\s*:?\*?\s*(.*)$/i;
+  const outroRegex =
+    /^\s*(\*\s*\(jika ada mata kuliah|terima kasih banyak|semoga sukses|pastikan perlengkapan)/i;
+
+  type DraftBlock = {
+    index: number;
+    courseName: string;
+    scheduleRaw: string[];
+    formatLines: string[];
+    materialLines: string[];
+    notesLines: string[];
+    activeField: "schedule" | "format" | "material" | "notes" | null;
+  };
+
+  const blocks: DraftBlock[] = [];
+  let current: DraftBlock | null = null;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (current && outroRegex.test(trimmed)) {
+      current.activeField = null;
+      current = null;
+      continue;
+    }
+
+    const headerMatch = line.match(headerRegex);
+    if (headerMatch) {
+      const idx = Number.parseInt(headerMatch[1], 10);
+      const rawCourseTitle = cleanOuterWaFormatting(headerMatch[2].replace(/\*+$/g, ""));
+      if (rawCourseTitle) {
+        current = {
+          index: idx,
+          courseName: rawCourseTitle.slice(0, 120),
+          scheduleRaw: [],
+          formatLines: [],
+          materialLines: [],
+          notesLines: [],
+          activeField: null,
+        };
+        blocks.push(current);
+        continue;
+      }
+    }
+
+    if (!current) continue;
+
+    const sectionMatch = line.match(sectionRegex);
+    if (sectionMatch) {
+      const label = sectionMatch[1].toLowerCase();
+      const firstVal = sectionMatch[2]?.trim() ?? "";
+
+      if (label.startsWith("jadwal")) {
+        current.activeField = "schedule";
+        if (firstVal) current.scheduleRaw.push(firstVal);
+      } else if (label.startsWith("bentuk")) {
+        current.activeField = "format";
+        if (firstVal) current.formatLines.push(firstVal);
+      } else if (label.startsWith("batasan")) {
+        current.activeField = "material";
+        if (firstVal) current.materialLines.push(firstVal);
+      } else if (label.startsWith("catatan")) {
+        current.activeField = "notes";
+        if (firstVal) current.notesLines.push(firstVal);
+      }
+      continue;
+    }
+
+    if (!trimmed) continue;
+
+    if (current.activeField === "format") {
+      current.formatLines.push(trimmed);
+    } else if (current.activeField === "material") {
+      current.materialLines.push(trimmed);
+    } else if (current.activeField === "notes") {
+      current.notesLines.push(trimmed);
+    } else if (current.activeField === "schedule") {
+      current.scheduleRaw.push(trimmed);
+    }
+  }
+
+  return blocks.map((b) => {
+    const examFormat = cleanOuterWaFormatting(b.formatLines.join("\n")).slice(0, 600);
+    const materialScope = cleanOuterWaFormatting(b.materialLines.join("\n")).slice(0, 1000);
+    const equipmentNotes = cleanOuterWaFormatting(b.notesLines.join("\n")).slice(0, 1500);
+
+    const joinedSchedule = b.scheduleRaw.join(" ");
+    const scheduleExtraMatch = joinedSchedule.match(/\*\(([^)]+)\)\*/);
+    const scheduleNote = scheduleExtraMatch ? scheduleExtraMatch[1].trim() : "";
+
+    const matchedCourseName = matchCourseFromSchedule(b.courseName, availableCourses);
+    const natureType = inferExamNatureType(examFormat, equipmentNotes);
+
+    return {
+      index: b.index,
+      courseName: b.courseName,
+      matchedCourseName,
+      natureType,
+      examFormat,
+      materialScope,
+      equipmentNotes,
+      scheduleNote,
+    };
+  });
+}
