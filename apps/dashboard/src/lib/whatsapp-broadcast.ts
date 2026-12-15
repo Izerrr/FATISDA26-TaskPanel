@@ -4,6 +4,13 @@ import { APP_TIME_ZONE, getWibParts, getWibWeekday } from "./datetime";
 export type BroadcastTiming = "tomorrow" | "today" | "scheduled";
 export type BroadcastTone = "casual_en" | "formal_id" | "concise";
 
+export interface BroadcastExamGuideline {
+  natureLabel?: string;
+  examFormat?: string;
+  materialScope?: string;
+  equipmentNotes?: string;
+}
+
 export interface BroadcastTaskItem {
   title: string;
   dueDate?: string | Date | null;
@@ -24,6 +31,8 @@ export interface CourseBroadcastOptions {
   tone?: BroadcastTone;
   includeLecturer?: boolean;
   includeTasks?: boolean;
+  includeGuidelines?: boolean;
+  guideline?: BroadcastExamGuideline | null;
   tasks?: BroadcastTaskItem[];
 }
 
@@ -36,13 +45,42 @@ export interface DaySummaryBroadcastOptions {
   timing: BroadcastTiming;
   tone?: BroadcastTone;
   includeLecturer?: boolean;
+  includeGuidelines?: boolean;
   items: Array<{
     courseName: string;
     startTime: string;
     endTime: string;
     room?: string | null;
     lecturer?: string | null;
+    guideline?: BroadcastExamGuideline | null;
   }>;
+}
+
+export type ExamRecapPurpose = "pj_collect" | "class_share";
+export type ExamRecapEmptyMode = "blank" | "waiting_lecturer";
+
+export interface ExamRecapBroadcastItem {
+  courseName: string;
+  dayName: string;
+  dateStr: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  guideline?: {
+    natureLabel?: string;
+    examFormat?: string;
+    materialScope?: string;
+    equipmentNotes?: string;
+  } | null;
+}
+
+export interface ExamRecapBroadcastOptions {
+  examType: "UTS" | "UAS";
+  prodiLabel: string;
+  kelas: string;
+  purpose?: ExamRecapPurpose;
+  emptyMode?: ExamRecapEmptyMode;
+  items: ExamRecapBroadcastItem[];
 }
 
 /**
@@ -112,6 +150,7 @@ export function generateCourseBroadcast(opts: CourseBroadcastOptions): string {
 
   const showLecturer = Boolean(opts.includeLecturer && opts.lecturer?.trim());
   const activeTasks = opts.includeTasks && opts.tasks?.length ? opts.tasks : [];
+  const guideline = mode === "exam" && opts.includeGuidelines !== false ? opts.guideline : null;
 
   // Build details block
   const detailLines: string[] = [
@@ -124,7 +163,19 @@ export function generateCourseBroadcast(opts: CourseBroadcastOptions): string {
     detailLines.push(`👨‍🏫 ${opts.lecturer!.trim()}`);
   }
 
-  const detailsBlock = detailLines.join("\n");
+  let guidelineBlock = "";
+  if (guideline) {
+    const gLines: string[] = [];
+    const formatText = guideline.examFormat?.trim() || guideline.natureLabel?.trim();
+    if (formatText) gLines.push(`• Bentuk & Sifat: ${formatText}`);
+    if (guideline.materialScope?.trim()) gLines.push(`• Batasan Materi: ${guideline.materialScope.trim()}`);
+    if (guideline.equipmentNotes?.trim()) gLines.push(`• Perlengkapan / Catatan: ${guideline.equipmentNotes.trim()}`);
+    if (gLines.length > 0) {
+      guidelineBlock = `\n\n📋 Ketentuan Ujian:\n${gLines.join("\n")}`;
+    }
+  }
+
+  const detailsBlock = `${detailLines.join("\n")}${guidelineBlock}`;
 
   // 1. CASUAL ENGLISH (Default PJ Matkul style)
   if (tone === "casual_en") {
@@ -270,6 +321,12 @@ export function generateDaySummaryBroadcast(opts: DaySummaryBroadcastOptions): s
       if (opts.includeLecturer && item.lecturer?.trim()) {
         lines.push(`👨‍🏫 ${item.lecturer.trim()}`);
       }
+      if (mode === "exam" && opts.includeGuidelines !== false && item.guideline) {
+        const formatText = item.guideline.examFormat?.trim() || item.guideline.natureLabel?.trim();
+        if (formatText) lines.push(`📝 Sifat: ${formatText}`);
+        if (item.guideline.materialScope?.trim()) lines.push(`📖 Materi: ${item.guideline.materialScope.trim()}`);
+        if (item.guideline.equipmentNotes?.trim()) lines.push(`🎒 Catatan: ${item.guideline.equipmentNotes.trim()}`);
+      }
       return lines.join("\n");
     })
     .join("\n\n");
@@ -326,6 +383,57 @@ export function generateDaySummaryBroadcast(opts: DaySummaryBroadcastOptions): s
 
   const tagWhen = isToday ? "HARI INI" : opts.dayName.toUpperCase();
   return `*[JADWAL ${mode === "exam" ? examBadge : "KULIAH"} KELAS ${kelasLabel} - ${tagWhen}]*\n\n${formattedItems}`;
+}
+
+export function generateExamRecapBroadcast(opts: ExamRecapBroadcastOptions): string {
+  const prodiUpper = opts.prodiLabel.trim().toUpperCase();
+  const kelasUpper = opts.kelas.trim().toUpperCase() || "A";
+  const purpose = opts.purpose ?? "class_share";
+  const emptyFallback = opts.emptyMode === "waiting_lecturer" ? "*Menunggu info dari dosen*" : "";
+
+  const header = `📋 *REKAP SISTEMATIKA & KETENTUAN ${opts.examType} — ${prodiUpper} KELAS ${kelasUpper}* 📋`;
+
+  const intro =
+    purpose === "pj_collect"
+      ? [
+          `Halo teman-teman PJ Matkul ${opts.prodiLabel} Kelas ${kelasUpper}! 👋`,
+          `Untuk keperluan rekapitulasi dan persiapan belajar bersama kelas menjelang ${opts.examType}, minta tolong bantuannya untuk melengkapi detail ketentuan serta batasan materi dari masing-masing mata kuliah ya.`,
+          "",
+          "Cukup *copy-paste* pesan ini (atau isi langsung di TaskPanel -> Jadwal Ujian) sesuai arahan terbaru dari dosen masing-masing:",
+        ].join("\n")
+      : [
+          `Halo teman-teman ${opts.prodiLabel} Kelas ${kelasUpper}! 👋`,
+          `Berikut rangkuman resmi jadwal, sistematika, batasan materi, dan perlengkapan *${opts.examType}* dari PJ Matkul & Akademik kelas:`,
+        ].join("\n");
+
+  const blocks = opts.items.map((item, idx) => {
+    const timeRange = `${formatDotTime(item.startTime)}–${formatDotTime(item.endTime)} WIB`;
+    const formatText =
+      item.guideline?.examFormat?.trim() || item.guideline?.natureLabel?.trim() || emptyFallback;
+    const materialText = item.guideline?.materialScope?.trim() || emptyFallback;
+    const notesText = item.guideline?.equipmentNotes?.trim() || emptyFallback;
+
+    return [
+      `*${idx + 1}. ${item.courseName}*`,
+      `- Jadwal & Ruang: ${item.dayName}, ${item.dateStr} | ${timeRange} | ${item.room}`,
+      `- Bentuk & Sifat Ujian:${formatText ? ` ${formatText}` : " "}`,
+      `- Batasan Materi:${materialText ? ` ${materialText}` : " "}`,
+      `- Catatan / Perlengkapan:${notesText ? ` ${notesText}` : " "}`,
+    ].join("\n");
+  });
+
+  const outro =
+    purpose === "pj_collect"
+      ? [
+          "*(Jika ada mata kuliah yang belum ada info dari dosen, boleh diisi \"Menunggu info dosen\" dulu ya).* ",
+          "Terima kasih banyak atas kerja sama dan bantuannya, teman-teman! 🙏✨",
+        ].join("\n")
+      : "Pastikan perlengkapan dan ketentuan tiap mata kuliah sudah disiapkan jauh sebelum ujian ya. Semangat & semoga sukses! 🙏✨";
+
+  return [header, "", intro, "", ...blocks.flatMap((b) => [b, ""]), outro]
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export function buildWhatsAppShareUrl(message: string): string {

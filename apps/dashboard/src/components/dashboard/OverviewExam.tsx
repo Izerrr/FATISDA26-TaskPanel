@@ -29,6 +29,7 @@ import { useGuild } from "@/components/providers/GuildProvider";
 import { RoomLocationBadge } from "@/components/schedule/RoomLocationBadge";
 import { ExamReadinessStrip } from "@/components/schedule/ExamReadinessStrip";
 import { buildStudyTaskPresetForExam } from "@/lib/exam-readiness";
+import { getExamNatureMeta, hasFilledExamGuideline } from "@/lib/schedule/exam/guidelines";
 import type { TaskInitialPreset } from "@/components/kanban/NewTaskModal";
 import type { BroadcastModalTarget } from "@/components/schedule/WhatsAppBroadcastModal";
 
@@ -299,6 +300,20 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                           Ruang: {nextExam.room}
                         </span>
                       </div>
+                      {hasFilledExamGuideline(nextExam.guideline) && nextExam.guideline && (
+                        <div className="mt-2.5 flex flex-wrap items-start gap-2 rounded-lg border border-amber-200/70 bg-white/75 px-2.5 py-2 text-[11px] text-slate-700 dark:border-amber-900/40 dark:bg-slate-900/60 dark:text-slate-300">
+                          <span
+                            className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${getExamNatureMeta(nextExam.guideline.natureType).badgeClass}`}
+                          >
+                            {getExamNatureMeta(nextExam.guideline.natureType).shortLabel}
+                          </span>
+                          <span className="min-w-0 flex-1 line-clamp-2">
+                            {nextExam.guideline.materialScope ||
+                              nextExam.guideline.examFormat ||
+                              nextExam.guideline.equipmentNotes}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
@@ -318,6 +333,17 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                             dayNum: nextExam.dayNum,
                             dateStr: nextExam.dateStr,
                             date: nextExam.date,
+                            guideline: nextExam.guideline
+                              ? {
+                                  natureLabel:
+                                    nextExam.guideline.natureType === "PENDING"
+                                      ? "Menunggu info dari dosen"
+                                      : getExamNatureMeta(nextExam.guideline.natureType).shortLabel,
+                                  examFormat: nextExam.guideline.examFormat,
+                                  materialScope: nextExam.guideline.materialScope,
+                                  equipmentNotes: nextExam.guideline.equipmentNotes,
+                                }
+                              : null,
                           })
                         }
                         className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-emerald-300/80 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"

@@ -300,8 +300,13 @@ export default function GrandSchedulePage() {
           <div className="flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto">
             {/* Search Input */}
             <div className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
+              <label htmlFor="grand-schedule-search" className="sr-only">
+                Cari matkul, ruang, atau dosen
+              </label>
               <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <input
+                id="grand-schedule-search"
+                name="grandScheduleSearch"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

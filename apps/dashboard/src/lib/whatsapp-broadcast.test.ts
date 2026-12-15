@@ -4,6 +4,7 @@ import {
   detectDefaultTiming,
   generateCourseBroadcast,
   generateDaySummaryBroadcast,
+  generateExamRecapBroadcast,
 } from "./whatsapp-broadcast";
 import { parseGoogleSheetsUrl } from "./settings-shared";
 import { resolveCampusBuilding } from "./campus-buildings";
@@ -115,6 +116,104 @@ describe("whatsapp-broadcast", () => {
     });
     expect(summary).toContain("1️⃣ 📚 Bahasa Indonesia");
     expect(summary).toContain("2️⃣ 📚 Basis Data");
+  });
+
+  it("includes exam guidelines in course exam broadcast when enabled", () => {
+    const withGuidelines = generateCourseBroadcast({
+      mode: "exam",
+      examType: "UAS",
+      kelas: "B",
+      courseName: "Statistika & Probabilitas",
+      startTime: "07:30",
+      endTime: "10:00",
+      room: "B4-11",
+      timing: "tomorrow",
+      tone: "formal_id",
+      includeGuidelines: true,
+      guideline: {
+        natureLabel: "Open Book",
+        examFormat: "Open book / bebas catatan",
+        materialScope: "Materi pasca-UTS",
+        equipmentNotes: "Wajib laptop, dilarang HP",
+      },
+    });
+
+    expect(withGuidelines).toContain("📋 Ketentuan Ujian:");
+    expect(withGuidelines).toContain("• Bentuk & Sifat: Open book / bebas catatan");
+    expect(withGuidelines).toContain("• Batasan Materi: Materi pasca-UTS");
+    expect(withGuidelines).toContain("• Perlengkapan / Catatan: Wajib laptop, dilarang HP");
+
+    const withoutGuidelines = generateCourseBroadcast({
+      mode: "exam",
+      examType: "UAS",
+      kelas: "B",
+      courseName: "Statistika & Probabilitas",
+      startTime: "07:30",
+      endTime: "10:00",
+      room: "B4-11",
+      timing: "tomorrow",
+      tone: "formal_id",
+      includeGuidelines: false,
+      guideline: {
+        examFormat: "Open book / bebas catatan",
+      },
+    });
+    expect(withoutGuidelines).not.toContain("📋 Ketentuan Ujian:");
+  });
+
+  it("generates full REKAP SISTEMATIKA & KETENTUAN exam WA broadcast for both PJ collect and class share", () => {
+    const items = [
+      {
+        courseName: "Statistika & Probabilitas",
+        dayName: "Senin",
+        dateStr: "14 Des 2026",
+        startTime: "07:30",
+        endTime: "10:00",
+        room: "B4-11",
+        guideline: {
+          examFormat: "Open book / bebas catatan",
+          materialScope: "Materi pasca-UTS",
+          equipmentNotes: "Wajib laptop",
+        },
+      },
+      {
+        courseName: "Pendidikan Agama Islam",
+        dayName: "Senin",
+        dateStr: "14 Des 2026",
+        startTime: "10:15",
+        endTime: "12:00",
+        room: "Pasca 1304 (Lt.3)",
+        guideline: null,
+      },
+    ];
+
+    const pjCollect = generateExamRecapBroadcast({
+      examType: "UAS",
+      prodiLabel: "Informatika",
+      kelas: "B",
+      purpose: "pj_collect",
+      emptyMode: "blank",
+      items,
+    });
+
+    expect(pjCollect).toContain("📋 *REKAP SISTEMATIKA & KETENTUAN UAS — INFORMATIKA KELAS B* 📋");
+    expect(pjCollect).toContain("Halo teman-teman PJ Matkul Informatika Kelas B!");
+    expect(pjCollect).toContain("*1. Statistika & Probabilitas*");
+    expect(pjCollect).toContain("- Jadwal & Ruang: Senin, 14 Des 2026 | 07.30–10.00 WIB | B4-11");
+    expect(pjCollect).toContain("- Bentuk & Sifat Ujian: Open book / bebas catatan");
+    expect(pjCollect).toContain("*2. Pendidikan Agama Islam*");
+
+    const classShare = generateExamRecapBroadcast({
+      examType: "UAS",
+      prodiLabel: "Informatika",
+      kelas: "B",
+      purpose: "class_share",
+      emptyMode: "waiting_lecturer",
+      items,
+    });
+
+    expect(classShare).toContain("Berikut rangkuman resmi jadwal, sistematika");
+    expect(classShare).toContain("- Batasan Materi: *Menunggu info dari dosen*");
   });
 
   it("builds valid wa.me share URL", () => {

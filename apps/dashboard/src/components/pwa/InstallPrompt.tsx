@@ -33,7 +33,20 @@ function ensureInstallListeners() {
   sharedIsStandalone = checkIsStandalone();
 
   window.addEventListener("beforeinstallprompt", (e: Event) => {
-    e.preventDefault();
+    const isMobileBannerEligible =
+      window.innerWidth < 768 &&
+      /iphone|ipad|ipod|android/i.test(window.navigator.userAgent);
+    let permanentlyDismissed = false;
+    try {
+      permanentlyDismissed =
+        localStorage.getItem("fatisda_pwa_permanently_dismissed") === "true";
+    } catch {
+      // Ignore storage read restrictions
+    }
+
+    if (isMobileBannerEligible && !permanentlyDismissed) {
+      e.preventDefault();
+    }
     sharedDeferredPrompt = e as BeforeInstallPromptEvent;
     notifySubscribers();
   });

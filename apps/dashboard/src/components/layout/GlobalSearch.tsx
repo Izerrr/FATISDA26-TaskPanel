@@ -244,7 +244,10 @@ export function GlobalSearch() {
           </div>
           <input
             ref={desktopInputRef}
+            id="global-search-desktop"
+            name="globalSearchDesktop"
             type="text"
+            aria-label="Cari tugas atau mata kuliah"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -304,7 +307,10 @@ export function GlobalSearch() {
                 <SearchIcon className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
                   ref={mobileInputRef}
+                  id="global-search-mobile"
+                  name="globalSearchMobile"
                   type="text"
+                  aria-label="Cari tugas atau mata kuliah"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Cari tugas, mata kuliah..."

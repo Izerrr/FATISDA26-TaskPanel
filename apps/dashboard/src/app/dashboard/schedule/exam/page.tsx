@@ -8,12 +8,16 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowDownCircle,
+  BookOpen,
   Calendar,
   CalendarDays,
+  ChevronDown,
+  ClipboardCheck,
   Clock,
   Download,
   GraduationCap,
   MessageSquareShare,
+  Pencil,
   RefreshCw,
   Search,
   Settings2,
@@ -36,8 +40,15 @@ import { ExamScheduleSyncPanel } from "@/components/schedule/ExamScheduleSyncPan
 import { RoomLocationBadge } from "@/components/schedule/RoomLocationBadge";
 import { ExamReadinessStrip } from "@/components/schedule/ExamReadinessStrip";
 import { buildStudyTaskPresetForExam } from "@/lib/exam-readiness";
+import { canManageTargetScope } from "@/lib/task-access";
+import {
+  PRODI_DISPLAY_LABELS,
+  getExamNatureMeta,
+  hasFilledExamGuideline,
+} from "@/lib/schedule/exam/guidelines";
 import type { TaskInitialPreset } from "@/components/kanban/NewTaskModal";
 import type { BroadcastModalTarget } from "@/components/schedule/WhatsAppBroadcastModal";
+import type { BroadcastExamGuideline } from "@/lib/whatsapp-broadcast";
 
 const NewTaskModal = dynamic(
   () => import("@/components/kanban/NewTaskModal").then((m) => m.NewTaskModal),
@@ -48,14 +59,30 @@ const WhatsAppBroadcastModal = dynamic(
   () => import("@/components/schedule/WhatsAppBroadcastModal").then((m) => m.WhatsAppBroadcastModal),
   { ssr: false }
 );
+
+const ExamGuidelineModal = dynamic(
+  () => import("@/components/schedule/ExamGuidelineModal").then((m) => m.ExamGuidelineModal),
+  { ssr: false }
+);
 import { formatExamDuration } from "@/lib/schedule/exam/constants";
 import { getWibParts } from "@/lib/datetime";
 import { escapeIcsText } from "@/lib/calendar-feed";
 import { downloadFile } from "@/lib/calendar-export";
-import type { ExamSchedule, ExamType, Kelas, Prodi } from "@/types";
+import type { ExamGuideline, ExamSchedule, ExamType, Kelas, Prodi } from "@/types";
 
 const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
 const KELAS_OPTIONS: Kelas[] = ["A", "B", "C", "D", "E"];
+
+function toBroadcastGuideline(g?: ExamGuideline | null): BroadcastExamGuideline | null {
+  if (!g) return null;
+  const meta = getExamNatureMeta(g.natureType);
+  return {
+    natureLabel: g.natureType === "PENDING" ? "Menunggu info dari dosen" : meta.shortLabel,
+    examFormat: g.examFormat,
+    materialScope: g.materialScope,
+    equipmentNotes: g.equipmentNotes,
+  };
+}
 
 
 function parseMinutes(timeStr: string): number {
@@ -83,6 +110,8 @@ export default function ExamSchedulePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showSyncPanel, setShowSyncPanel] = useState(false);
   const [broadcastTarget, setBroadcastTarget] = useState<BroadcastModalTarget | null>(null);
+  const [editingGuidelineExam, setEditingGuidelineExam] = useState<ExamSchedule | null>(null);
+  const [expandedGuidelineIds, setExpandedGuidelineIds] = useState<Record<string, boolean>>({});
   const [studyTaskPreset, setStudyTaskPreset] = useState<TaskInitialPreset | null>(null);
   const [studyTaskNotice, setStudyTaskNotice] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -108,6 +137,15 @@ export default function ExamSchedulePage() {
 
   const prodi: Prodi = user?.prodi ?? "INFORMATIKA";
   const isAdmin = user?.roles?.some((r) => ["ADMIN", "OWNER"].includes(r));
+
+  const viewerScope = useMemo(
+    () => ({
+      prodi: user?.prodi ?? null,
+      kelas: user?.kelas ?? null,
+      roles: user?.roles ?? [],
+    }),
+    [user?.prodi, user?.kelas, user?.roles],
+  );
 
   const querySemester =
     viewScope === "personal"
@@ -147,6 +185,51 @@ export default function ExamSchedulePage() {
         e.dateStr.toLowerCase().includes(q),
     );
   }, [exams, searchQuery]);
+
+  const guidelineFilledCount = useMemo(
+    () => filteredExams.filter((e) => hasFilledExamGuideline(e.guideline)).length,
+    [filteredExams],
+  );
+
+  const canEditCurrentView = useMemo(() => {
+    if (filteredExams.length === 0) {
+      return canManageTargetScope(
+        viewerScope,
+        prodi,
+        typeof queryKelas === "string" ? queryKelas : null,
+      );
+    }
+    return filteredExams.some((e) => canManageTargetScope(viewerScope, e.prodi, e.kelas));
+  }, [filteredExams, viewerScope, prodi, queryKelas]);
+
+  function openRecapBroadcast() {
+    const sortedForRecap = [...filteredExams].sort((a, b) => {
+      const dateDiff = new Date(a.date).getTime() - new Date(b.date).getTime();
+      if (dateDiff !== 0) return dateDiff;
+      return a.startTime.localeCompare(b.startTime);
+    });
+
+    const kelasLabel =
+      typeof queryKelas === "string" && queryKelas !== "all"
+        ? queryKelas
+        : user?.kelas ?? sortedForRecap[0]?.kelas ?? "A";
+
+    setBroadcastTarget({
+      kind: "recap",
+      examType: activeType,
+      prodiLabel: PRODI_DISPLAY_LABELS[prodi] ?? prodi,
+      kelas: kelasLabel,
+      items: sortedForRecap.map((item) => ({
+        courseName: item.courseName,
+        dayName: item.dayName,
+        dateStr: item.dateStr,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        room: item.room,
+        guideline: toBroadcastGuideline(item.guideline),
+      })),
+    });
+  }
 
   // Group filtered exams by calendar date chronologically
   const groupedByDate = useMemo(() => {
@@ -442,8 +525,13 @@ export default function ExamSchedulePage() {
 
             {/* Search Input */}
             <div className="relative w-full min-w-0 sm:w-64">
-              <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <label htmlFor="exam-search" className="sr-only">
+                Cari jadwal atau mata kuliah ujian
+              </label>
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
               <input
+                id="exam-search"
+                name="examSearch"
                 type="text"
                 placeholder="Cari mata kuliah, hari, atau ruang..."
                 value={searchQuery}
@@ -580,6 +668,43 @@ export default function ExamSchedulePage() {
           )}
         </div>
 
+        {/* 2-Way Exam Guidelines Summary & Rekap Broadcast Bar */}
+        {!isLoading && filteredExams.length > 0 && (
+          <div className="flex w-full max-w-full min-w-0 flex-col gap-3 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/80 via-white to-amber-50/60 p-3.5 shadow-sm dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-900 dark:to-amber-950/20 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+            <div className="flex min-w-0 items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                <ClipboardCheck className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+                    Sistematika &amp; Ketentuan {activeType} ({guidelineFilledCount}/{filteredExams.length} terisi)
+                  </p>
+                  {canEditCurrentView && (
+                    <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                      Mode 2-Arah PJ/Admin
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                  {canEditCurrentView
+                    ? "Klik \"Isi Ketentuan\" di kartu matkul untuk melengkapi bentuk ujian, batasan materi, & perlengkapan kelas."
+                    : "Seluruh ketentuan ujian, batasan materi, dan perlengkapan dari PJ Matkul tampil langsung di kartu tiap mata kuliah."}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={openRecapBroadcast}
+              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-95 sm:w-auto"
+            >
+              <MessageSquareShare className="h-3.5 w-3.5 shrink-0" />
+              <span>Rekap &amp; Broadcast WA Kelas</span>
+            </button>
+          </div>
+        )}
+
         {/* Clash Warning Banner if overlapping exams exist */}
         {clashingExamIds.size > 0 && (
           <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50/90 p-4 text-xs text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
@@ -683,6 +808,7 @@ export default function ExamSchedulePage() {
                             startTime: item.startTime,
                             endTime: item.endTime,
                             room: item.room,
+                            guideline: toBroadcastGuideline(item.guideline),
                           })),
                         })
                       }
@@ -788,7 +914,107 @@ export default function ExamSchedulePage() {
                               onCreateStudyTask={() => setStudyTaskPreset(buildStudyTaskPresetForExam(exam))}
                             />
 
-                            <div className="flex justify-end">
+                            {/* Exam Ketentuan & Batasan Materi Box */}
+                            {(() => {
+                              const guideline = exam.guideline;
+                              const filled = hasFilledExamGuideline(guideline);
+                              const natureMeta = guideline ? getExamNatureMeta(guideline.natureType) : null;
+                              const isExpanded = Boolean(expandedGuidelineIds[exam.id]);
+
+                              if (!filled) {
+                                return (
+                                  <div className="rounded-xl border border-dashed border-slate-200/90 bg-slate-50/60 px-3 py-2 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-800/30 dark:text-slate-400">
+                                    Belum ada keterangan sifat ujian &amp; batasan materi dari PJ.
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-[11px] dark:border-slate-800 dark:bg-slate-800/40">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedGuidelineIds((prev) => ({
+                                        ...prev,
+                                        [exam.id]: !prev[exam.id],
+                                      }))
+                                    }
+                                    aria-expanded={isExpanded}
+                                    className="flex w-full items-center justify-between gap-2 text-left"
+                                  >
+                                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                      <span className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200">
+                                        <BookOpen className="h-3 w-3 text-amber-500" />
+                                        Ketentuan &amp; Materi
+                                      </span>
+                                      {natureMeta && (
+                                        <span
+                                          className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${natureMeta.badgeClass}`}
+                                        >
+                                          {natureMeta.shortLabel}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <ChevronDown
+                                      className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
+                                        isExpanded ? "rotate-180" : ""
+                                      }`}
+                                    />
+                                  </button>
+
+                                  {isExpanded && guideline && (
+                                    <div className="mt-2 space-y-1.5 border-t border-slate-200/70 pt-2 text-slate-700 dark:border-slate-700/70 dark:text-slate-300">
+                                      {guideline.examFormat && (
+                                        <div>
+                                          <span className="font-bold text-slate-800 dark:text-slate-100">
+                                            Bentuk &amp; Sifat:
+                                          </span>{" "}
+                                          <span className="whitespace-pre-line">{guideline.examFormat}</span>
+                                        </div>
+                                      )}
+                                      {guideline.materialScope && (
+                                        <div>
+                                          <span className="font-bold text-slate-800 dark:text-slate-100">
+                                            Batasan Materi:
+                                          </span>{" "}
+                                          <span className="whitespace-pre-line">{guideline.materialScope}</span>
+                                        </div>
+                                      )}
+                                      {guideline.equipmentNotes && (
+                                        <div>
+                                          <span className="font-bold text-slate-800 dark:text-slate-100">
+                                            Catatan / Perlengkapan:
+                                          </span>{" "}
+                                          <span className="whitespace-pre-line">{guideline.equipmentNotes}</span>
+                                        </div>
+                                      )}
+                                      {guideline.updatedByName && (
+                                        <p className="pt-0.5 text-[10px] text-slate-400 dark:text-slate-500">
+                                          Diperbarui oleh {guideline.updatedByName}
+                                        </p>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              {canManageTargetScope(viewerScope, exam.prodi, exam.kelas) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingGuidelineExam(exam)}
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-2.5 py-1 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                  <span>
+                                    {hasFilledExamGuideline(exam.guideline) ? "Edit Ketentuan" : "Isi Ketentuan"}
+                                  </span>
+                                </button>
+                              ) : (
+                                <span />
+                              )}
+
                               <button
                                 type="button"
                                 onClick={() =>
@@ -805,6 +1031,7 @@ export default function ExamSchedulePage() {
                                     dayNum: group.dayNum,
                                     dateStr: group.dateStr,
                                     date: group.date,
+                                    guideline: toBroadcastGuideline(exam.guideline),
                                   })
                                 }
                                 className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-emerald-600 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
@@ -836,6 +1063,16 @@ export default function ExamSchedulePage() {
           onClose={() => setBroadcastTarget(null)}
         />
       )}
+
+      <ExamGuidelineModal
+        exam={editingGuidelineExam}
+        examType={activeType}
+        onClose={() => setEditingGuidelineExam(null)}
+        onSaved={() => {
+          void mutate();
+          setStudyTaskNotice("Ketentuan & batasan materi ujian berhasil diperbarui.");
+        }}
+      />
 
       {studyTaskPreset && (
         <NewTaskModal

@@ -79,10 +79,12 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="exam-sync-prodi" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Program Studi
           </label>
           <select
+            id="exam-sync-prodi"
+            name="prodi"
             value={prodi}
             onChange={(e) => setProdi(e.target.value as Prodi)}
             disabled={isSubmitting}
@@ -95,10 +97,12 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="exam-sync-type" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Jenis Ujian
           </label>
           <select
+            id="exam-sync-type"
+            name="examType"
             value={examType}
             onChange={(e) => setExamType(e.target.value as "UTS" | "UAS")}
             disabled={isSubmitting}
@@ -113,10 +117,12 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
       {customSource && (
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-amber-200/50 dark:border-amber-900/40">
           <div>
-            <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label htmlFor="exam-sync-spreadsheet" className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
               Spreadsheet ID
             </label>
             <input
+              id="exam-sync-spreadsheet"
+              name="spreadsheetId"
               type="text"
               value={spreadsheetId}
               onChange={(e) => setSpreadsheetId(e.target.value)}
@@ -124,10 +130,12 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label htmlFor="exam-sync-gid" className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
               Sheet GID
             </label>
             <input
+              id="exam-sync-gid"
+              name="gid"
               type="text"
               value={gid}
               onChange={(e) => setGid(e.target.value)}

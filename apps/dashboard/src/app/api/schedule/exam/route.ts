@@ -3,6 +3,12 @@ import { getServerSession } from "next-auth";
 import { Kelas, Prodi } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  examGuidelineSettingKey,
+  normalizeExamCourseKey,
+  sanitizeExamGuidelineMap,
+} from "@/lib/schedule/exam/guidelines";
+import type { ExamGuideline } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -65,10 +71,30 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    const exams = await prisma.examSchedule.findMany({
-      where: whereClause,
-      orderBy: [{ dayNum: "asc" }, { startTime: "asc" }, { kelas: "asc" }],
-    });
+    const guidelinePrefix = `exam_guidelines:${typeParam}:${prodiParam}:`;
+
+    const [exams, guidelineRows] = await Promise.all([
+      prisma.examSchedule.findMany({
+        where: whereClause,
+        orderBy: [{ dayNum: "asc" }, { startTime: "asc" }, { kelas: "asc" }],
+      }),
+      prisma.systemSetting
+        .findMany({
+          where: { key: { startsWith: guidelinePrefix } },
+          select: { key: true, value: true },
+        })
+        .catch(() => []),
+    ]);
+
+    const guidelineBySettingKey = new Map<string, Record<string, ExamGuideline>>();
+    for (const row of guidelineRows) {
+      try {
+        const parsed = JSON.parse(row.value);
+        guidelineBySettingKey.set(row.key, sanitizeExamGuidelineMap(parsed));
+      } catch {
+        // Ignore corrupted JSON entry safely
+      }
+    }
 
     const matchesAgamaFilter = (
       exam: { courseName: string; kelas: string },
@@ -100,7 +126,26 @@ export async function GET(request: NextRequest) {
       return false;
     };
 
-    const filteredExams = exams.filter((e) => matchesAgamaFilter(e, agamaParam, kelasParam));
+    const filteredExams = exams
+      .filter((e) => matchesAgamaFilter(e, agamaParam, kelasParam))
+      .map((exam) => {
+        const settingKey = examGuidelineSettingKey(typeParam, exam.prodi, exam.semester, exam.kelas);
+        const courseKey = normalizeExamCourseKey(exam.courseName);
+        const directGuideline = guidelineBySettingKey.get(settingKey)?.[courseKey] ?? null;
+
+        // Fallback to active target class if course is an Agama session stored under a single host class
+        const fallbackKey = kelasParam
+          ? examGuidelineSettingKey(typeParam, prodiParam, exam.semester, kelasParam)
+          : null;
+        const fallbackGuideline = fallbackKey
+          ? guidelineBySettingKey.get(fallbackKey)?.[courseKey] ?? null
+          : null;
+
+        return {
+          ...exam,
+          guideline: directGuideline ?? fallbackGuideline,
+        };
+      });
 
     return NextResponse.json({
       success: true,

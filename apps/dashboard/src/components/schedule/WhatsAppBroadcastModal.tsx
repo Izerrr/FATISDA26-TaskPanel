@@ -16,9 +16,14 @@ import {
   detectDefaultTiming,
   generateCourseBroadcast,
   generateDaySummaryBroadcast,
+  generateExamRecapBroadcast,
+  type BroadcastExamGuideline,
   type BroadcastTaskItem,
   type BroadcastTiming,
   type BroadcastTone,
+  type ExamRecapBroadcastItem,
+  type ExamRecapEmptyMode,
+  type ExamRecapPurpose,
 } from "@/lib/whatsapp-broadcast";
 
 export interface BroadcastTargetSingle {
@@ -35,6 +40,7 @@ export interface BroadcastTargetSingle {
   dayNum?: number;
   dateStr?: string;
   date?: string | Date | null;
+  guideline?: BroadcastExamGuideline | null;
   tasks?: BroadcastTaskItem[];
 }
 
@@ -53,10 +59,22 @@ export interface BroadcastTargetDay {
     endTime: string;
     room?: string | null;
     lecturer?: string | null;
+    guideline?: BroadcastExamGuideline | null;
   }>;
 }
 
-export type BroadcastModalTarget = BroadcastTargetSingle | BroadcastTargetDay;
+export interface BroadcastTargetRecap {
+  kind: "recap";
+  examType: "UTS" | "UAS";
+  prodiLabel: string;
+  kelas: string;
+  items: ExamRecapBroadcastItem[];
+}
+
+export type BroadcastModalTarget =
+  | BroadcastTargetSingle
+  | BroadcastTargetDay
+  | BroadcastTargetRecap;
 
 interface WhatsAppBroadcastModalProps {
   target: BroadcastModalTarget | null;
@@ -68,10 +86,24 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
   const [tone, setTone] = useState<BroadcastTone>("casual_en");
   const [includeLecturer, setIncludeLecturer] = useState(false);
   const [includeTasks, setIncludeTasks] = useState(true);
+  const [includeGuidelines, setIncludeGuidelines] = useState(true);
+  const [recapPurpose, setRecapPurpose] = useState<ExamRecapPurpose>("class_share");
+  const [recapEmptyMode, setRecapEmptyMode] = useState<ExamRecapEmptyMode>("blank");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!target) return;
+    if (target.kind === "recap") {
+      const hasMissing = target.items.some(
+        (i) =>
+          !i.guideline?.examFormat?.trim() &&
+          !i.guideline?.materialScope?.trim() &&
+          !i.guideline?.equipmentNotes?.trim(),
+      );
+      setRecapPurpose(hasMissing ? "pj_collect" : "class_share");
+      setCopied(false);
+      return;
+    }
     const detected = detectDefaultTiming({
       dayNum: target.dayNum,
       date: target.date,
@@ -90,9 +122,17 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
   }, [target, onClose]);
 
   const hasLecturerOption = useMemo(() => {
-    if (!target) return false;
+    if (!target || target.kind === "recap") return false;
     if (target.kind === "single") return Boolean(target.lecturer?.trim());
     return target.items.some((i) => Boolean(i.lecturer?.trim()));
+  }, [target]);
+
+  const hasGuidelineOption = useMemo(() => {
+    if (!target || target.kind === "recap") return false;
+    const hasContent = (g?: BroadcastExamGuideline | null) =>
+      Boolean(g?.examFormat?.trim() || g?.materialScope?.trim() || g?.equipmentNotes?.trim() || g?.natureLabel?.trim());
+    if (target.kind === "single") return (target.mode ?? "course") === "exam" && hasContent(target.guideline);
+    return (target.mode ?? "course") === "exam" && target.items.some((i) => hasContent(i.guideline));
   }, [target]);
 
   const availableTasks = useMemo(() => {
@@ -102,6 +142,16 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
 
   const messageText = useMemo(() => {
     if (!target) return "";
+    if (target.kind === "recap") {
+      return generateExamRecapBroadcast({
+        examType: target.examType,
+        prodiLabel: target.prodiLabel,
+        kelas: target.kelas,
+        purpose: recapPurpose,
+        emptyMode: recapEmptyMode,
+        items: target.items,
+      });
+    }
     if (target.kind === "single") {
       return generateCourseBroadcast({
         mode: target.mode ?? "course",
@@ -118,6 +168,8 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
         tone,
         includeLecturer,
         includeTasks,
+        includeGuidelines,
+        guideline: target.guideline,
         tasks: availableTasks,
       });
     }
@@ -131,9 +183,20 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
       timing,
       tone,
       includeLecturer,
+      includeGuidelines,
       items: target.items,
     });
-  }, [target, timing, tone, includeLecturer, includeTasks, availableTasks]);
+  }, [
+    target,
+    timing,
+    tone,
+    includeLecturer,
+    includeTasks,
+    includeGuidelines,
+    recapPurpose,
+    recapEmptyMode,
+    availableTasks,
+  ]);
 
   if (!target) return null;
 
@@ -169,12 +232,16 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Smart Broadcast WhatsApp
+                {target.kind === "recap"
+                  ? `Rekap Sistematika ${target.examType}`
+                  : "Smart Broadcast WhatsApp"}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {target.kind === "single"
-                  ? `${target.courseName} • Kelas ${target.kelas}`
-                  : `Rangkuman Hari ${target.dayName} • Kelas ${target.kelas}`}
+                {target.kind === "recap"
+                  ? `${target.prodiLabel} • Kelas ${target.kelas} (${target.items.length} matkul)`
+                  : target.kind === "single"
+                    ? `${target.courseName} • Kelas ${target.kelas}`
+                    : `Rangkuman Hari ${target.dayName} • Kelas ${target.kelas}`}
               </p>
             </div>
           </div>
@@ -190,124 +257,205 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
 
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {/* Timing Selector */}
-          <div>
-            <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Waktu Pengiriman (Kondisional Otomatis)
-            </label>
-            <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/90">
-              <button
-                type="button"
-                onClick={() => setTiming("tomorrow")}
-                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                  timing === "tomorrow"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                H-1 (Tomorrow)
-              </button>
-              <button
-                type="button"
-                onClick={() => setTiming("today")}
-                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                  timing === "today"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                Hari-H (Today)
-              </button>
-              <button
-                type="button"
-                onClick={() => setTiming("scheduled")}
-                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                  timing === "scheduled"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                Sebut Hari
-              </button>
-            </div>
-          </div>
+          {target.kind === "recap" ? (
+            <>
+              <div>
+                <p className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Mode Tujuan Broadcast
+                </p>
+                <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/90">
+                  <button
+                    type="button"
+                    onClick={() => setRecapPurpose("pj_collect")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      recapPurpose === "pj_collect"
+                        ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Minta PJ Lengkapi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecapPurpose("class_share")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      recapPurpose === "class_share"
+                        ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Bagikan Info Kelas
+                  </button>
+                </div>
+              </div>
 
-          {/* Tone Selector */}
-          <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              <Sparkles className="h-3 w-3 text-emerald-500" />
-              Gaya Bahasa Template
-            </label>
-            <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/90">
-              <button
-                type="button"
-                onClick={() => setTone("casual_en")}
-                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                  tone === "casual_en"
-                    ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                Casual EN (PJ)
-              </button>
-              <button
-                type="button"
-                onClick={() => setTone("formal_id")}
-                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                  tone === "formal_id"
-                    ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                Formal ID
-              </button>
-              <button
-                type="button"
-                onClick={() => setTone("concise")}
-                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                  tone === "concise"
-                    ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                Super Ringkas
-              </button>
-            </div>
-          </div>
+              <div>
+                <p className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Bagian yang Masih Kosong
+                </p>
+                <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/90">
+                  <button
+                    type="button"
+                    onClick={() => setRecapEmptyMode("blank")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      recapEmptyMode === "blank"
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Kosongkan (Copy-Paste)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecapEmptyMode("waiting_lecturer")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      recapEmptyMode === "waiting_lecturer"
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Tulis Menunggu Dosen
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Timing Selector */}
+              <div>
+                <p className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Waktu Pengiriman (Kondisional Otomatis)
+                </p>
+                <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/90">
+                  <button
+                    type="button"
+                    onClick={() => setTiming("tomorrow")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      timing === "tomorrow"
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    H-1 (Tomorrow)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTiming("today")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      timing === "today"
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Hari-H (Today)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTiming("scheduled")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      timing === "scheduled"
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Sebut Hari
+                  </button>
+                </div>
+              </div>
 
-          {/* Optional Toggles */}
-          {(hasLecturerOption || availableTasks.length > 0) && (
-            <div className="flex flex-wrap gap-2">
-              {hasLecturerOption && (
-                <button
-                  type="button"
-                  onClick={() => setIncludeLecturer((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-                    includeLecturer
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
-                  }`}
-                >
-                  <UserCheck className="h-3.5 w-3.5" />
-                  Cantumkan Dosen
-                </button>
+              {/* Tone Selector */}
+              <div>
+                <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <Sparkles className="h-3 w-3 text-emerald-500" />
+                  Gaya Bahasa Template
+                </p>
+                <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/90">
+                  <button
+                    type="button"
+                    onClick={() => setTone("casual_en")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      tone === "casual_en"
+                        ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Casual EN (PJ)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTone("formal_id")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      tone === "formal_id"
+                        ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Formal ID
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTone("concise")}
+                    className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                      tone === "concise"
+                        ? "bg-white text-emerald-600 shadow-sm dark:bg-slate-900 dark:text-emerald-400"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    Super Ringkas
+                  </button>
+                </div>
+              </div>
+
+              {/* Optional Toggles */}
+              {(hasLecturerOption || availableTasks.length > 0 || hasGuidelineOption) && (
+                <div className="flex flex-wrap gap-2">
+                  {hasGuidelineOption && (
+                    <button
+                      type="button"
+                      onClick={() => setIncludeGuidelines((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                        includeGuidelines
+                          ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+                      }`}
+                    >
+                      <ClipboardList className="h-3.5 w-3.5" />
+                      Sertakan Ketentuan &amp; Materi Ujian
+                    </button>
+                  )}
+
+                  {hasLecturerOption && (
+                    <button
+                      type="button"
+                      onClick={() => setIncludeLecturer((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                        includeLecturer
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+                      }`}
+                    >
+                      <UserCheck className="h-3.5 w-3.5" />
+                      Cantumkan Dosen
+                    </button>
+                  )}
+
+                  {availableTasks.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setIncludeTasks((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                        includeTasks
+                          ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+                      }`}
+                    >
+                      <ClipboardList className="h-3.5 w-3.5" />
+                      Sisipkan {availableTasks.length} Tugas Aktif
+                    </button>
+                  )}
+                </div>
               )}
-
-              {availableTasks.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIncludeTasks((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-                    includeTasks
-                      ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
-                  }`}
-                >
-                  <ClipboardList className="h-3.5 w-3.5" />
-                  Sisipkan {availableTasks.length} Tugas Aktif
-                </button>
-              )}
-            </div>
+            </>
           )}
 
           {/* WhatsApp Bubble Preview */}

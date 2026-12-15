@@ -70,6 +70,27 @@ export interface Schedule {
 
 export type ExamType = "UTS" | "UAS";
 
+export type ExamNatureType =
+  | "OPEN_BOOK"
+  | "CLOSE_BOOK"
+  | "ONLINE"
+  | "PROJECT"
+  | "PRESENTATION"
+  | "PENDING"
+  | "OTHER";
+
+export interface ExamGuideline {
+  courseKey: string;
+  courseName: string;
+  natureType: ExamNatureType;
+  examFormat: string;
+  materialScope: string;
+  equipmentNotes: string;
+  updatedById?: string | null;
+  updatedByName?: string | null;
+  updatedAt?: string | null;
+}
+
 export interface ExamSchedule {
   id: string;
   type: ExamType;
@@ -86,6 +107,7 @@ export interface ExamSchedule {
   room: string;
   rawText?: string | null;
   sourceSlots: number[];
+  guideline?: ExamGuideline | null;
   createdAt: string;
   updatedAt: string;
 }

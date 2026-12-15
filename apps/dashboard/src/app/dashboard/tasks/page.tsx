@@ -240,8 +240,13 @@ function TasksPageContent() {
         <section className="rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative min-w-0 flex-1">
+              <label htmlFor="tasks-search" className="sr-only">
+                Cari tugas
+              </label>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
               <input
+                id="tasks-search"
+                name="tasksSearch"
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -252,6 +257,9 @@ function TasksPageContent() {
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:flex lg:items-center">
               <select
+                id="tasks-scope-filter"
+                name="scopeFilter"
+                aria-label="Filter scope tugas"
                 value={scopeFilter}
                 onChange={(event) => setScopeFilter(event.target.value as ScopeFilter)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 lg:w-auto"
@@ -263,6 +271,9 @@ function TasksPageContent() {
               </select>
 
               <select
+                id="tasks-status-filter"
+                name="statusFilter"
+                aria-label="Filter status tugas"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 lg:w-auto"
@@ -276,6 +287,9 @@ function TasksPageContent() {
               </select>
 
               <select
+                id="tasks-course-filter"
+                name="courseFilter"
+                aria-label="Filter mata kuliah"
                 value={courseFilter}
                 onChange={(event) => setCourseFilter(event.target.value)}
                 disabled={coursesLoading}

@@ -101,8 +101,13 @@ export default function CoursesPage() {
 
         {/* Search */}
         <div className="relative">
+          <label htmlFor="courses-search" className="sr-only">
+            Cari mata kuliah atau kode matkul
+          </label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
+            id="courses-search"
+            name="coursesSearch"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari mata kuliah atau kode matkul..."
