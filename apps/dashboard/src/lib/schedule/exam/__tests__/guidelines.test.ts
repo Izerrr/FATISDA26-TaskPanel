@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  detectRecapExamTypeFromText,
   examGuidelineSettingKey,
   getExamNatureMeta,
   hasFilledExamGuideline,
@@ -128,5 +129,9 @@ Terima kasih banyak atas kerja sama dan bantuannya, teman-teman! 🙏✨`;
     expect(parsed[6].equipmentNotes).toContain("Pengumpulan Fisik:");
     expect(parsed[6].equipmentNotes).not.toContain("Terima kasih banyak");
     expect(inferExamNatureType("Close book", "")).toBe("CLOSE_BOOK");
+    expect(detectRecapExamTypeFromText(sampleMessage)).toBe("UAS");
+    expect(
+      detectRecapExamTypeFromText("📋 *REKAP SISTEMATIKA & KETENTUAN UTS — INFORMATIKA KELAS B*"),
+    ).toBe("UTS");
   });
 });

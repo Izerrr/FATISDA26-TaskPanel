@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   ClipboardPaste,
   FileText,
@@ -11,8 +12,10 @@ import {
   X,
 } from "lucide-react";
 import type { ExamSchedule, ExamType, Kelas, Prodi } from "@/types";
+import { useExamSchedule } from "@/hooks/useExamSchedule";
 import {
   PRODI_DISPLAY_LABELS,
+  detectRecapExamTypeFromText,
   getExamNatureMeta,
   parseMasterExamGuidelinesText,
 } from "@/lib/schedule/exam/guidelines";
@@ -26,7 +29,7 @@ interface ExamGuidelineMasterModalProps {
   kelas: Kelas;
   exams: ExamSchedule[];
   onClose: () => void;
-  onSaved: (count: number) => void;
+  onSaved: (count: number, savedType: ExamType) => void;
 }
 
 export function ExamGuidelineMasterModal({
@@ -35,7 +38,7 @@ export function ExamGuidelineMasterModal({
   prodi,
   semester,
   kelas,
-  exams,
+  exams: currentTabExams,
   onClose,
   onSaved,
 }: ExamGuidelineMasterModalProps) {
@@ -43,14 +46,44 @@ export function ExamGuidelineMasterModal({
   const headingId = useId();
   const textareaId = useId();
 
-  const [rawText, setRawText] = useState("");
+  const [targetType, setTargetType] = useState<ExamType>(examType);
+  const [drafts, setDrafts] = useState<Record<ExamType, string>>({ UTS: "", UAS: "" });
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Sync active modal tab when opening from UTS/UAS page view
+  useEffect(() => {
+    if (open) {
+      setTargetType(examType);
+      setError(null);
+    }
+  }, [open, examType]);
+
+  // Fetch targetType's schedule independently when modal is on the other exam tab
+  const { exams: otherTypeExams } = useExamSchedule({
+    prodi,
+    semester,
+    kelas,
+    type: targetType,
+  });
+
+  const activeExams = targetType === examType ? currentTabExams : otherTypeExams;
+  const rawText = drafts[targetType];
+
+  const setRawText = (next: string) => {
+    setDrafts((prev) => ({ ...prev, [targetType]: next }));
+  };
+
+  const detectedTextType = useMemo(
+    () => detectRecapExamTypeFromText(rawText),
+    [rawText],
+  );
+  const isTypeMismatch = Boolean(detectedTextType && detectedTextType !== targetType);
+
   const availableCourses = useMemo(
-    () => Array.from(new Set(exams.map((e) => e.courseName))),
-    [exams],
+    () => Array.from(new Set(activeExams.map((e) => e.courseName))),
+    [activeExams],
   );
 
   const parsedItems = useMemo(
@@ -63,7 +96,6 @@ export function ExamGuidelineMasterModal({
     if (!dialog) return;
 
     if (open) {
-      setError(null);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -72,7 +104,7 @@ export function ExamGuidelineMasterModal({
     }
   }, [open]);
 
-  // Automatically check parsed entries that contain actual content whenever text changes
+  // Automatically check parsed entries that contain actual content whenever text or tab changes
   useEffect(() => {
     const next = new Set<number>();
     parsedItems.forEach((item, i) => {
@@ -88,14 +120,14 @@ export function ExamGuidelineMasterModal({
   }, [parsedItems]);
 
   function handleLoadCurrentTemplate() {
-    const sorted = [...exams].sort((a, b) => {
+    const sorted = [...activeExams].sort((a, b) => {
       const dateDiff = new Date(a.date).getTime() - new Date(b.date).getTime();
       if (dateDiff !== 0) return dateDiff;
       return a.startTime.localeCompare(b.startTime);
     });
 
     const templateText = generateExamRecapBroadcast({
-      examType,
+      examType: targetType,
       prodiLabel: PRODI_DISPLAY_LABELS[prodi] ?? prodi,
       kelas,
       purpose: "pj_collect",
@@ -119,6 +151,16 @@ export function ExamGuidelineMasterModal({
     });
 
     setRawText(templateText);
+  }
+
+  function handleSwitchWithDraft(nextType: ExamType) {
+    if (nextType === targetType) return;
+    if (isTypeMismatch && !drafts[nextType].trim() && rawText.trim()) {
+      const movingText = rawText;
+      setDrafts((prev) => ({ ...prev, [targetType]: "", [nextType]: movingText }));
+    }
+    setTargetType(nextType);
+    setError(null);
   }
 
   function toggleRow(idx: number) {
@@ -146,7 +188,7 @@ export function ExamGuidelineMasterModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: examType,
+          type: targetType,
           prodi,
           semester,
           kelas,
@@ -162,10 +204,10 @@ export function ExamGuidelineMasterModal({
 
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
-        throw new Error(data?.error || "Gagal menyimpan rekap master ketentuan ujian.");
+        throw new Error(data?.error || `Gagal menyimpan rekap master ketentuan ${targetType}.`);
       }
 
-      onSaved(data.count ?? chosen.length);
+      onSaved(data.count ?? chosen.length, targetType);
       onClose();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan saat menyimpan batch.");
@@ -195,12 +237,18 @@ export function ExamGuidelineMasterModal({
         <form onSubmit={handleSubmit} className="flex max-h-[90vh] flex-col overflow-hidden">
           <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300">
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  targetType === "UAS"
+                    ? "bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300"
+                    : "bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300"
+                }`}
+              >
                 <ClipboardPaste className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <h2 id={headingId} className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                  Input Master Sistematika {examType} (Sekaligus)
+                  Input Master Sistematika {targetType} (Terpisah UTS &amp; UAS)
                 </h2>
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {PRODI_DISPLAY_LABELS[prodi] ?? prodi} • Semester {semester} · Kelas {kelas}
@@ -220,6 +268,53 @@ export function ExamGuidelineMasterModal({
           </div>
 
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
+            {/* Explicit UTS vs UAS Tab Separation */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200/80 bg-slate-100 p-1 dark:border-slate-700/80 dark:bg-slate-800">
+              <button
+                type="button"
+                onClick={() => handleSwitchWithDraft("UTS")}
+                disabled={saving}
+                className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  targetType === "UTS"
+                    ? "bg-white text-amber-700 shadow-sm dark:bg-slate-900 dark:text-amber-300"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                }`}
+              >
+                Input Master UTS (Tengah Semester)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchWithDraft("UAS")}
+                disabled={saving}
+                className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  targetType === "UAS"
+                    ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                }`}
+              >
+                Input Master UAS (Akhir Semester)
+              </button>
+            </div>
+
+            {isTypeMismatch && detectedTextType && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>
+                    Judul pesan terdeteksi untuk <strong>{detectedTextType}</strong>, sedangkan kamu
+                    sedang di tab <strong>{targetType}</strong>.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchWithDraft(detectedTextType)}
+                  className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-amber-700"
+                >
+                  Pindah ke Master {detectedTextType}
+                </button>
+              </div>
+            )}
+
             {error && (
               <div
                 role="alert"
@@ -235,7 +330,7 @@ export function ExamGuidelineMasterModal({
                 className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200"
               >
                 <FileText className="h-3.5 w-3.5 text-amber-500" />
-                <span>Paste Pesan Rekap WhatsApp (Semua Matkul)</span>
+                <span>Paste Pesan Rekap {targetType} (Semua Matkul)</span>
               </label>
 
               <button
@@ -244,7 +339,7 @@ export function ExamGuidelineMasterModal({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
               >
                 <Sparkles className="h-3 w-3" />
-                Muat Template Saat Ini
+                Muat Template {targetType} Saat Ini
               </button>
             </div>
 
@@ -254,7 +349,7 @@ export function ExamGuidelineMasterModal({
               rows={9}
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
-              placeholder={`Paste pesan format seperti:\n*1. Statistika & Probabilitas*\n- Jadwal & Ruang: ...\n- Bentuk & Sifat Ujian: Open book...\n- Batasan Materi: Materi pasca-UTS...\n- Catatan / Perlengkapan: Wajib laptop...`}
+              placeholder={`Paste pesan rekap ${targetType} format seperti:\n*1. Statistika & Probabilitas*\n- Jadwal & Ruang: ...\n- Bentuk & Sifat Ujian: Open book...\n- Batasan Materi: ...\n- Catatan / Perlengkapan: ...`}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 font-mono text-[11px] leading-relaxed text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:focus:bg-slate-800"
             />
 
@@ -262,8 +357,8 @@ export function ExamGuidelineMasterModal({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
                   <span>
-                    Preview Hasil Parsing ({parsedItems.length} matkul terdeteksi · {checkedCount} akan
-                    disimpan)
+                    Preview {targetType} ({parsedItems.length} matkul terdeteksi · {checkedCount}{" "}
+                    akan disimpan)
                   </span>
                 </div>
 
@@ -271,11 +366,11 @@ export function ExamGuidelineMasterModal({
                   {parsedItems.map((item, idx) => {
                     const checked = selectedIndices.has(idx);
                     const natureMeta = getExamNatureMeta(item.natureType);
-                    const checkboxId = `master-item-${idx}`;
+                    const checkboxId = `master-item-${targetType}-${idx}`;
 
                     return (
                       <div
-                        key={`${item.index}-${item.courseName}`}
+                        key={`${targetType}-${item.index}-${item.courseName}`}
                         className={`rounded-xl border p-3 text-xs transition ${
                           checked
                             ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20"
@@ -285,7 +380,7 @@ export function ExamGuidelineMasterModal({
                         <div className="flex items-start gap-2.5">
                           <input
                             id={checkboxId}
-                            name={`selectCourse-${idx}`}
+                            name={`selectCourse-${targetType}-${idx}`}
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleRow(idx)}
@@ -307,11 +402,11 @@ export function ExamGuidelineMasterModal({
                               {item.matchedCourseName ? (
                                 <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                                   <CheckCircle2 className="h-3 w-3" />
-                                  Cocok jadwal
+                                  Cocok jadwal {targetType}
                                 </span>
                               ) : (
                                 <span className="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                                  Disimpan sesuai nama
+                                  Disimpan ke {targetType}
                                 </span>
                               )}
                             </div>
@@ -339,7 +434,8 @@ export function ExamGuidelineMasterModal({
                               )}
                               {!item.examFormat && !item.materialScope && !item.equipmentNotes && (
                                 <p className="italic text-slate-400">
-                                  Kosong (tidak dicentang agar data yang sudah ada tidak tertimpa)
+                                  Kosong (tidak dicentang agar data {targetType} yang ada tidak
+                                  tertimpa)
                                 </p>
                               )}
                             </div>
@@ -365,7 +461,11 @@ export function ExamGuidelineMasterModal({
             <button
               type="submit"
               disabled={saving || checkedCount === 0}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50"
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition disabled:opacity-50 ${
+                targetType === "UAS"
+                  ? "bg-indigo-600 hover:bg-indigo-700"
+                  : "bg-amber-600 hover:bg-amber-700"
+              }`}
             >
               {saving ? (
                 <>
@@ -375,7 +475,7 @@ export function ExamGuidelineMasterModal({
               ) : (
                 <>
                   <Save className="h-3.5 w-3.5" />
-                  Simpan Semua ({checkedCount} Matkul)
+                  Simpan Master {targetType} ({checkedCount} Matkul)
                 </>
               )}
             </button>

@@ -201,6 +201,16 @@ function matchCourseFromSchedule(courseName: string, availableCourses: string[])
   );
 }
 
+export function detectRecapExamTypeFromText(rawText: string): ExamType | null {
+  if (!rawText || typeof rawText !== "string") return null;
+  const headerLines = rawText.replace(/\r\n/g, "\n").split("\n").slice(0, 6).join(" ");
+  const hasUas = /\bUAS\b/i.test(headerLines);
+  const hasUts = /\bUTS\b/i.test(headerLines);
+  if (hasUas && !hasUts) return "UAS";
+  if (hasUts && !hasUas) return "UTS";
+  return null;
+}
+
 /**
  * Parses a pasted master WhatsApp exam guidelines message (with numbered subjects and sub-fields)
  * into structured per-course guideline entries ready for batch saving.

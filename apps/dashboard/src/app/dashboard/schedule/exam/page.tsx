@@ -712,7 +712,7 @@ export default function ExamSchedulePage() {
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-300/90 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 shadow-sm transition hover:bg-amber-100 active:scale-95 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/50 sm:flex-initial"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5 shrink-0" />
-                  <span>Input Master</span>
+                  <span>Input Master {activeType}</span>
                 </button>
               )}
 
@@ -1111,10 +1111,13 @@ export default function ExamSchedulePage() {
         }
         exams={filteredExams}
         onClose={() => setShowMasterModal(false)}
-        onSaved={(savedCount) => {
+        onSaved={(savedCount, savedType) => {
+          if (savedType !== activeType) {
+            setActiveType(savedType);
+          }
           void mutate();
           setStudyTaskNotice(
-            `${savedCount} ketentuan mata kuliah berhasil disimpan sekaligus.`,
+            `${savedCount} ketentuan ${savedType} berhasil disimpan sekaligus.`,
           );
         }}
       />
