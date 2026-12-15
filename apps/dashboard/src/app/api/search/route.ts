@@ -3,6 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { Kelas, type Prisma, Prodi } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { canonicalCourseKey, cleanCourseName, formatCourseCode } from "@/lib/course-code";
 import { hasSuperManagerRole } from "@/lib/task-access";
 
 export const dynamic = "force-dynamic";
@@ -100,11 +101,25 @@ export async function GET(req: NextRequest) {
       }),
       prisma.course.findMany({
         where: coursesWhere,
-        take: 5,
+        take: 10,
       }),
     ]);
 
-    return NextResponse.json({ tasks, courses });
+    const dedupedCoursesMap = new Map<string, (typeof courses)[number]>();
+    for (const course of courses) {
+      const cleanName = cleanCourseName(course.name);
+      const key = canonicalCourseKey(cleanName);
+      if (!key) continue;
+      if (!dedupedCoursesMap.has(key) || !course.name.trim().endsWith("...")) {
+        dedupedCoursesMap.set(key, {
+          ...course,
+          name: cleanName,
+          code: formatCourseCode(course.code, cleanName),
+        });
+      }
+    }
+
+    return NextResponse.json({ tasks, courses: Array.from(dedupedCoursesMap.values()).slice(0, 5) });
   } catch (error) {
     console.error("[Search GET]", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

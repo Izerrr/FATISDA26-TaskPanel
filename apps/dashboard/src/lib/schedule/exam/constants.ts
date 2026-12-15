@@ -25,17 +25,7 @@ export const DEFAULT_EXAM_SOURCES: ExamScheduleSource[] = [
   },
 ];
 
-export const CLEAN_EXAM_COURSE_NAMES: Record<string, string> = {
-  "Statistika & Proba...": "Statistika & Probabilitas",
-  "Pemrograman Berori...": "Pemrograman Berorientasi Objek",
-  "Desain & Analisis ...": "Desain & Analisis Algoritma",
-  "Interaksi Manusia ...": "Interaksi Manusia dan Komputer",
-  "Pengolahan Citra D...": "Pengolahan Citra Digital",
-  "Pengolahan Sinyal ...": "Pengolahan Sinyal Digital",
-  "Kapita Selekta Ilm...": "Kapita Selekta Ilmu Komputer",
-  "Kecerdasan Komputa...": "Kecerdasan Komputasional",
-  "Wireless & Mobile ...": "Wireless & Mobile Computing",
-};
+export { CLEAN_COURSE_NAMES as CLEAN_EXAM_COURSE_NAMES } from "../../course-code";
 
 export const SESSION_TIMES_NORMAL: Record<number, { start: string; end: string }> = {
   1: { start: "07:30", end: "08:20" },

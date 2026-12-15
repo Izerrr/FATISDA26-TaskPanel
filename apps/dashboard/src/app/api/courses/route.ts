@@ -4,7 +4,7 @@ import { Prodi, Kelas } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/discord";
 import { matchesAgamaFilter } from "@/lib/schedule/constants";
-import { generateCourseCode } from "@/lib/course-code";
+import { combineAndDeduplicateCourses } from "@/lib/courses/normalize-courses";
 import { getAuthSecret } from "@/lib/auth-secret";
 import { hasSuperManagerRole } from "@/lib/task-access";
 
@@ -91,6 +91,13 @@ export async function GET(req: NextRequest) {
               lecturer: true,
             },
           },
+          _count: {
+            select: {
+              tasks: true,
+              vaults: true,
+              discussions: true,
+            },
+          },
         },
         orderBy: [{ code: "asc" }, { name: "asc" }],
       }),
@@ -116,45 +123,12 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
-    // Buat map agar unik per nama mata kuliah
-    const combinedCourses = [...dbCourses];
-
-    for (const schedule of activeSchedules) {
-      const normName = schedule.courseName.toLowerCase().trim();
-      const existingCourse = combinedCourses.find((c) => c.name.toLowerCase().trim() === normName);
-
-      if (existingCourse) {
-        // Tambahkan schedule jika belum ada di course ini
-        const hasSched = existingCourse.schedules.some((s) => s.day === schedule.day && s.startTime === schedule.startTime && s.endTime === schedule.endTime);
-        if (!hasSched) {
-          existingCourse.schedules.push({
-            day: schedule.day,
-            startTime: schedule.startTime,
-            endTime: schedule.endTime,
-            room: schedule.room,
-            lecturer: schedule.lecturer,
-          });
-        }
-      } else {
-        combinedCourses.push({
-          id: schedule.courseId ?? `sched-${encodeURIComponent(schedule.courseName)}`,
-          code: generateCourseCode(schedule.courseName),
-          name: schedule.courseName,
-          prodi: user.prodi ?? ("INFORMATIKA" as Prodi),
-          kelas: user.kelas ?? null,
-          pjMatkulId: null,
-          schedules: [
-            {
-              day: schedule.day,
-              startTime: schedule.startTime,
-              endTime: schedule.endTime,
-              room: schedule.room,
-              lecturer: schedule.lecturer,
-            },
-          ],
-        } as unknown as (typeof dbCourses)[number]);
-      }
-    }
+    const combinedCourses = combineAndDeduplicateCourses({
+      dbCourses,
+      activeSchedules,
+      targetProdi,
+      targetKelas,
+    });
 
     return NextResponse.json({
       courses: combinedCourses,

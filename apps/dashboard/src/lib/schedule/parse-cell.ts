@@ -1,4 +1,5 @@
 import type { Kelas, Prodi } from "@/types";
+import { cleanCourseName } from "../course-code";
 import { CLASS_MAPPING, IGNORED_CELL_PREFIXES, MARKERS_BY_PRODI } from "./constants";
 
 export interface ParsedCell {
@@ -85,11 +86,7 @@ export function parseScheduleCell(input: string, prodi: Prodi): ParsedCell | nul
 
   const classToken = tokensAfterSemester.find(isClassToken);
 
-  let courseName = match[1].trim().replace(/\s+/g, " ");
-
-  if (/^sisdig$/i.test(courseName)) {
-    courseName = "Sistem Digital";
-  }
+  const courseName = cleanCourseName(match[1]);
 
   const semester = Number(match[2]);
 

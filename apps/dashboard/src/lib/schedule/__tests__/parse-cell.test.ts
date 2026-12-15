@@ -79,6 +79,14 @@ describe("normalizeClassCode", () => {
     expect(result?.classCode).toBe("B");
   });
 
+  it("expands truncated spreadsheet course names in regular schedule cells", () => {
+    const result = parseScheduleCell("Statistika & Proba...(1) (B)", "INFORMATIKA");
+    expect(result).not.toBeNull();
+    expect(result?.courseName).toBe("Statistika & Probabilitas");
+    expect(result?.semester).toBe(1);
+    expect(result?.classCode).toBe("B");
+  });
+
   it("parses various Agama course formats accurately", () => {
     const islam = parseScheduleCell("Pendidikan Agama Islam(1) (B2)", "INFORMATIKA");
     expect(islam).not.toBeNull();

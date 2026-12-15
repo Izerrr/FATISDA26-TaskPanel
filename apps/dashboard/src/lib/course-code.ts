@@ -1,3 +1,57 @@
+export const CLEAN_COURSE_NAMES: Record<string, string> = {
+  "Statistika & Proba...": "Statistika & Probabilitas",
+  "Pemrograman Berori...": "Pemrograman Berorientasi Objek",
+  "Desain & Analisis ...": "Desain & Analisis Algoritma",
+  "Interaksi Manusia ...": "Interaksi Manusia dan Komputer",
+  "Pengolahan Citra D...": "Pengolahan Citra Digital",
+  "Pengolahan Sinyal ...": "Pengolahan Sinyal Digital",
+  "Kapita Selekta Ilm...": "Kapita Selekta Ilmu Komputer",
+  "Kecerdasan Komputa...": "Kecerdasan Komputasional",
+  "Wireless & Mobile ...": "Wireless & Mobile Computing",
+  "Sistem Manajemen B...": "Sistem Manajemen Basis Data",
+  "Rekayasa Sistem In...": "Rekayasa Sistem Informasi",
+};
+
+const EXTRA_COURSE_ALIASES: Record<string, string> = {
+  sisdig: "Sistem Digital",
+};
+
+const NORMALIZED_COURSE_ALIASES = new Map<string, string>([
+  ...Object.entries(CLEAN_COURSE_NAMES).map(([raw, canonical]) => [raw.trim().toLowerCase().replace(/\s+/g, " "), canonical] as const),
+  ...Object.entries(EXTRA_COURSE_ALIASES).map(([raw, canonical]) => [raw.trim().toLowerCase().replace(/\s+/g, " "), canonical] as const),
+]);
+
+const CANONICAL_FULL_COURSE_NAMES = Array.from(new Set(Object.values(CLEAN_COURSE_NAMES)));
+
+/**
+ * Expands truncated spreadsheet course names (e.g. "Statistika & Proba...") and short aliases
+ * into a single canonical display name so schedule syncs and course lists do not duplicate entries.
+ */
+export function cleanCourseName(rawName: string): string {
+  const collapsed = rawName.trim().replace(/\s+/g, " ");
+  if (!collapsed) return "";
+
+  const lower = collapsed.toLowerCase();
+  const direct = NORMALIZED_COURSE_ALIASES.get(lower);
+  if (direct) return direct;
+
+  if (lower.endsWith("...") || lower.endsWith("…")) {
+    const prefix = lower.replace(/(?:\.\.\.|…)+$/, "").trim();
+    if (prefix.length >= 10) {
+      const prefixMatches = CANONICAL_FULL_COURSE_NAMES.filter((candidate) => candidate.toLowerCase().startsWith(prefix));
+      if (prefixMatches.length === 1) {
+        return prefixMatches[0];
+      }
+    }
+  }
+
+  return collapsed;
+}
+
+export function canonicalCourseKey(name: string): string {
+  return cleanCourseName(name).toLowerCase().trim().replace(/\s+/g, " ");
+}
+
 interface CourseCodeRule {
   test: (normalized: string) => boolean;
   code: string;

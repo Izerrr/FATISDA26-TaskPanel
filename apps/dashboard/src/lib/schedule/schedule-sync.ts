@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { canonicalCourseKey } from "@/lib/course-code";
 import { getDynamicScheduleSource } from "@/lib/settings";
 
 import { fetchScheduleCsvByProdi, normalizeScheduleEntries, parseScheduleCsv, getScheduleSource } from "@/lib/schedule";
@@ -114,17 +115,17 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
     });
 
     function findMatchingCourseId(courseName: string, classCode: string): string | null {
-      const normalizedTarget = courseName.trim().toLowerCase();
+      const normalizedTarget = canonicalCourseKey(courseName);
 
       // Coba cari yang cocok nama dan kelasnya (jika course punya spesifikasi kelas)
-      const exactMatch = existingCourses.find((c) => c.name.trim().toLowerCase() === normalizedTarget && (c.kelas === null || c.kelas === classCode));
+      const exactMatch = existingCourses.find((c) => canonicalCourseKey(c.name) === normalizedTarget && (c.kelas === null || c.kelas === classCode));
 
       if (exactMatch) {
         return exactMatch.id;
       }
 
       // Fallback: cari yang cocok namanya saja
-      const nameMatch = existingCourses.find((c) => c.name.trim().toLowerCase() === normalizedTarget);
+      const nameMatch = existingCourses.find((c) => canonicalCourseKey(c.name) === normalizedTarget);
 
       return nameMatch ? nameMatch.id : null;
     }

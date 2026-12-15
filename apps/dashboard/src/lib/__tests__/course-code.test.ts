@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCourseCode, generateCourseCode } from "../course-code";
+import { cleanCourseName, formatCourseCode, generateCourseCode } from "../course-code";
 
 describe("course-code abbreviations", () => {
   it("generates readable Indonesian campus codes for core FATISDA courses", () => {
@@ -27,5 +27,13 @@ describe("course-code abbreviations", () => {
   it("produces clean fallback codes for unknown multi-word courses", () => {
     expect(generateCourseCode("Keamanan Sistem Informasi")).toBe("KSI");
     expect(generateCourseCode("Grafika Komputer")).toBe("GRAKOM");
+  });
+
+  it("expands truncated spreadsheet course names and aliases cleanly", () => {
+    expect(cleanCourseName("Statistika & Proba...")).toBe("Statistika & Probabilitas");
+    expect(cleanCourseName("statistika & proba...")).toBe("Statistika & Probabilitas");
+    expect(cleanCourseName("Statistika & Prob...")).toBe("Statistika & Probabilitas");
+    expect(cleanCourseName("Pemrograman Berori...")).toBe("Pemrograman Berorientasi Objek");
+    expect(cleanCourseName("Sisdig")).toBe("Sistem Digital");
   });
 });

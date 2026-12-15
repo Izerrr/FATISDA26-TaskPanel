@@ -5,6 +5,7 @@ import type { Prisma, Prodi, Kelas } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getScheduleSource, syncSchedule } from "@/lib/schedule";
+import { canonicalCourseKey, cleanCourseName } from "@/lib/course-code";
 import { getDynamicScheduleSource } from "@/lib/settings";
 import { OFFICIAL_PRODI_ROOMS, matchesAgamaFilter } from "@/lib/schedule/constants";
 
@@ -228,9 +229,15 @@ export async function GET(request: NextRequest) {
     // Deduplikasi jadwal agar sesi yang sama (batch-wide seperti Olahraga) tidak muncul berulang
     const uniqueMap = new Map<string, (typeof schedules)[number]>();
     for (const s of filteredSchedules) {
-      const key = `${s.day}|${s.startTime}|${s.endTime}|${s.room ?? ""}|${s.courseName.toLowerCase().trim()}${isGrandMode ? `|${s.kelas}` : ""}`;
+      const cleanName = cleanCourseName(s.courseName);
+      const key = `${s.day}|${s.startTime}|${s.endTime}|${s.room ?? ""}|${canonicalCourseKey(cleanName)}${isGrandMode ? `|${s.kelas}` : ""}`;
+      const normalizedItem = {
+        ...s,
+        courseName: cleanName,
+        course: s.course ? { ...s.course, name: cleanCourseName(s.course.name) } : null,
+      };
       if (!uniqueMap.has(key) || s.kelas === kelas) {
-        uniqueMap.set(key, s);
+        uniqueMap.set(key, normalizedItem);
       }
     }
     const uniqueSchedules = Array.from(uniqueMap.values());

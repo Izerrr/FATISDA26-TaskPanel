@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { generateCourseCode } from "@/lib/course-code";
+import { canonicalCourseKey, cleanCourseName, generateCourseCode } from "@/lib/course-code";
 import type { Kelas, Prodi } from "@prisma/client";
 
 /**
@@ -39,20 +39,22 @@ export async function resolveCourseId(courseIdInput: string | null | undefined, 
     }
   }
 
-  targetName = targetName.slice(0, 120).trim();
+  targetName = cleanCourseName(targetName).slice(0, 120).trim();
   if (!targetName) {
     return null;
   }
 
-  // 3. Search for an existing course by name (case-insensitive) scoped to target prodi & class/global
-  const existing = await prisma.course.findFirst({
+  // 3. Search for an existing course by canonical name scoped to target prodi & class/global
+  const targetKey = canonicalCourseKey(targetName);
+  const prodiCourses = await prisma.course.findMany({
     where: {
-      name: { equals: targetName, mode: "insensitive" },
       prodi: targetProdi,
       OR: targetKelas ? [{ kelas: targetKelas }, { kelas: null }] : [{ kelas: null }],
     },
     orderBy: [{ kelas: "desc" }],
+    select: { id: true, name: true, kelas: true },
   });
+  const existing = prodiCourses.find((c) => canonicalCourseKey(c.name) === targetKey);
 
   if (existing) {
     return existing.id;
