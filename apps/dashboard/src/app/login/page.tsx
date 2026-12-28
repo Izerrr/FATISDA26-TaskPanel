@@ -41,22 +41,40 @@ function LoginContent() {
     <div
       className="relative z-10 grid min-h-[100dvh] w-full grid-cols-1 items-stretch gap-6 overflow-hidden p-4 sm:p-6 lg:grid-cols-[1.42fr_minmax(380px,440px)] lg:gap-8 lg:p-8"
       style={{
-        background:
-          "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28), transparent 46%), radial-gradient(circle at 82% 82%, rgba(29, 78, 216, 0.22), transparent 52%), linear-gradient(155deg, #0b0d13 0%, #0a0b0e 56%, #0c1630 100%)",
+        background: "linear-gradient(155deg, #0b0d13 0%, #0a0b0e 56%, #0c1630 100%)",
       }}
     >
-      {/* Dot matrix overlay */}
-      <div className="bg-dot-matrix pointer-events-none absolute inset-0 opacity-45" />
+      {/* Animated breathing cobalt glow layer */}
+      <div
+        aria-hidden="true"
+        className="login-glow-breathe pointer-events-none absolute -inset-6"
+        style={{
+          background:
+            "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28), transparent 46%), radial-gradient(circle at 78% 80%, rgba(29, 78, 216, 0.22), transparent 52%)",
+        }}
+      />
 
-      {/* Subtle cobalt curves matching ftsduaenam.web.id */}
+      {/* Slowly drifting dot matrix overlay */}
+      <div className="bg-dot-matrix login-dot-drift pointer-events-none absolute -inset-4 opacity-45" />
+
+      {/* Cobalt curves matching ftsduaenam.web.id with animated light pulse */}
       <svg
         viewBox="0 0 800 500"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-50"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
         fill="none"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90" stroke="#2563EB" strokeWidth="1.5" />
+        <path d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90" stroke="#2563EB" strokeOpacity="0.85" strokeWidth="1.5" />
+        <path
+          d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90"
+          stroke="#93C5FD"
+          strokeOpacity="0.82"
+          strokeWidth="2"
+          strokeLinecap="round"
+          pathLength="1000"
+          className="login-curve-pulse"
+        />
         <path d="M-20 140 C 200 70, 340 430, 590 360 C 700 330, 770 280, 840 240" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
       </svg>
 
