@@ -178,7 +178,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
 
   return (
     <>
-      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border/90 bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border/90 bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
         {/* Compact Collapsible Header */}
         <div className="flex w-full max-w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3 sm:items-center">

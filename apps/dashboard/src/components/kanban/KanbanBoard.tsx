@@ -310,7 +310,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-64 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-[#0E1525] p-4 shadow-sm" />
+          <div key={i} className="h-64 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-4 shadow-sm" />
         ))}
       </div>
     );

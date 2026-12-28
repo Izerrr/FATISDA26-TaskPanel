@@ -56,7 +56,7 @@ export function OverviewClassGroups() {
   const hasMoreOnMobile = myAssignments.length > mobileLimit;
 
   return (
-    <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+    <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-blue-950/60 dark:text-blue-400">

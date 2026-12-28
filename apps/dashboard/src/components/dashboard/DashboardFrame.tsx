@@ -62,9 +62,9 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
 
   if (guildsLoading || coursesLoading) {
     return (
-      <div className="flex h-screen w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-[#070B14]">
+      <div className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-[#0A0B0E]">
         {/* Skeleton Sidebar (Desktop) */}
-        <aside className="hidden h-full w-72 shrink-0 flex-col border-r border-liquid-border bg-white p-6 dark:border-slate-800/80 dark:bg-[#0E1525] md:flex">
+        <aside className="hidden h-full w-72 shrink-0 flex-col border-r border-liquid-border bg-white p-6 dark:border-white/[0.08] dark:bg-[#111318] md:flex">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
             <div className="space-y-1.5">
@@ -82,7 +82,7 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
 
         {/* Skeleton Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="flex h-14 shrink-0 items-center justify-between border-b border-liquid-border bg-white px-4 dark:border-slate-800/80 dark:bg-[#0E1525] sm:h-16 md:px-6">
+          <header className="flex h-14 shrink-0 items-center justify-between border-b border-liquid-border bg-white px-4 dark:border-white/[0.08] dark:bg-[#111318] sm:h-16 md:px-6">
             <div className="h-4 w-32 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
             <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
           </header>
@@ -90,12 +90,12 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
             <div className="mx-auto w-full max-w-[1500px] min-w-0 space-y-5">
               <div className="h-8 w-48 max-w-full animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
               <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
-                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
-                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
-                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />
               </div>
-              <div className="h-80 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#0E1525]" />
+              <div className="h-80 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />
             </div>
           </main>
         </div>
@@ -104,7 +104,7 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
   }
 
   return (
-    <div className="flex h-screen w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-[#070B14]">
+    <div className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-liquid-bg dark:bg-[#0A0B0E]">
       <Sidebar
         courses={courses}
         user={user}

@@ -68,12 +68,15 @@ export function DashboardShell() {
   return (
     <DashboardFrame onNewTask={() => setCreateOpen(true)}>
       <section>
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
-          <p className="text-xs font-medium text-liquid-text-tertiary dark:text-slate-400">Semester Aktif: {user?.semester ?? 1}</p>
-        </div>
+        <div className="relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
+          <div className="bg-dot-matrix-subtle pointer-events-none absolute inset-0 opacity-75 dark:opacity-55" />
+          <div className="relative z-10">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
+              <p className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">Semester Aktif: {user?.semester ?? 1}</p>
+            </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-liquid-text-secondary dark:text-slate-400">
             {user?.prodi === "INFORMATIKA" ? "Informatika" : user?.prodi === "SAINS_DATA" ? "Sains Data" : user?.prodi === "INFORMATIKA_PSDKU_KEBUMEN" ? "Informatika PSDKU Kebumen" : "Prodi belum ditentukan"}
           </span>
@@ -128,6 +131,8 @@ export function DashboardShell() {
               </span>
             );
           })}
+            </div>
+          </div>
         </div>
 
         {linkedSuccess && (
@@ -210,7 +215,7 @@ export function DashboardShell() {
           taskBoardSlot={
             <section
               id="tasks"
-              className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0E1525]/90 sm:p-5"
+              className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-white/[0.08] dark:bg-[#111318]/90 sm:p-5"
             >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">

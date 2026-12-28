@@ -129,7 +129,7 @@ export function Overview({
           return (
             <div
               key={stat.label}
-              className="min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5"
+              className="min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -151,7 +151,7 @@ export function Overview({
       </div>
 
       {/* 2. Productivity Progress & Countdown Bar */}
-      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
@@ -223,7 +223,7 @@ export function Overview({
 
       {/* 4. Deadline & Pengingat Tugas + Jadwal Hari Ini (with Exam events integrated) */}
       <div className="grid w-full max-w-full min-w-0 gap-4 sm:gap-5 lg:grid-cols-3">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5 lg:col-span-2">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="font-bold text-liquid-text dark:text-slate-100">Deadline &amp; Pengingat Tugas</h2>
@@ -379,7 +379,7 @@ export function Overview({
       {/* 7. Course Workload & Task Composition */}
       <div className="grid w-full max-w-full min-w-0 gap-4 sm:gap-5 md:grid-cols-2">
         {/* Distribusi Beban per Matkul */}
-        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
             <div className="flex min-w-0 items-center gap-2">
               <BarChart3 className="h-4 w-4 shrink-0 text-liquid-accent" />
@@ -414,7 +414,7 @@ export function Overview({
         </section>
 
         {/* Komposisi Tugas (Personal vs Kelas) */}
-        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
           <h2 className="border-b border-slate-100 pb-3 text-sm font-bold text-liquid-text dark:border-slate-800 dark:text-slate-100">Komposisi &amp; Cakupan Tugas</h2>
 
           <div className="mt-4 space-y-4">

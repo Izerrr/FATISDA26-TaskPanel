@@ -178,7 +178,7 @@ export function PushAndCalendarSettings() {
   const isActive = browserPerm === "granted" && browserEnabled;
 
   return (
-    <section className="rounded-2xl border border-liquid-border dark:border-slate-800/80 bg-white/90 dark:bg-[#0E1525]/90 p-4 sm:p-5 space-y-4">
+    <section className="rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-4 sm:p-5 space-y-4">
       <div>
         <h2 className="text-sm font-bold text-liquid-text dark:text-slate-100">
           Sinkronisasi &amp; Notifikasi

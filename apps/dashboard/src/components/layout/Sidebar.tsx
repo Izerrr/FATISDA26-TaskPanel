@@ -575,7 +575,7 @@ export function Sidebar({
     <>
       {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden h-full shrink-0 border-r border-liquid-border bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-slate-800/80 dark:bg-[#0E1525] md:block ${
+        className={`hidden h-full shrink-0 border-r border-liquid-border bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.08] dark:bg-[#111318] md:block ${
           desktopCollapsed ? "w-[72px]" : "w-72"
         }`}
       >
@@ -600,7 +600,7 @@ export function Sidebar({
         />
 
         <div
-          className={`sidebar-drawer relative z-10 h-full w-72 max-w-[85vw] bg-white shadow-2xl transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform dark:bg-[#0E1525] ${
+          className={`sidebar-drawer relative z-10 h-full w-72 max-w-[85vw] bg-white shadow-2xl transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform dark:bg-[#111318] ${
             mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-full opacity-95"
           }`}
         >

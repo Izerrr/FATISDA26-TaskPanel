@@ -22,7 +22,7 @@ export function TopNav({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-liquid-border bg-white/95 px-3 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#0E1525]/95 sm:h-16 sm:px-4 md:px-6">
+    <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-liquid-border bg-white/95 px-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#111318]/95 sm:h-16 sm:px-4 md:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         {onToggleMobileMenu && (
           <button

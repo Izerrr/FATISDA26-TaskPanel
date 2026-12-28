@@ -649,6 +649,12 @@ export async function resolveDiscordTaskRoute(
 }
 
 export async function sendDiscordNotification(guildId: string, embedDescription: string, options?: DiscordNotificationOptions): Promise<DiscordNotificationResult> {
+  // Never send outbound Discord messages from Vercel Preview / staging environments
+  if (process.env.VERCEL_ENV === "preview" || process.env.APP_ENV === "staging") {
+    console.info("[Discord Notification] Suppressed in preview/staging environment.");
+    return { success: false, method: "NONE", error: "Suppressed in preview/staging environment" };
+  }
+
   const prodi = options?.prodi;
   const kelas = options?.kelas;
 

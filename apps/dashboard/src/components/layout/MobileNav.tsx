@@ -43,7 +43,7 @@ export function MobileNav() {
   }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-liquid-border bg-white/95 px-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.05)] backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#0E1525]/95 dark:shadow-none md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-liquid-border bg-white/95 px-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.05)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#111318]/95 dark:shadow-none md:hidden">
       <div className="mx-auto flex h-16 max-w-lg items-center justify-around gap-0.5">
         {navItems.map((item) => {
           const Icon = item.icon;
