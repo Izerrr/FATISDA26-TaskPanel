@@ -7,6 +7,7 @@ import { matchesAgamaFilter } from "@/lib/schedule/constants";
 import { combineAndDeduplicateCourses } from "@/lib/courses/normalize-courses";
 import { getAuthSecret } from "@/lib/auth-secret";
 import { hasSuperManagerRole } from "@/lib/task-access";
+import { parseSemesterParam, resolveEffectiveSemester } from "@/lib/semester";
 
 export const dynamic = "force-dynamic";
 
@@ -56,12 +57,8 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const includeAllSemesters = searchParams.get("all") === "true";
-    const semesterParam = searchParams.get("semester");
-    const parsedSemester = semesterParam ? parseInt(semesterParam, 10) : NaN;
-    const targetSemester =
-      Number.isInteger(parsedSemester) && parsedSemester >= 1 && parsedSemester <= 8
-        ? parsedSemester
-        : (user.semester ?? 1);
+    const parsedSemester = parseSemesterParam(searchParams.get("semester"));
+    const targetSemester = await resolveEffectiveSemester(user.semester, parsedSemester);
 
     const targetProdi = user.prodi ?? "INFORMATIKA";
     const targetKelas = user.kelas;

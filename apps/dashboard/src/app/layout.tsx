@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { GuildProvider } from "@/components/providers/GuildProvider";
+import { SemesterProvider } from "@/components/providers/SemesterProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SessionManager } from "@/components/providers/SessionManager";
 import { ToastProvider } from "@/components/providers/ToastProvider";
@@ -131,11 +132,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <SessionManager>
               <GuildProvider>
-                <ToastProvider>
-                  {children}
-                  <InstallPrompt />
-                  <NetworkStatus />
-                </ToastProvider>
+                <SemesterProvider>
+                  <ToastProvider>
+                    {children}
+                    <InstallPrompt />
+                    <NetworkStatus />
+                  </ToastProvider>
+                </SemesterProvider>
               </GuildProvider>
             </SessionManager>
           </AuthProvider>

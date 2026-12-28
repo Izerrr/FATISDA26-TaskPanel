@@ -20,12 +20,14 @@ async function fetcher(url: string): Promise<TaskResponse> {
   return response.json();
 }
 
-export function useTasks(guildId?: string | null, enabled = true) {
-  const url = enabled
-    ? guildId
-      ? `/api/tasks?guildId=${encodeURIComponent(guildId)}`
-      : "/api/tasks"
-    : null;
+export function useTasks(guildId?: string | null, enabled = true, semester?: number | null) {
+  const params = new URLSearchParams();
+  if (guildId) params.set("guildId", guildId);
+  if (typeof semester === "number" && Number.isInteger(semester) && semester >= 1 && semester <= 8) {
+    params.set("semester", String(semester));
+  }
+  const qs = params.toString();
+  const url = enabled ? (qs ? `/api/tasks?${qs}` : "/api/tasks") : null;
 
   const { data, error, isLoading, mutate } = useSWR<TaskResponse>(url, fetcher, {
     revalidateOnFocus: false,

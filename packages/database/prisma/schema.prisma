@@ -184,9 +184,11 @@ model Course {
   discussions      CourseDiscussion[]
 
   createdAt DateTime @default(now())
+  semester  Int?
 
   @@unique([code, prodi, kelas])
   @@index([prodi, kelas])
+  @@index([prodi, kelas, semester])
 }
 
 model CourseVault {
@@ -226,8 +228,9 @@ model Task {
   status      TaskStatus @default(TODO)
   scope       TaskScope  @default(PERSONAL)
 
-  prodi Prodi?
-  kelas Kelas?
+  prodi    Prodi?
+  kelas    Kelas?
+  semester Int?
 
   courseId String?
   course   Course? @relation(fields: [courseId], references: [id])
@@ -261,6 +264,7 @@ model Task {
   @@index([scope])
   @@index([prodi, kelas])
   @@index([prodi, scope, status])
+  @@index([prodi, scope, status, semester])
 }
 
 model TaskMember {

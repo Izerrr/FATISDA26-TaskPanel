@@ -79,7 +79,8 @@ export async function GET(req: NextRequest) {
     const user = feedRecord.user;
     const prodi: Prodi | null = user.prodi ?? null;
     const kelas: Kelas | null = user.kelas ?? null;
-    const semester: number = user.semester ?? 1;
+    const { resolveEffectiveSemester } = await import("@/lib/semester");
+    const semester: number = await resolveEffectiveSemester(user.semester, null);
 
     // 1. Fetch class schedules only when both prodi and kelas are configured
     const rawSchedules =

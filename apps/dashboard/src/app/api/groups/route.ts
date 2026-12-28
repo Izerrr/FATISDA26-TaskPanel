@@ -75,20 +75,82 @@ export async function GET(request: NextRequest) {
         });
       }
 
-      const userSemester = user.semester ?? 1;
+      const { resolveEffectiveSemester } = await import("@/lib/semester");
+      const userSemester = await resolveEffectiveSemester(user.semester, null);
       if (
         (reqProdi && reqProdi !== user.prodi) ||
-        (reqKelas && reqKelas !== user.kelas) ||
-        (reqSemester !== null && !Number.isNaN(reqSemester) && reqSemester !== userSemester)
+        (reqKelas && reqKelas !== user.kelas)
       ) {
         return NextResponse.json(
           {
             success: false,
-            error: "Akses dibatasi: Anda hanya dapat melihat ruang kelas dan kelompok milik kelas serta semester Anda sendiri.",
+            error: "Akses dibatasi: Anda hanya dapat melihat ruang kelas dan kelompok milik kelas Anda sendiri.",
           },
           { status: 403 },
         );
       }
+
+      const safeArchiveSemester =
+        reqSemester !== null && !Number.isNaN(reqSemester) && reqSemester >= 1 && reqSemester <= 8
+          ? reqSemester
+          : userSemester;
+
+      const archiveTargetProdi: Prodi = user.prodi;
+      const archiveTargetKelas: Kelas = user.kelas;
+      const canManageArchiveSource =
+        user.roles.includes("PJ_KELAS") &&
+        user.prodi === archiveTargetProdi &&
+        user.kelas === archiveTargetKelas;
+
+      const archiveSource = await getDynamicClassGroupSource(
+        archiveTargetProdi,
+        archiveTargetKelas,
+        safeArchiveSemester,
+      );
+
+      if (!archiveSource || !archiveSource.spreadsheetId?.trim()) {
+        return NextResponse.json({
+          success: true,
+          needsProfileSetup: false,
+          configured: false,
+          prodi: archiveTargetProdi,
+          kelas: archiveTargetKelas,
+          semester: safeArchiveSemester,
+          isSuperManager: false,
+          canManageSource: canManageArchiveSource,
+          userProfile: {
+            username: user.username,
+            nim: user.nim,
+            prodi: user.prodi,
+            kelas: user.kelas,
+            semester: userSemester,
+          },
+        });
+      }
+
+      const archiveData = await fetchClassGroupsData(archiveSource, forceRefresh);
+      const archiveAssignments = buildStudentTeamSummary(archiveData.tabs, user.nim, user.username);
+
+      return NextResponse.json({
+        success: true,
+        needsProfileSetup: false,
+        configured: true,
+        prodi: archiveTargetProdi,
+        kelas: archiveTargetKelas,
+        semester: safeArchiveSemester,
+        isSuperManager: false,
+        canManageSource: canManageArchiveSource,
+        source: archiveSource,
+        data: archiveData,
+        myAssignments: archiveAssignments,
+        userProfile: {
+          username: user.username,
+          nim: user.nim,
+          prodi: user.prodi,
+          kelas: user.kelas,
+          semester: userSemester,
+        },
+      });
     }
 
     const targetProdi: Prodi =

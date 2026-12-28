@@ -45,7 +45,11 @@ export async function POST(request: NextRequest) {
     }
 
     const requestedProdi: Prodi = (body.prodi as Prodi | undefined) || user.prodi || "INFORMATIKA";
-    const requestedSemester: number = typeof body.semester === "number" ? body.semester : (user.semester ?? 1);
+    const { resolveEffectiveSemester } = await import("@/lib/semester");
+    const requestedSemester: number = await resolveEffectiveSemester(
+      user.semester,
+      typeof body.semester === "number" ? body.semester : null,
+    );
 
     // Parse entitas terlebih dahulu untuk menentukan semua prodi yang terlibat (termasuk lintas prodi)
     const initialParsed = parseQueryEntities(query, requestedProdi, requestedSemester);

@@ -8,6 +8,7 @@ import {
   saveAdminSettings,
 } from "@/lib/settings";
 import { invalidateClassGroupsCache } from "@/lib/groups/fetch-groups";
+import { getActiveSemesterSetting, saveActiveSemesterSetting } from "@/lib/semester";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +51,9 @@ export async function GET() {
     const auth = await requireAdminSession();
     if (!auth.authorized) return auth.response;
 
-    const [settings, scheduleSyncs, examGroups] = await Promise.all([
+    const [settings, academicSemester, scheduleSyncs, examGroups] = await Promise.all([
       getAllAdminSettings(),
+      getActiveSemesterSetting(),
       prisma.scheduleSync.findMany({
         orderBy: { lastSyncedAt: "desc" },
       }),
@@ -65,6 +67,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       ...settings,
+      academicSemester,
       scheduleSyncs,
       examStats: examGroups.map((g) => ({
         prodi: g.prodi,
@@ -103,6 +106,16 @@ export async function PUT(request: NextRequest) {
       },
       auth.userId,
     );
+    let academicSemester = await getActiveSemesterSetting();
+    if (body.academicSemester && typeof body.academicSemester === "object") {
+      academicSemester = await saveActiveSemesterSetting(
+        {
+          activeSemester: body.academicSemester.activeSemester,
+          periodLabel: body.academicSemester.periodLabel,
+        },
+        auth.userId,
+      );
+    }
     if (body.classGroupSources) {
       invalidateClassGroupsCache();
     }
@@ -111,6 +124,7 @@ export async function PUT(request: NextRequest) {
       success: true,
       message: "Pengaturan sistem berhasil disimpan.",
       ...updated,
+      academicSemester,
     });
   } catch (error) {
     console.error("[PUT /api/admin/settings]", error);
@@ -118,7 +132,8 @@ export async function PUT(request: NextRequest) {
       error instanceof Error &&
       (error.message.includes("URL Google Sheets") ||
         error.message.includes("harus berupa objek") ||
-        error.message.includes("tidak valid"));
+        error.message.includes("tidak valid") ||
+        error.message.includes("Semester aktif"));
     return NextResponse.json(
       {
         success: false,

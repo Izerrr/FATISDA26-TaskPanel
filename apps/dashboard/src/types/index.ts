@@ -43,6 +43,7 @@ export interface Course {
   name: string;
   prodi: Prodi;
   kelas: Kelas | null;
+  semester?: number | null;
   pjMatkulId: string | null;
 }
 export interface Schedule {
@@ -152,6 +153,7 @@ export interface Task {
   scope: TaskScope;
   prodi: Prodi | null;
   kelas: Kelas | null;
+  semester?: number | null;
   courseId: string | null;
   createdById: string;
   assignedTo: string | null;

@@ -87,12 +87,15 @@ export async function syncSchedule(prodi: Prodi): Promise<ScheduleSyncResult> {
       throw new Error(`Hasil parsing jadwal ${prodi} kosong (0 entri); data jadwal lama dipertahankan.`);
     }
 
+    const parsedSemesters = Array.from(new Set(databaseEntries.map((entry) => entry.semester)));
     await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(hashtext(${prodi}))
     `;
+    // Hanya bersihkan semester yang memang ada pada hasil sync agar arsip semester lain (mis. Smt 1) tetap utuh.
     await tx.schedule.deleteMany({
       where: {
         prodi,
+        semester: { in: parsedSemesters },
       },
     });
 

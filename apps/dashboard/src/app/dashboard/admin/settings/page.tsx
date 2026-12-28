@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
+import { SemesterSettingsCard } from "@/components/admin/SemesterSettingsCard";
 import { useRole } from "@/hooks/useRole";
 import { formatWib } from "@/lib/datetime";
 import {
@@ -80,6 +81,10 @@ export default function AdminSettingsPage() {
 
   const [examMode, setExamMode] = useState<ExamModeSetting>(DEFAULT_EXAM_MODE);
   const [initialExamEnabled, setInitialExamEnabled] = useState<boolean>(DEFAULT_EXAM_MODE.enabled);
+  const [academicSemester, setAcademicSemester] = useState<{ activeSemester: number; periodLabel: string }>({
+    activeSemester: 1,
+    periodLabel: "Ganjil 2026/2027",
+  });
   const [scheduleSources, setScheduleSources] = useState<ScheduleSource[]>(SCHEDULE_SOURCES);
   const [examSources, setExamSources] = useState<ExamScheduleSource[]>(FULL_DEFAULT_EXAM_SOURCES);
   const [history, setHistory] = useState<SourcesHistorySetting | null>(null);
@@ -108,6 +113,12 @@ export default function AdminSettingsPage() {
       if (res.ok && data.success) {
         setExamMode(data.examMode ?? DEFAULT_EXAM_MODE);
         setInitialExamEnabled(Boolean(data.examMode?.enabled));
+        if (data.academicSemester) {
+          setAcademicSemester({
+            activeSemester: Number(data.academicSemester.activeSemester) || 1,
+            periodLabel: String(data.academicSemester.periodLabel || "Ganjil 2026/2027"),
+          });
+        }
         setScheduleSources(data.scheduleSources ?? SCHEDULE_SOURCES);
         setExamSources(data.examSources ?? FULL_DEFAULT_EXAM_SOURCES);
         setHistory(data.history ?? null);
@@ -444,6 +455,14 @@ export default function AdminSettingsPage() {
             <span>{saving ? "Menyimpan..." : "Simpan Semua Pengaturan"}</span>
           </button>
         </div>
+
+        {!loading && (
+          <SemesterSettingsCard
+            key={`${academicSemester.activeSemester}-${academicSemester.periodLabel}`}
+            initialActiveSemester={academicSemester.activeSemester}
+            initialPeriodLabel={academicSemester.periodLabel}
+          />
+        )}
 
         {/* Status Feedback Banner */}
         {bannerMessage && (

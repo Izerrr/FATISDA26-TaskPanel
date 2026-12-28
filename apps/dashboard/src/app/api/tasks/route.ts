@@ -8,6 +8,7 @@ import { getAuthSecret } from "@/lib/auth-secret";
 import { canManageTargetScope, hasSuperManagerRole, isMissingTableError } from "@/lib/task-access";
 import { formatCourseCode } from "@/lib/course-code";
 import { notifyUsers } from "@/lib/notifications";
+import { parseSemesterParam, resolveEffectiveSemester } from "@/lib/semester";
 import { Kelas, Prodi, type Prisma } from "@prisma/client";
 type TaskScope = "PERSONAL" | "CLASS" | "GROUP";
 type TaskStatus = "TODO" | "WAITING" | "IN_PROGRESS" | "NEED_REVIEW" | "DONE";
@@ -41,6 +42,7 @@ export async function GET(req: NextRequest) {
         id: true,
         prodi: true,
         kelas: true,
+        semester: true,
         roles: true,
       },
     });
@@ -148,8 +150,17 @@ export async function GET(req: NextRequest) {
       },
     });
 
+    const semesterFilterParam = parseSemesterParam(searchParams.get("semester"));
+    const semesterCondition: Prisma.TaskWhereInput | undefined =
+      semesterFilterParam === null
+        ? undefined
+        : semesterFilterParam === 1
+          ? { OR: [{ semester: 1 }, { semester: null }] }
+          : { semester: semesterFilterParam };
+
     const queryWhere: Prisma.TaskWhereInput = {
       guildId: guildCondition,
+      ...(semesterCondition ? { AND: [semesterCondition] } : {}),
       OR: [
         classTaskFilter,
         { scope: "PERSONAL", createdById: userId },
@@ -212,7 +223,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Payload tidak valid" }, { status: 400 });
     }
 
-    const { guildId, title, description, assignedTo, dueDate, status, scope, prodi, kelas, courseId, memberIds, subtasks } = body;
+    const { guildId, title, description, assignedTo, dueDate, status, scope, prodi, kelas, semester, courseId, memberIds, subtasks } = body;
 
     const configuredGuildId = process.env.DISCORD_GUILD_ID?.trim() || "1547427568599302287";
     const requestedGuildId = typeof guildId === "string" && guildId.trim() ? guildId.trim() : null;
@@ -358,6 +369,8 @@ export async function POST(req: NextRequest) {
           })
       : [];
 
+    const taskSemester = await resolveEffectiveSemester(user.semester, parseSemesterParam(semester));
+
     const task = await prisma.task.create({
       data: {
         guildId: targetGuildId,
@@ -369,6 +382,7 @@ export async function POST(req: NextRequest) {
         scope: taskScope,
         prodi: targetProdi,
         kelas: targetKelas,
+        semester: taskSemester,
         courseId: validCourseId,
         createdById: user.id,
         members:

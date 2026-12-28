@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 
 import { useGuild } from "@/components/providers/GuildProvider";
+import { useSemester } from "@/components/providers/SemesterProvider";
 import { useRole } from "@/hooks/useRole";
 import { useTasks } from "@/hooks/useTasks";
 import { useCourses } from "@/hooks/useCourses";
@@ -35,14 +36,43 @@ const AccountLinkingModal = dynamic(
 
 export function DashboardShell() {
   const { selectedGuild } = useGuild();
+  const {
+    activeSemester,
+    defaultSemester,
+    viewingSemester,
+    isArchiveView,
+    setViewingSemester,
+    resetToDefaultSemester,
+  } = useSemester();
 
   const { roles, user, isGoogle } = useRole();
 
-  const { courses, isLoading: coursesLoading } = useCourses();
+  const { courses, isLoading: coursesLoading } = useCourses(viewingSemester);
 
-  const { tasks, isLoading: tasksLoading, isError: tasksError, mutate } = useTasks(selectedGuild);
+  const { tasks, isLoading: tasksLoading, isError: tasksError, mutate } = useTasks(selectedGuild, true, viewingSemester);
 
-  const { schedules, isLoading: schedulesLoading, isError: schedulesError, mutate: mutateSchedules } = useSchedule();
+  const { schedules, isLoading: schedulesLoading, isError: schedulesError, mutate: mutateSchedules } = useSchedule({
+    semester: viewingSemester,
+  });
+
+  const [settingDefaultSem, setSettingDefaultSem] = useState(false);
+
+  async function handleSetDefaultSemester(sem: number) {
+    setSettingDefaultSem(true);
+    try {
+      const res = await fetch("/api/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ semester: sem }),
+      });
+      if (res.ok) {
+        resetToDefaultSemester();
+        await triggerSync(`Semester default diubah ke Semester ${sem}...`, true);
+      }
+    } finally {
+      setSettingDefaultSem(false);
+    }
+  }
 
   const [search, setSearch] = useState("");
 
@@ -164,9 +194,26 @@ export function DashboardShell() {
             <div className="greeting-spotlight pointer-events-none absolute inset-0" />
           </div>
           <div className="relative z-10">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
-              <p className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">Semester Aktif: {user?.semester ?? 1}</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <label htmlFor="greeting-semester-select" className="text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400">
+                  Semester:
+                </label>
+                <select
+                  id="greeting-semester-select"
+                  value={viewingSemester}
+                  onChange={(e) => setViewingSemester(Number(e.target.value))}
+                  className="rounded-xl border border-slate-200/90 bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-sm outline-none transition hover:border-[#2563EB]/50 focus:border-[#2563EB] dark:border-white/10 dark:bg-[#161920] dark:text-slate-100"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <option key={s} value={s} className="bg-white text-slate-800 dark:bg-[#161920] dark:text-slate-100">
+                      Smt {s}
+                      {s === defaultSemester ? " (Default)" : s === activeSemester ? " (Aktif)" : s < defaultSemester ? " (Arsip)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -227,6 +274,32 @@ export function DashboardShell() {
             </div>
           </div>
         </div>
+
+        {isArchiveView && (
+          <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-2.5 text-xs text-blue-900 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-200 sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              Sedang melihat konteks <strong>Semester {viewingSemester}</strong>{" "}
+              {viewingSemester < defaultSemester ? "(arsip)" : "(berbeda dari default akunmu)"}.
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={settingDefaultSem}
+                onClick={() => void handleSetDefaultSemester(viewingSemester)}
+                className="rounded-lg border border-blue-300/80 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] transition hover:bg-blue-50 disabled:opacity-50 dark:border-white/15 dark:bg-[#161920] dark:text-blue-300 dark:hover:bg-[#1B1F27]"
+              >
+                {settingDefaultSem ? "Menyimpan..." : "Jadikan Default"}
+              </button>
+              <button
+                type="button"
+                onClick={resetToDefaultSemester}
+                className="rounded-lg bg-[#1D4ED8] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#1E40AF]"
+              >
+                Kembali ke Smt {defaultSemester}
+              </button>
+            </div>
+          </div>
+        )}
 
         {linkedSuccess && (
           <div className="mt-4 flex items-center justify-between rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/40 p-3.5 animate-in fade-in duration-200">
@@ -379,9 +452,10 @@ export function DashboardShell() {
           open={classModalOpen}
           initialProdi={user?.prodi}
           initialKelas={user?.kelas}
-          initialSemester={user?.semester}
+          initialSemester={defaultSemester}
           onClose={() => setClassModalOpen(false)}
           onSaved={() => {
+            resetToDefaultSemester();
             void triggerSync("Menyegarkan data kelas...", true);
           }}
         />

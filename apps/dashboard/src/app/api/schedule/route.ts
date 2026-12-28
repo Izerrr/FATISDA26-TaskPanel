@@ -8,6 +8,7 @@ import { getScheduleSource, syncSchedule } from "@/lib/schedule";
 import { canonicalCourseKey, cleanCourseName } from "@/lib/course-code";
 import { getDynamicScheduleSource } from "@/lib/settings";
 import { OFFICIAL_PRODI_ROOMS, matchesAgamaFilter } from "@/lib/schedule/constants";
+import { parseSemesterParam, resolveEffectiveSemester } from "@/lib/semester";
 
 export const dynamic = "force-dynamic";
 
@@ -80,9 +81,7 @@ export async function GET(request: NextRequest) {
 
     const prodi = prodiParam || user.prodi || "INFORMATIKA";
     const kelas = kelasParam || user.kelas;
-    const parsedSemester = semesterParam ? parseInt(semesterParam, 10) : NaN;
-    const validParsedSemester = Number.isInteger(parsedSemester) && parsedSemester >= 1 && parsedSemester <= 8 ? parsedSemester : NaN;
-    const semester = !Number.isNaN(validParsedSemester) ? validParsedSemester : (user.semester ?? 1);
+    const semester = await resolveEffectiveSemester(user.semester, parseSemesterParam(semesterParam));
 
     if (!isGrandMode && (!prodi || !kelas)) {
       return NextResponse.json({
@@ -164,8 +163,9 @@ export async function GET(request: NextRequest) {
       if (semester) whereClause.semester = semester;
       if (kelas) whereClause.kelas = kelas;
     } else {
-      if (!Number.isNaN(validParsedSemester)) {
-        whereClause.semester = validParsedSemester;
+      const explicitSemester = parseSemesterParam(semesterParam);
+      if (explicitSemester !== null) {
+        whereClause.semester = explicitSemester;
       }
       if (rawKelas && rawKelas !== "ALL" && validKelas.includes(rawKelas as Kelas)) {
         whereClause.kelas = rawKelas as Kelas;
