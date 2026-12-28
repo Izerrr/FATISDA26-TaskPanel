@@ -20,6 +20,7 @@
     max-width: 100%;
     overflow-x: hidden;
     background-color: var(--bg-canvas);
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -69,8 +70,23 @@
     font: inherit;
   }
 
+  select option {
+    background-color: #ffffff;
+    color: #0a0b0e;
+  }
+
+  html.dark select option {
+    background-color: #161920;
+    color: #f1f5f9;
+  }
+
   ::selection {
     background: rgba(29, 78, 216, 0.16);
+  }
+
+  html.dark ::selection {
+    background: rgba(59, 130, 246, 0.34);
+    color: #f8fafc;
   }
 
   ::-webkit-scrollbar {
@@ -115,7 +131,7 @@
     @apply text-[11px] font-semibold uppercase tracking-wide text-liquid-text-secondary;
   }
 
-  html.dark .label {
+  :where(html.dark) .label {
     color: #94a3b8;
   }
 }

@@ -314,7 +314,7 @@ export default function GrandSchedulePage() {
                 className="w-full min-w-0 bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-500 sm:w-48"
               />
               {search && (
-                <button type="button" onClick={() => setSearch("")} className="shrink-0 text-xs text-slate-400 hover:text-slate-600">
+                <button type="button" onClick={() => setSearch("")} className="shrink-0 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                   ✕
                 </button>
               )}

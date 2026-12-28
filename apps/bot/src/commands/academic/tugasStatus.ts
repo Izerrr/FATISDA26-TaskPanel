@@ -19,7 +19,7 @@ const command: Command = {
   description: "Ubah status pengerjaan tugas (sinkron dengan Kanban TaskPanel Web)",
   data: new SlashCommandBuilder()
     .setName("tugas-status")
-    .setDescription("Ubah status tugas (sinkron personal Kanban v4.0 untuk tugas kelas)")
+    .setDescription("Ubah status tugas (sinkron personal Kanban v4.2 untuk tugas kelas)")
     .addStringOption((opt) =>
       opt
         .setName("status")

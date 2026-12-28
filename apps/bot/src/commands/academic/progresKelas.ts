@@ -4,6 +4,7 @@ import { deferReply, isSlash, reply } from "../../lib/context.js";
 import { APP_URL, AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 import { isMissingTableError, prisma } from "../../lib/prisma.js";
 import { findBotUser, getProdiLabel, hasTaskPanelPrivilege, memberHasDiscordAdminPerm } from "../../lib/academic.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "progres-kelas",
@@ -39,6 +40,13 @@ const command: Command = {
     ),
 
   async run(_client, context, args) {
+    if (!isAuthorizedGuild(context.guildId)) {
+      await reply(context, {
+        content: "❌ Perintah ini hanya tersedia di server Discord resmi FTSDUAENAM.",
+        ephemeral: true,
+      });
+      return;
+    }
     const authorId = isSlash(context) ? context.user.id : context.author.id;
     await deferReply(context);
 

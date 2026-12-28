@@ -19,7 +19,7 @@ export function TopNav({
   desktopCollapsed = false,
   onToggleDesktopCollapse,
 }: TopNavProps) {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, mounted, toggleTheme } = useTheme();
 
   return (
     <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-liquid-border bg-white/95 px-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#111318]/95 sm:h-16 sm:px-4 md:px-6">
@@ -93,14 +93,14 @@ export function TopNav({
         >
           <div className="relative h-4 w-4">
             <Sun
-              className={`absolute inset-0 h-4 w-4 text-amber-400 transition-all duration-500 ease-out transform ${
-                theme === "dark" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
-              }`}
+              className={`absolute inset-0 h-4 w-4 text-amber-400 transform ${
+                mounted ? "transition-all duration-500 ease-out" : ""
+              } ${theme === "dark" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`}
             />
             <Moon
-              className={`absolute inset-0 h-4 w-4 text-slate-600 transition-all duration-500 ease-out transform ${
-                theme === "dark" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
-              }`}
+              className={`absolute inset-0 h-4 w-4 text-slate-600 transform ${
+                mounted ? "transition-all duration-500 ease-out" : ""
+              } ${theme === "dark" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`}
             />
           </div>
         </button>

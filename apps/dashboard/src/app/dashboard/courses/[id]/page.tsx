@@ -15,11 +15,27 @@ export default function CourseDetailPage() {
   const { user } = useRole();
   const { courses, isLoading, isError } = useCourses();
 
-  const courseId = typeof params.id === "string" ? params.id : "";
+  const rawParamId = typeof params.id === "string" ? params.id : "";
+  const decodedParamId = useMemo(() => {
+    try {
+      return decodeURIComponent(rawParamId);
+    } catch {
+      return rawParamId;
+    }
+  }, [rawParamId]);
 
   const course = useMemo(() => {
-    return courses.find((item) => item.id === courseId) ?? null;
-  }, [courses, courseId]);
+    return (
+      courses.find((item) => {
+        if (item.id === rawParamId || item.id === decodedParamId) return true;
+        try {
+          return decodeURIComponent(item.id) === decodedParamId;
+        } catch {
+          return false;
+        }
+      }) ?? null
+    );
+  }, [courses, rawParamId, decodedParamId]);
 
   const prodiLabel = course?.prodi === "INFORMATIKA" ? "Informatika" : course?.prodi === "SAINS_DATA" ? "Sains Data" : course?.prodi === "INFORMATIKA_PSDKU_KEBUMEN" ? "Informatika PSDKU Kebumen" : "Program Studi";
 
@@ -131,7 +147,7 @@ export default function CourseDetailPage() {
 
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
-              href={`/dashboard/tasks?courseId=${course.id}`}
+              href={`/dashboard/tasks?courseId=${encodeURIComponent(course.id)}`}
               className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-[#2563EB]/50 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
@@ -147,7 +163,7 @@ export default function CourseDetailPage() {
             </Link>
 
             <Link
-              href={`/dashboard/schedule?courseId=${course.id}`}
+              href={`/dashboard/schedule?courseId=${encodeURIComponent(course.id)}`}
               className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-[#2563EB]/50 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
@@ -163,7 +179,7 @@ export default function CourseDetailPage() {
             </Link>
 
             <Link
-              href={`/dashboard/class?tab=discussions&courseId=${course.id}`}
+              href={`/dashboard/class?tab=discussions&courseId=${encodeURIComponent(course.id)}`}
               className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-violet-500/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">

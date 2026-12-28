@@ -16,7 +16,7 @@ import {
 
 export function useBrowserNotifications(enabledUser: boolean, guildId: string | null) {
   const { notifications } = useNotifications(enabledUser);
-  const { tasks } = useTasks(enabledUser ? guildId : null);
+  const { tasks } = useTasks(guildId, enabledUser);
   const seededRef = useRef(false);
 
   // 1. Trigger native browser notification when a brand-new in-app notification arrives

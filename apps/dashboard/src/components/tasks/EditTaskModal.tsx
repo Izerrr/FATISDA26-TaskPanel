@@ -85,19 +85,37 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
       setLoading(true);
       setError("");
 
+      const initialMemberIds = Array.isArray(task.members)
+        ? task.members
+            .filter((m) => m.userId !== task.createdById)
+            .map((m) => m.userId)
+            .sort()
+        : [];
+      const nextMemberIds = groupMembers.map((m) => m.id).sort();
+      const membersChanged =
+        task.scope !== "GROUP" ||
+        initialMemberIds.length !== nextMemberIds.length ||
+        initialMemberIds.some((id, idx) => id !== nextMemberIds[idx]);
+
+      const payload: Record<string, unknown> = {
+        title: title.trim(),
+        description: description.trim() || null,
+        courseId: courseId || null,
+        dueDate: dueDate || null,
+        status,
+        scope,
+      };
+      if (scope === "CLASS") {
+        payload.kelas = targetKelas === "ALL" ? null : targetKelas;
+      }
+      if (scope === "GROUP" && membersChanged) {
+        payload.memberIds = nextMemberIds;
+      }
+
       const response = await fetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          description: description.trim() || null,
-          courseId: courseId || null,
-          dueDate: dueDate || null,
-          status,
-          scope,
-          kelas: scope === "CLASS" ? (targetKelas === "ALL" ? null : targetKelas) : null,
-          memberIds: scope === "GROUP" ? groupMembers.map((m) => m.id) : undefined,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
@@ -141,7 +159,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
 
         {/* Scrollable Form */}
         <form id="edit-task-form" onSubmit={handleSubmit} className="overflow-y-auto overscroll-contain p-5 space-y-3.5 flex-1">
-          {error && <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/40 p-3 text-xs font-medium text-red-600 dark:text-red-400">{error}</div>}
+          {error && <div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 p-3 text-xs font-medium text-red-600 dark:text-red-400">{error}</div>}
 
           {/* Scope & Status */}
           <div className="space-y-3">

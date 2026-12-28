@@ -69,13 +69,86 @@ export async function findBotUser(discordUserId: string) {
   });
 }
 
+const CLEAN_COURSE_NAMES: Record<string, string> = {
+  "statistika & proba...": "Statistika & Probabilitas",
+  "pemrograman berori...": "Pemrograman Berorientasi Objek",
+  "desain & analisis ...": "Desain & Analisis Algoritma",
+  "interaksi manusia ...": "Interaksi Manusia dan Komputer",
+  "pengolahan citra d...": "Pengolahan Citra Digital",
+  "pengolahan sinyal ...": "Pengolahan Sinyal Digital",
+  "kapita selekta ilm...": "Kapita Selekta Ilmu Komputer",
+  "kecerdasan komputa...": "Kecerdasan Komputasional",
+  "wireless & mobile ...": "Wireless & Mobile Computing",
+  "sistem manajemen b...": "Sistem Manajemen Basis Data",
+  "rekayasa sistem in...": "Rekayasa Sistem Informasi",
+  sisdig: "Sistem Digital",
+};
+
+const CURATED_BOT_COURSE_RULES: Array<{ test: (n: string) => boolean; code: string }> = [
+  { test: (n) => n.includes("statistika") && n.includes("probabilitas"), code: "STAT" },
+  { test: (n) => /\bstatistika\b/.test(n), code: "STAT" },
+  { test: (n) => /\bfisika\b/.test(n), code: "FIS" },
+  { test: (n) => /\bkalkulus\b/.test(n) && /\b(iii|3)\b/.test(n), code: "KALK3" },
+  { test: (n) => /\bkalkulus\b/.test(n) && /\b(ii|2)\b/.test(n), code: "KALK2" },
+  { test: (n) => /\bkalkulus\b/.test(n) && /\b(i|1)\b/.test(n), code: "KALK1" },
+  { test: (n) => /\bkalkulus\b/.test(n), code: "KALK" },
+  { test: (n) => n.includes("bahasa indonesia"), code: "BINDO" },
+  { test: (n) => n.includes("bahasa inggris") || /\benglish\b/.test(n), code: "BING" },
+  { test: (n) => n.includes("konsep pemrograman"), code: "KONPRO" },
+  { test: (n) => n.includes("algoritma") && n.includes("pemrograman"), code: "ALPRO" },
+  { test: (n) => n.includes("struktur data"), code: "STRUKDAT" },
+  { test: (n) => n.includes("matematika diskrit"), code: "MATDIS" },
+  { test: (n) => n.includes("sistem digital"), code: "SISDIG" },
+  { test: (n) => n.includes("basis data") || n.includes("database"), code: "BASDAT" },
+  { test: (n) => n.includes("sistem operasi") || n.includes("operating system"), code: "SISOP" },
+  { test: (n) => n.includes("jaringan komputer"), code: "JARKOM" },
+  { test: (n) => n.includes("pemrograman berorientasi objek") || /\bpbo\b/.test(n), code: "PBO" },
+  { test: (n) => n.includes("rekayasa perangkat lunak"), code: "RPL" },
+  { test: (n) => n.includes("interaksi manusia"), code: "IMK" },
+  { test: (n) => n.includes("pemrograman web"), code: "PWEB" },
+  { test: (n) => n.includes("pengantar teknologi informasi"), code: "PTI" },
+  { test: (n) => n.includes("aljabar linear"), code: "ALIN" },
+  { test: (n) => n.includes("metode numerik"), code: "METNUM" },
+  { test: (n) => n.includes("kecerdasan buatan"), code: "AI" },
+  { test: (n) => n.includes("pembelajaran mesin") || n.includes("machine learning"), code: "ML" },
+  { test: (n) => n.includes("penambangan data") || n.includes("data mining"), code: "DATMIN" },
+  { test: (n) => n.includes("agama islam"), code: "PAI" },
+  { test: (n) => n.includes("agama kristen"), code: "PAKR" },
+  { test: (n) => n.includes("agama katolik") || n.includes("agama katholik"), code: "PAKT" },
+  { test: (n) => n.includes("agama hindu"), code: "PAH" },
+  { test: (n) => n.includes("agama budha") || n.includes("agama buddha"), code: "PAB" },
+  { test: (n) => n.includes("agama konghucu") || n.includes("agama khonghucu"), code: "PAKH" },
+  { test: (n) => n.includes("pancasila"), code: "PANC" },
+  { test: (n) => n.includes("kewarganegaraan"), code: "PKN" },
+  { test: (n) => n.includes("kewirausahaan"), code: "KWU" },
+  { test: (n) => n.includes("etika profesi"), code: "ETIKA" },
+  { test: (n) => n.includes("olahraga") || n.includes("kebugaran"), code: "OR" },
+];
+
+export function cleanCourseName(rawName: string): string {
+  const collapsed = rawName.trim().replace(/\s+/g, " ");
+  if (!collapsed) return "";
+  const lower = collapsed.toLowerCase();
+  const direct = CLEAN_COURSE_NAMES[lower];
+  if (direct) return direct;
+  if (lower.endsWith("...") || lower.endsWith("…")) {
+    const prefix = lower.replace(/(?:\.\.\.|…)+$/, "").trim();
+    if (prefix.length >= 10) {
+      const fullNames = Array.from(new Set(Object.values(CLEAN_COURSE_NAMES)));
+      const matches = fullNames.filter((candidate) => candidate.toLowerCase().startsWith(prefix));
+      if (matches.length === 1) return matches[0];
+    }
+  }
+  return collapsed;
+}
+
 /** Ensures a matching Course row exists for task creation, resolving code/name or Schedule reference. */
 export async function resolveOrCreateCourse(
   matkulInput: string,
   targetProdi: Prodi,
   targetKelas: Kelas | null,
 ) {
-  const q = matkulInput.trim();
+  const q = cleanCourseName(matkulInput);
   let matchedCourse = await prisma.course.findFirst({
     where: {
       OR: [
@@ -90,27 +163,32 @@ export async function resolveOrCreateCourse(
 
   const scheduleRef = await prisma.schedule.findFirst({
     where: {
-      courseName: { contains: q, mode: "insensitive" },
+      courseName: { contains: matkulInput.trim(), mode: "insensitive" },
       prodi: targetProdi,
     },
   });
 
   if (!scheduleRef) return null;
 
+  const canonicalName = cleanCourseName(scheduleRef.courseName);
+
   matchedCourse = await prisma.course.findFirst({
     where: {
-      name: { equals: scheduleRef.courseName, mode: "insensitive" },
+      name: { equals: canonicalName, mode: "insensitive" },
       prodi: targetProdi,
     },
   });
 
   if (matchedCourse) return matchedCourse;
 
-  const words = scheduleRef.courseName.replace(/[^a-zA-Z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+  const normalized = canonicalName.toLowerCase().replace(/\s+/g, " ");
+  const curatedCode = CURATED_BOT_COURSE_RULES.find((r) => r.test(normalized))?.code;
+  const words = canonicalName.replace(/[^a-zA-Z0-9\s]/g, "").split(/\s+/).filter(Boolean);
   const baseCode =
-    words.length > 1
+    curatedCode ||
+    (words.length > 1
       ? words.map((w) => w[0]?.toUpperCase()).join("").slice(0, 6)
-      : words[0]?.slice(0, 4).toUpperCase() || "MK";
+      : words[0]?.slice(0, 4).toUpperCase() || "MK");
 
   for (let suffix = 1; suffix <= 50; suffix++) {
     const candidateCode = suffix === 1 ? baseCode : `${baseCode.slice(0, 8)}${suffix}`;
@@ -118,7 +196,7 @@ export async function resolveOrCreateCourse(
       return await prisma.course.create({
         data: {
           code: candidateCode,
-          name: scheduleRef.courseName,
+          name: canonicalName,
           prodi: targetProdi,
           kelas: targetKelas,
         },
@@ -127,7 +205,7 @@ export async function resolveOrCreateCourse(
       const code = (err as { code?: string } | null)?.code;
       if (code === "P2002") {
         const raced = await prisma.course.findFirst({
-          where: { name: { equals: scheduleRef.courseName, mode: "insensitive" }, prodi: targetProdi },
+          where: { name: { equals: canonicalName, mode: "insensitive" }, prodi: targetProdi },
         });
         if (raced) return raced;
         continue;
@@ -137,7 +215,7 @@ export async function resolveOrCreateCourse(
   }
 
   return prisma.course.findFirst({
-    where: { name: { equals: scheduleRef.courseName, mode: "insensitive" }, prodi: targetProdi },
+    where: { name: { equals: canonicalName, mode: "insensitive" }, prodi: targetProdi },
   });
 }
 

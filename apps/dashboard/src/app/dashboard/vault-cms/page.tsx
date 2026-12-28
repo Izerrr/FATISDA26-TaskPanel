@@ -57,11 +57,12 @@ export default function VaultCmsPage() {
     return roles.some((r) => ["ADMIN", "OWNER", "PJ_KELAS", "PJ_MATKUL", "KETUA_ANGKATAN"].includes(r));
   }, [roles]);
 
-  // Map vaults by normalized course name
+  // Map vaults by normalized course name (pertahankan entri terbaru bila ada duplikat)
   const vaultMap = useMemo(() => {
     const map = new Map<string, VaultData>();
     for (const v of vaults) {
-      map.set(v.courseName.toLowerCase().trim(), v);
+      const key = v.courseName.toLowerCase().trim();
+      if (!map.has(key)) map.set(key, v);
     }
     return map;
   }, [vaults]);
@@ -206,7 +207,7 @@ export default function VaultCmsPage() {
               href="/dashboard/courses"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition"
             >
-              <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
+              <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-blue-400" />
               <span>Lihat Tampilan Mahasiswa</span>
             </Link>
           </div>

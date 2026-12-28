@@ -3,6 +3,7 @@
 import { AGAMA_OPTIONS } from "@/lib/schedule/constants";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSWRConfig } from "swr";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -116,6 +117,7 @@ export default function ExamSchedulePage() {
   );
   const [selectedKelas, setSelectedKelas] = useState<string>(user?.kelas ?? "A");
   const [selectedAgama, handleAgamaChange] = useAgamaPreference();
+  const { mutate: globalMutate } = useSWRConfig();
   const [searchQuery, setSearchQuery] = useState("");
   const [showSyncPanel, setShowSyncPanel] = useState(false);
   const [broadcastTarget, setBroadcastTarget] = useState<BroadcastModalTarget | null>(null);
@@ -1116,6 +1118,7 @@ export default function ExamSchedulePage() {
         onClose={() => setEditingGuidelineExam(null)}
         onSaved={() => {
           void mutate();
+          void globalMutate((key) => typeof key === "string" && key.startsWith("/api/schedule/exam"));
           setStudyTaskNotice("Ketentuan & batasan materi ujian berhasil diperbarui.");
         }}
       />
@@ -1132,6 +1135,7 @@ export default function ExamSchedulePage() {
             ? queryKelas
             : user?.kelas ?? "A") as Kelas
         }
+        agama={selectedAgama}
         exams={filteredExams}
         onClose={() => setShowMasterModal(false)}
         onSaved={(savedCount, savedType) => {
@@ -1139,6 +1143,7 @@ export default function ExamSchedulePage() {
             setActiveType(savedType);
           }
           void mutate();
+          void globalMutate((key) => typeof key === "string" && key.startsWith("/api/schedule/exam"));
           setStudyTaskNotice(
             `${savedCount} ketentuan ${savedType} berhasil disimpan sekaligus.`,
           );

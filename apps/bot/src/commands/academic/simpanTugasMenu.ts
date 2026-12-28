@@ -8,12 +8,16 @@ import {
 } from "discord.js";
 import { Command } from "../../types.js";
 import { parseTaskNaturalLanguage, ParserCourse } from "../../lib/aiTaskParser.js";
+import { findBotUser } from "../../lib/academic.js";
 import { prisma } from "../../lib/prisma.js";
 
-async function loadCoursesFast(): Promise<ParserCourse[]> {
+async function loadCoursesFast(prodi?: string | null): Promise<ParserCourse[]> {
   try {
     return await Promise.race([
-      prisma.course.findMany({ select: { id: true, code: true, name: true } }),
+      prisma.course.findMany({
+        where: prodi ? { prodi: prodi as "INFORMATIKA" | "SAINS_DATA" | "INFORMATIKA_PSDKU_KEBUMEN" } : undefined,
+        select: { id: true, code: true, name: true },
+      }),
       new Promise<ParserCourse[]>((resolve) => setTimeout(() => resolve([]), 1200)),
     ]);
   } catch {
@@ -37,7 +41,8 @@ const command: Command = {
       [targetMsg.embeds[0]?.title, targetMsg.embeds[0]?.description].filter(Boolean).join("\n").trim() ||
       "(Lampiran / Embed Discord)";
 
-    const courses = await loadCoursesFast();
+    const dbUser = await findBotUser(interaction.user.id).catch(() => null);
+    const courses = await loadCoursesFast(dbUser?.prodi);
     const parsed = parseTaskNaturalLanguage(rawContent, courses);
 
     const modal = new ModalBuilder()

@@ -26,10 +26,15 @@ export async function loadEvents(client: ExtendedClient) {
       const execFunc = event?.execute || event?.run;
 
       if (eventName && typeof execFunc === "function") {
+        const safeExec = (...args: unknown[]) => {
+          Promise.resolve(execFunc(...args, client)).catch((err) => {
+            console.error(`[Event:${eventName}] Unhandled error:`, err);
+          });
+        };
         if (event.once) {
-          client.once(eventName, (...args) => execFunc(...args, client));
+          client.once(eventName, safeExec);
         } else {
-          client.on(eventName, (...args) => execFunc(...args, client));
+          client.on(eventName, safeExec);
         }
         console.log(`✅ Loaded event: [${folder}] ${eventName}`);
       } else {

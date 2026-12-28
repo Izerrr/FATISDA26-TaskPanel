@@ -116,7 +116,9 @@ export async function PUT(request: NextRequest) {
     console.error("[PUT /api/admin/settings]", error);
     const isValidationError =
       error instanceof Error &&
-      (error.message.includes("URL Google Sheets") || error.message.includes("harus berupa objek"));
+      (error.message.includes("URL Google Sheets") ||
+        error.message.includes("harus berupa objek") ||
+        error.message.includes("tidak valid"));
     return NextResponse.json(
       {
         success: false,

@@ -99,13 +99,27 @@ function ScheduleContent() {
   const today = getTodayDay();
   const [selectedDay, setSelectedDay] = useState(today);
 
+  const highlightSchedName = useMemo(() => {
+    if (!highlightCourseId?.startsWith("sched-")) return null;
+    try {
+      return decodeURIComponent(highlightCourseId.slice(6)).trim().toLowerCase();
+    } catch {
+      return highlightCourseId.slice(6).trim().toLowerCase();
+    }
+  }, [highlightCourseId]);
+
   useEffect(() => {
     if (!highlightCourseId || schedules.length === 0) return;
-    const match = schedules.find((s) => s.courseId === highlightCourseId || s.course?.id === highlightCourseId);
+    const match = schedules.find(
+      (s) =>
+        s.courseId === highlightCourseId ||
+        s.course?.id === highlightCourseId ||
+        (highlightSchedName !== null && (s.course?.name ?? s.courseName ?? "").trim().toLowerCase() === highlightSchedName),
+    );
     if (match) {
       setSelectedDay(match.day);
     }
-  }, [highlightCourseId, schedules]);
+  }, [highlightCourseId, highlightSchedName, schedules]);
 
   const dayCounts = useMemo(() => {
     const counts: Record<number, number> = {};
@@ -424,7 +438,11 @@ function ScheduleContent() {
                 const cName = schedule.courseName ?? schedule.course?.name ?? "Mata kuliah";
                 const courseTasks = findTasksForCourse(cName, schedule.courseId);
                 const resolvedCourseId = schedule.courseId ?? schedule.course?.id ?? null;
-                const isHighlighted = Boolean(highlightCourseId && resolvedCourseId === highlightCourseId);
+                const isHighlighted = Boolean(
+                  highlightCourseId &&
+                    (resolvedCourseId === highlightCourseId ||
+                      (highlightSchedName !== null && cName.trim().toLowerCase() === highlightSchedName)),
+                );
 
                 return (
                   <div

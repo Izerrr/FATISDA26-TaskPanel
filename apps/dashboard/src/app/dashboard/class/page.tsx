@@ -382,7 +382,7 @@ function ClassGroupsContent() {
       lines.push(team.link);
     }
     lines.push("");
-    lines.push("_Dikirim via TaskPanel FATISDA UNS 2026_");
+    lines.push("_Dikirim via TaskPanel FTSDUAENAM_");
 
     const text = lines.join("\n");
     const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
@@ -682,7 +682,7 @@ function ClassGroupsContent() {
         {isLoading && (
           <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-white/[0.08] dark:bg-[#111318]">
             <div className="flex items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-300">
-              <RefreshCw className="h-4 w-4 animate-spin text-[#1D4ED8]" />
+              <RefreshCw className="h-4 w-4 animate-spin text-[#1D4ED8] dark:text-blue-400" />
               <span>Mengambil dan mem-parse daftar kelompok dari Google Spreadsheet kelas...</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1336,7 +1336,7 @@ function ClassGroupsContent() {
                 type="button"
                 aria-label="Tutup modal"
                 onClick={() => setShowConfigModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27]"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>

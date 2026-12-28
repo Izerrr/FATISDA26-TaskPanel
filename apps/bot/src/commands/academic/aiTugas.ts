@@ -53,15 +53,15 @@ const command: Command = {
     try {
       const dbUser = await ensureBotUser(author);
       const courses = await prisma.course.findMany({
+        where: dbUser.prodi ? { prodi: dbUser.prodi } : undefined,
         select: { id: true, code: true, name: true },
         orderBy: { name: "asc" },
       });
 
       const parsed = await smartParseTaskWithGemini(rawText, courses);
-      const member = context.guild?.members.cache.get(author.id);
       const canClassTask =
         hasTaskPanelPrivilege(dbUser.roles) ||
-        (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(member));
+        (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(context.member));
 
       let effectiveScope: TaskScope = parsed.scope;
       let scopeWarning = "";
@@ -97,6 +97,16 @@ const command: Command = {
             prodi: dbUser.prodi,
             kelas: dbUser.kelas,
             createdById: dbUser.id,
+            ...(effectiveScope === "GROUP"
+              ? {
+                  members: {
+                    create: {
+                      userId: dbUser.id,
+                      role: "LEADER",
+                    },
+                  },
+                }
+              : {}),
             ...(parsed.subtasks.length > 0
               ? {
                   subtasks: {
@@ -180,15 +190,23 @@ const command: Command = {
 
         if (interaction.customId === "ai_task_save") {
           collector.stop("saved");
-          const created = await saveParsedTask();
-          const savedRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setLabel("Buka di TaskPanel").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/tasks`),
-          );
-          await interaction.update({
-            content: `✅ Tugas **${created.title}** berhasil disimpan ke TaskPanel (${effectiveScope})${parsed.subtasks.length > 0 ? ` + **${parsed.subtasks.length} subtugas**` : ""}!`,
-            embeds: [previewEmbed],
-            components: [savedRow],
-          });
+          try {
+            const created = await saveParsedTask();
+            const savedRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
+              new ButtonBuilder().setLabel("Buka di TaskPanel").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/tasks`),
+            );
+            await interaction.update({
+              content: `✅ Tugas **${created.title}** berhasil disimpan ke TaskPanel (${effectiveScope})${parsed.subtasks.length > 0 ? ` + **${parsed.subtasks.length} subtugas**` : ""}!`,
+              embeds: [previewEmbed],
+              components: [savedRow],
+            });
+          } catch (saveErr) {
+            console.error("[Command /ai-tugas save]", saveErr);
+            await interaction.update({
+              content: "❌ Gagal menyimpan tugas ke database. Coba lagi beberapa saat.",
+              components: [],
+            }).catch(() => {});
+          }
         }
       });
 

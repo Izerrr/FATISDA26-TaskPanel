@@ -12,7 +12,7 @@ const command: Command = {
   description: "Cari tautan Google Drive, Modul Lab, dan Silabus RPS dari Course Vault",
   data: new SlashCommandBuilder()
     .setName("vault")
-    .setDescription("Cari tautan Google Drive, Modul, & Silabus RPS di Course Vault v4.0")
+    .setDescription("Cari tautan Google Drive, Modul, & Silabus RPS di Course Vault v4.2")
     .addStringOption((opt) =>
       opt.setName("matkul").setDescription("Nama atau kode mata kuliah (kosongkan untuk melihat daftar)").setRequired(false),
     )

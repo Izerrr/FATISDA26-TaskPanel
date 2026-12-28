@@ -144,12 +144,13 @@ export async function POST(req: NextRequest) {
           const normCandName = normalizeStr(cand.name);
           const normCandUser = normalizeStr(cand.username);
 
-          // Full match atau substring match
+          // Full match atau substring match (hindari false-positive ketika name/username kosong)
+          const hasCandName = normCandName.length >= 2;
+          const hasCandUser = normCandUser.length >= 2;
+          const hasSourceName = normSourceName.length >= 2;
           if (
-            normCandName === normSourceName ||
-            normCandUser === normSourceName ||
-            normCandName.includes(normSourceName) ||
-            normSourceName.includes(normCandName)
+            (hasCandName && hasSourceName && (normCandName === normSourceName || normCandName.includes(normSourceName) || normSourceName.includes(normCandName))) ||
+            (hasCandUser && hasSourceName && normCandUser === normSourceName)
           ) {
             foundUser = cand;
             break;

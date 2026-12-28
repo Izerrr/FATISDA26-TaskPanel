@@ -55,6 +55,7 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
+    const includeAllSemesters = searchParams.get("all") === "true";
     const semesterParam = searchParams.get("semester");
     const parsedSemester = semesterParam ? parseInt(semesterParam, 10) : NaN;
     const targetSemester =
@@ -80,9 +81,13 @@ export async function GET(req: NextRequest) {
         },
         include: {
           schedules: {
-            where: {
-              semester: targetSemester,
-            },
+            ...(includeAllSemesters
+              ? {}
+              : {
+                  where: {
+                    semester: targetSemester,
+                  },
+                }),
             select: {
               day: true,
               startTime: true,
@@ -104,7 +109,7 @@ export async function GET(req: NextRequest) {
       prisma.schedule.findMany({
         where: {
           prodi: targetProdi,
-          semester: targetSemester,
+          ...(includeAllSemesters ? {} : { semester: targetSemester }),
           ...(targetKelas
             ? {
                 OR: [{ kelas: targetKelas }, { courseName: { contains: "Olahraga", mode: "insensitive" } }, { courseName: { contains: "Agama", mode: "insensitive" } }],

@@ -9,6 +9,7 @@ const USER_SCOPED_STORAGE_KEYS = [
   "taskpanel_deadline_notified_keys",
   "if26-taskpanel:selected-guild",
   "fatisda_announcements_last_seen",
+  "fatisda_announcement_last_read",
 ];
 
 const USER_SCOPED_STORAGE_PREFIXES = [

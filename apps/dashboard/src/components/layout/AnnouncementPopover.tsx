@@ -403,7 +403,7 @@ export function AnnouncementPopover() {
                   <button
                     type="button"
                     onClick={() => void markRead(undefined, true)}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-liquid-accent hover:bg-liquid-accent/10 transition"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-liquid-accent dark:text-blue-400 hover:bg-liquid-accent/10 dark:hover:bg-[#2563EB]/20 transition"
                   >
                     <CheckCheck className="h-3.5 w-3.5" />
                     Tandai Semua Dibaca
@@ -473,7 +473,7 @@ export function AnnouncementPopover() {
                       setOpen(false);
                       setModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-liquid-accent/10 px-2.5 py-1 text-[11px] font-semibold text-liquid-accent hover:bg-liquid-accent/20 transition"
+                    className="inline-flex items-center gap-1 rounded-lg bg-liquid-accent/10 dark:bg-[#2563EB]/20 px-2.5 py-1 text-[11px] font-semibold text-liquid-accent dark:text-blue-400 hover:bg-liquid-accent/20 dark:hover:bg-[#2563EB]/30 transition"
                   >
                     <Plus className="h-3 w-3" />
                     Buat

@@ -188,6 +188,13 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
     return false;
   }
 
+  function canDeleteTask(task: Task): boolean {
+    if (!user) return false;
+    if (task.createdById === user.id) return true;
+    if (task.scope === "CLASS") return canManageTargetScope(user, task.prodi, task.kelas);
+    return false;
+  }
+
   async function handleBulkStatusChange(selectedTasks: Task[], newStatus: TaskStatus) {
     const targets = selectedTasks.filter((t) => t.status !== newStatus);
     if (targets.length === 0) return;
@@ -220,7 +227,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
   }
 
   async function handleBulkDelete(selectedTasks: Task[]) {
-    const deletable = selectedTasks.filter((t) => canModifyTask(t));
+    const deletable = selectedTasks.filter((t) => canDeleteTask(t));
     if (deletable.length === 0) return;
 
     const deleteIds = new Set(deletable.map((t) => t.id));
@@ -411,8 +418,9 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
           onSelect={(task) => setDetailTask(task)}
           onMoveStatus={handleMoveTask}
           onEdit={(task) => (canModifyTask(task) ? setEditingTask(task) : undefined)}
-          onDelete={(task) => (canModifyTask(task) ? setDeletingTask(task) : undefined)}
+          onDelete={(task) => (canDeleteTask(task) ? setDeletingTask(task) : undefined)}
           canModifyTask={canModifyTask}
+          canDeleteTask={canDeleteTask}
           onBulkStatusChange={handleBulkStatusChange}
           onBulkDelete={handleBulkDelete}
           justMovedTaskId={justMovedTaskId}
@@ -469,6 +477,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
               onSelect={(task) => setDetailTask(task)}
               onMoveStatus={handleMoveTask}
               canModifyTask={canModifyTask}
+              canDeleteTask={canDeleteTask}
               onEdit={(task) => setEditingTask(task)}
               onDelete={(task) => setDeletingTask(task)}
             />
@@ -501,6 +510,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
                           onSelect={(task) => setDetailTask(task)}
                           onMoveStatus={handleMoveTask}
                           canModifyTask={canModifyTask}
+                          canDeleteTask={canDeleteTask}
                           onEdit={(task) => setEditingTask(task)}
                           onDelete={(task) => setDeletingTask(task)}
                         />

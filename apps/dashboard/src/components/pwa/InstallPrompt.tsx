@@ -301,7 +301,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={handleDismiss}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27]"
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
               aria-label="Tutup rekomendasi instalasi"
             >
               <X className="h-4 w-4" />

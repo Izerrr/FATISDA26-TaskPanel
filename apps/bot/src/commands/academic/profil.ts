@@ -13,7 +13,7 @@ const command: Command = {
   description: "Lihat profil akademik, status akun tertaut (Google UNS & Discord), dan ringkasan tugas kamu",
   data: new SlashCommandBuilder()
     .setName("profil")
-    .setDescription("Lihat profil TaskPanel v4.0, status tautan Google UNS + Discord, dan statistik tugas"),
+    .setDescription("Lihat profil TaskPanel v4.2, status tautan Google UNS + Discord, dan statistik tugas"),
 
   async run(_client, context) {
     if (!isSlash(context)) {

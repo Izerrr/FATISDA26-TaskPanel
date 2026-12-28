@@ -88,10 +88,9 @@ const command: Command = {
         }
 
         const dbUser = await ensureBotUser(author);
-        const member = context.guild?.members.cache.get(author.id);
         const isAllowed =
           hasTaskPanelPrivilege(dbUser.roles) ||
-          (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(member));
+          (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(context.member));
 
         if (!isAllowed) {
           await reply(context, {
@@ -167,10 +166,9 @@ const command: Command = {
         }
 
         const dbUser = await ensureBotUser(author);
-        const member = context.guild?.members.cache.get(author.id);
         const isPriv =
           hasTaskPanelPrivilege(dbUser.roles) ||
-          (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(member));
+          (isAuthorizedGuild(context.guildId) && memberHasDiscordAdminPerm(context.member));
 
         const matches = await prisma.announcement.findMany({
           where: rawId.length >= 20 ? { id: rawId } : { id: { endsWith: rawId } },

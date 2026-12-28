@@ -234,7 +234,11 @@ export async function resolveBriefingChannelId(
     const dbProdi = dbCfg.prodiBriefings?.[prodi as Prodi]?.trim();
     if (dbProdi) return dbProdi;
 
-    const envProdi = process.env[`DISCORD_CHANNEL_ID_${prodi}`]?.trim();
+    const envProdi =
+      process.env[`DISCORD_CHANNEL_ID_${prodi}`]?.trim() ||
+      (prodi === "INFORMATIKA_PSDKU_KEBUMEN"
+        ? process.env.DISCORD_CHANNEL_ID_PSDKU_KEBUMEN?.trim() || process.env.DISCORD_CHANNEL_ID_PSDKU?.trim()
+        : undefined);
     if (envProdi) return envProdi;
 
     const hintId = resolveProdiHintChannelId(guild, prodi as Prodi);
@@ -255,6 +259,7 @@ export async function resolveBriefingChannelId(
     dbCfg.briefing_default ||
     process.env.DISCORD_CHANNEL_ID_JADWAL?.trim() ||
     process.env.DISCORD_CHANNEL_ID_TUGAS?.trim() ||
+    process.env.TASK_CHANNEL_ID?.trim() ||
     findTextChannelByPattern(guild, /(^|[-・\s])tugas$/i)
   );
 }

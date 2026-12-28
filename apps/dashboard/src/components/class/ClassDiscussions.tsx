@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { formatWib, formatRelativeWib } from "@/lib/datetime";
 import { splitTextWithMentions } from "@/lib/mentions";
-import { hasPrivilegedTaskRole } from "@/lib/task-access";
+import { hasPrivilegedTaskRole, hasSuperManagerRole } from "@/lib/task-access";
 import { useCourses } from "@/hooks/useCourses";
 import { useRole } from "@/hooks/useRole";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
@@ -64,7 +64,20 @@ export function ClassDiscussions({
 
   useEffect(() => {
     if (paramCourseId && courses.length > 0) {
-      const match = courses.find((c) => c.id === paramCourseId);
+      let decodedId = paramCourseId;
+      try {
+        decodedId = decodeURIComponent(paramCourseId);
+      } catch {
+        decodedId = paramCourseId;
+      }
+      const match = courses.find((c) => {
+        if (c.id === paramCourseId || c.id === decodedId) return true;
+        try {
+          return decodeURIComponent(c.id) === decodedId;
+        } catch {
+          return false;
+        }
+      });
       if (match) {
         setSelectedChannel({ id: match.id, name: match.name });
       }
@@ -103,6 +116,7 @@ export function ClassDiscussions({
   const [annSubmitting, setAnnSubmitting] = useState(false);
 
   const isPrivileged = hasPrivilegedTaskRole((roles ?? []).map(String));
+  const isSuperManager = hasSuperManagerRole((roles ?? []).map(String));
 
   // Active channel title
   const currentChannelTitle = selectedChannel ? selectedChannel.name : "Forum Umum Kelas";
@@ -798,7 +812,7 @@ export function ClassDiscussions({
                         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{ann.title}</h3>
                       </div>
 
-                      {(isPrivileged || user?.id === ann.authorId) && (
+                      {(isSuperManager || user?.id === ann.authorId) && (
                         <button type="button" onClick={() => handleDeleteAnnouncement(ann.id)} className="rounded-lg p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition" title="Hapus">
                           <Trash2 className="h-4 w-4" />
                         </button>

@@ -466,7 +466,7 @@ export function Sidebar({
                 visibleCourses.map((course) => (
                   <Link
                     key={course.id}
-                    href={`/dashboard/courses/${course.id}`}
+                    href={`/dashboard/courses/${encodeURIComponent(course.id)}`}
                     onClick={onClose}
                     className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-liquid-accent dark:text-slate-400 dark:hover:bg-[#1B1F27]/70 dark:hover:text-blue-400"
                   >
@@ -495,7 +495,7 @@ export function Sidebar({
                 onClick={() => setFeedbackOpen(true)}
                 title="Lapor Bug & Masukan Beta"
                 aria-label="Lapor Bug & Masukan Beta"
-                className="flex h-10 w-full items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50/70 text-amber-700 transition hover:bg-amber-100/80 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
+                className="flex h-10 w-full items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50/70 text-amber-700 transition hover:bg-amber-100/80 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70"
               >
                 <Sparkles className="h-4 w-4" />
               </button>

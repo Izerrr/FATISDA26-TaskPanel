@@ -156,6 +156,7 @@ export function TaskDetailModal({
   const isOwner = task.createdById === userId;
   const isGroupMember = task.scope === "GROUP" && (isOwner || Boolean(task.members?.some((m) => m.userId === userId)));
   const canModify = isOwner || isGroupMember || (task.scope === "CLASS" && canManageTargetScope(viewerCtx, task.prodi, task.kelas));
+  const canDelete = isOwner || (task.scope === "CLASS" && canManageTargetScope(viewerCtx, task.prodi, task.kelas));
 
   const canManageSubtasks = userId ? canManageTaskSubtasks(task, userId, viewerCtx) : false;
   const doneSubtasks = subtasks.filter((s) => s.isDone).length;
@@ -347,7 +348,7 @@ export function TaskDetailModal({
               </button>
             )}
 
-            {canModify && onDelete && (
+            {canDelete && onDelete && (
               <button
                 type="button"
                 onClick={() => {

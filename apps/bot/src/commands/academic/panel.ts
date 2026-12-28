@@ -36,7 +36,7 @@ const command: Command = {
         ]);
 
       const embed = new EmbedBuilder()
-        .setTitle("🎓 FTSDUAENAM TaskPanel Web v4.0")
+        .setTitle("🎓 FTSDUAENAM TaskPanel Web v4.2")
         .setColor(BRAND_COLOR)
         .setDescription(
           "TaskPanel adalah platform akademik terintegrasi untuk mahasiswa Informatika & Sains Data **FTSDUAENAM** (FATISDA UNS).\n" +
@@ -60,7 +60,7 @@ const command: Command = {
             inline: true,
           },
           {
-            name: "⚡ Perintah TaskPanel v4.0",
+            name: "⚡ Perintah TaskPanel v4.2",
             value:
               "`/jadwal` `/sekarang` `/ruang` `/dosen` `/ujian` `/tugas` `/ai-tugas` `/tugas-buat` `/tugas-status` `/vault` `/saran-vault` `/kelompok` `/diskusi` `/kalender` `/pengumuman` `/notifikasi` `/progres-kelas` `/profil`\n" +
               "⚙️ Admin: `/channel-setup` `/role-setup` `/botinfo` (`/health`)\n" +

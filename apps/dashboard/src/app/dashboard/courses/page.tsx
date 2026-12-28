@@ -44,8 +44,9 @@ export default function CoursesPage() {
   const vaultMap = useMemo(() => {
     const map = new Map<string, VaultSummaryItem>();
     for (const v of vaultData?.vaults ?? []) {
-      if (v.courseId) map.set(v.courseId, v);
-      map.set(v.courseName.trim().toLowerCase(), v);
+      if (v.courseId && !map.has(v.courseId)) map.set(v.courseId, v);
+      const nameKey = v.courseName.trim().toLowerCase();
+      if (!map.has(nameKey)) map.set(nameKey, v);
     }
     return map;
   }, [vaultData?.vaults]);
@@ -172,7 +173,7 @@ export default function CoursesPage() {
                 return (
                   <Link
                     key={course.id}
-                    href={`/dashboard/courses/${course.id}`}
+                    href={`/dashboard/courses/${encodeURIComponent(course.id)}`}
                     className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue-400/50 hover:shadow-md hover:ring-2 hover:ring-[#2563EB]/10"
                   >
                     <div>
