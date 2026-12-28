@@ -22,13 +22,13 @@ export function TopNav({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-liquid-border bg-white/95 px-3 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#0E1525]/95 sm:h-16 sm:px-4 md:px-6">
+    <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-liquid-border bg-white/95 px-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#111318]/95 sm:h-16 sm:px-4 md:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         {onToggleMobileMenu && (
           <button
             type="button"
             onClick={onToggleMobileMenu}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-liquid-text-secondary transition hover:bg-black/[0.04] hover:text-liquid-text active:scale-95 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 md:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-liquid-text-secondary transition hover:bg-black/[0.04] hover:text-liquid-text active:scale-95 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100 md:hidden"
             aria-label="Buka menu navigasi"
           >
             <Menu className="h-5 w-5" />
@@ -39,7 +39,7 @@ export function TopNav({
           <button
             type="button"
             onClick={onToggleDesktopCollapse}
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/70 text-slate-600 transition hover:bg-blue-50 hover:text-liquid-accent dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-blue-950/50 dark:hover:text-blue-400 md:flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/70 text-slate-600 transition hover:bg-blue-50 hover:text-liquid-accent dark:border-white/[0.08] dark:bg-[#161920]/70 dark:text-slate-300 dark:hover:bg-blue-950/50 dark:hover:text-blue-400 md:flex"
             aria-label="Buka sidebar"
             title="Buka sidebar"
           >
@@ -74,7 +74,8 @@ export function TopNav({
             type="button"
             onClick={onNewTask}
             className="flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-liquid-accent px-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-liquid-accent-hover active:scale-95 sm:px-3"
-            title="Tambah Tugas Baru"
+            title="Tambah Tugas Baru (Alt+N)"
+            aria-label="Tambah Tugas Baru"
           >
             <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             <span className="hidden sm:inline">Tugas Baru</span>
@@ -86,7 +87,7 @@ export function TopNav({
           type="button"
           data-theme-anim
           onClick={toggleTheme}
-          className="relative hidden h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black/[0.03] text-liquid-text-secondary transition-all duration-300 hover:bg-black/[0.06] hover:text-liquid-text active:scale-90 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-amber-300 sm:flex"
+          className="relative hidden h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black/[0.03] text-liquid-text-secondary transition-all duration-300 hover:bg-black/[0.06] hover:text-liquid-text active:scale-90 dark:bg-[#161920]/70 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-amber-300 sm:flex"
           aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
           title={theme === "dark" ? "Mode Terang" : "Mode Gelap"}
         >

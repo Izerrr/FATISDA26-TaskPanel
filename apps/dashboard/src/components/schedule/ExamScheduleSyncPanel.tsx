@@ -88,7 +88,7 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
             value={prodi}
             onChange={(e) => setProdi(e.target.value as Prodi)}
             disabled={isSubmitting}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500/20"
+            className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500/20"
           >
             <option value="INFORMATIKA">S-1 Informatika</option>
             <option value="SAINS_DATA">S-1 Sains Data</option>
@@ -106,7 +106,7 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
             value={examType}
             onChange={(e) => setExamType(e.target.value as "UTS" | "UAS")}
             disabled={isSubmitting}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500/20"
+            className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500/20"
           >
             <option value="UTS">Ujian Tengah Semester (UTS)</option>
             <option value="UAS">Ujian Akhir Semester (UAS)</option>
@@ -126,7 +126,7 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
               type="text"
               value={spreadsheetId}
               onChange={(e) => setSpreadsheetId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-mono"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3 py-1.5 text-xs font-mono"
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
               type="text"
               value={gid}
               onChange={(e) => setGid(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-mono"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3 py-1.5 text-xs font-mono"
             />
           </div>
         </div>

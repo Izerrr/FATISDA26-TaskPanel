@@ -107,6 +107,11 @@ export async function notifyUsers(payload: NotifyUsersPayload): Promise<{ create
     return { created: 0, pushed: 0 };
   }
 
+  // Never fire Web Push to students from Vercel Preview / staging environments
+  if (process.env.VERCEL_ENV === "preview" || process.env.APP_ENV === "staging") {
+    return { created, pushed: 0 };
+  }
+
   const publicKey = getPublicVapidKey();
   const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
   if (!publicKey || !privateKey) {

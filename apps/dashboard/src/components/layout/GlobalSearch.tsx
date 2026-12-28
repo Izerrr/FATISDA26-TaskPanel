@@ -1,10 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, CheckSquare, Loader2, Search as SearchIcon, X } from "lucide-react";
+import {
+  AlertCircle,
+  BookOpen,
+  CalendarDays,
+  CheckSquare,
+  GitBranch,
+  GraduationCap,
+  Loader2,
+  Moon,
+  Search as SearchIcon,
+  Sun,
+  Users,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRole } from "@/hooks/useRole";
+import { useTheme } from "@/components/providers/ThemeProvider";
 import type { Course, Task, TaskStatus } from "@/types";
 import { formatCourseCode } from "@/lib/course-code";
 
@@ -22,13 +36,24 @@ const SCOPE_LABEL: Record<Task["scope"], string> = {
   CLASS: "Kelas",
 };
 
+interface QuickActionItem {
+  id: string;
+  label: string;
+  subLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onSelect: () => void;
+}
+
 export function GlobalSearch() {
   const { user } = useRole();
+  const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ tasks: Task[]; courses: Course[] } | null>(null);
+  const [searchError, setSearchError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [isMac, setIsMac] = useState(false);
 
@@ -84,33 +109,39 @@ export function GlobalSearch() {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
       setResults(null);
+      setSearchError(false);
       return;
     }
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setIsLoading(true);
+      setSearchError(false);
       try {
         const params = new URLSearchParams({ q: trimmed });
         if (user?.prodi) params.set("prodi", user.prodi);
         if (user?.kelas) params.set("kelas", user.kelas);
 
         const res = await fetch(`/api/search?${params.toString()}`, { signal: controller.signal });
-        if (res.ok) {
-          const data = await res.json();
-          setResults(data);
-          if (!mobileModalOpen) {
-            setIsOpen(true);
-          }
+        if (!res.ok) {
+          throw new Error("Search failed");
+        }
+        const data = await res.json();
+        setResults(data);
+        setActiveIndex(0);
+        if (!mobileModalOpen) {
+          setIsOpen(true);
         }
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
           console.error("Search failed", error);
+          setResults(null);
+          setSearchError(true);
         }
       } finally {
         setIsLoading(false);
       }
-    }, 250);
+    }, 220);
 
     return () => {
       clearTimeout(timer);
@@ -123,6 +154,8 @@ export function GlobalSearch() {
     setMobileModalOpen(false);
     setQuery("");
     setResults(null);
+    setSearchError(false);
+    setActiveIndex(0);
   }
 
   function handleSelectTask(task: Task) {
@@ -135,11 +168,146 @@ export function GlobalSearch() {
     router.push(`/dashboard/courses/${encodeURIComponent(course.id)}`);
   }
 
+  const quickActions = useMemo<QuickActionItem[]>(
+    () => [
+      {
+        id: "qa-tasks",
+        label: "Papan Tugas",
+        subLabel: "Lihat semua tugas aktif",
+        icon: CheckSquare,
+        onSelect: () => {
+          closeAll();
+          router.push("/dashboard/tasks");
+        },
+      },
+      {
+        id: "qa-schedule",
+        label: "Jadwal Kuliah",
+        subLabel: "Jadwal mingguan kelas",
+        icon: CalendarDays,
+        onSelect: () => {
+          closeAll();
+          router.push("/dashboard/schedule");
+        },
+      },
+      {
+        id: "qa-exam",
+        label: "Jadwal UTS / UAS",
+        subLabel: "Jadwal & ketentuan ujian",
+        icon: GraduationCap,
+        onSelect: () => {
+          closeAll();
+          router.push("/dashboard/schedule/exam");
+        },
+      },
+      {
+        id: "qa-class",
+        label: "Ruang Kelas",
+        subLabel: "Kelompok & diskusi kelas",
+        icon: Users,
+        onSelect: () => {
+          closeAll();
+          router.push("/dashboard/class");
+        },
+      },
+      {
+        id: "qa-changelog",
+        label: "Changelog",
+        subLabel: "Riwayat pembaruan aplikasi",
+        icon: GitBranch,
+        onSelect: () => {
+          closeAll();
+          router.push("/dashboard/changelog");
+        },
+      },
+      {
+        id: "qa-theme",
+        label: theme === "dark" ? "Ganti ke Mode Terang" : "Ganti ke Mode Gelap",
+        subLabel: "Ubah tampilan aplikasi",
+        icon: theme === "dark" ? Sun : Moon,
+        onSelect: () => {
+          toggleTheme();
+          closeAll();
+        },
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme],
+  );
+
+  // Flattened list of currently selectable items for keyboard navigation
+  const selectableItems = useMemo(() => {
+    if (query.trim().length < 2) {
+      return quickActions.map((qa) => ({ key: qa.id, run: qa.onSelect }));
+    }
+    if (!results) return [];
+    return [
+      ...results.tasks.map((t) => ({ key: `task-${t.id}`, run: () => handleSelectTask(t) })),
+      ...results.courses.map((c) => ({ key: `course-${c.id}`, run: () => handleSelectCourse(c) })),
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, quickActions, results]);
+
+  function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown") {
+      if (selectableItems.length === 0) return;
+      e.preventDefault();
+      if (!isOpen && !mobileModalOpen) setIsOpen(true);
+      setActiveIndex((prev) => (prev + 1) % selectableItems.length);
+    } else if (e.key === "ArrowUp") {
+      if (selectableItems.length === 0) return;
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + selectableItems.length) % selectableItems.length);
+    } else if (e.key === "Enter") {
+      if (selectableItems.length === 0) return;
+      const target = selectableItems[Math.min(activeIndex, selectableItems.length - 1)];
+      if (target) {
+        e.preventDefault();
+        target.run();
+      }
+    }
+  }
+
   function renderResultsBody() {
     if (query.trim().length < 2) {
       return (
-        <div className="px-4 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
-          Ketik minimal 2 karakter untuk mencari tugas atau mata kuliah.
+        <div className="py-2">
+          <h3 className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Pintasan Cepat
+          </h3>
+          <ul>
+            {quickActions.map((action, idx) => {
+              const Icon = action.icon;
+              const isActive = idx === activeIndex;
+              return (
+                <li key={action.id}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={action.onSelect}
+                    className={`flex w-full items-center gap-3 px-4 py-2 text-left transition-colors ${
+                      isActive
+                        ? "bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300"
+                        : "hover:bg-slate-50 dark:hover:bg-[#1B1F27]/70"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-slate-400" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {action.label}
+                      </p>
+                      <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                        {action.subLabel}
+                      </p>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-1 border-t border-slate-100 px-4 pt-2 pb-1 text-[10px] text-slate-400 dark:border-white/[0.08]">
+            Ketik minimal 2 karakter untuk mencari tugas atau mata kuliah.
+          </p>
         </div>
       );
     }
@@ -148,6 +316,15 @@ export function GlobalSearch() {
       return (
         <div className="flex items-center justify-center p-6 text-slate-400">
           <Loader2 className="h-5 w-5 animate-spin" />
+        </div>
+      );
+    }
+
+    if (searchError) {
+      return (
+        <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center text-xs text-rose-600 dark:text-rose-400">
+          <AlertCircle className="h-4 w-4" />
+          <span>Gagal memuat hasil pencarian. Coba lagi sesaat lagi.</span>
         </div>
       );
     }
@@ -162,37 +339,51 @@ export function GlobalSearch() {
       );
     }
 
+    const taskOffset = 0;
+    const courseOffset = results.tasks.length;
+
     return (
       <div className="py-2">
         {results.tasks.length > 0 && (
           <div className="mb-2">
             <h3 className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tugas</h3>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-              {results.tasks.map((task) => (
-                <li key={task.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTask(task)}
-                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                  >
-                    <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-liquid-accent" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">{task.title}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
-                        <span>{STATUS_LABEL[task.status] ?? task.status}</span>
-                        <span>•</span>
-                        <span>{SCOPE_LABEL[task.scope] ?? task.scope}</span>
-                        {task.course?.code && (
-                          <>
-                            <span>•</span>
-                            <span className="font-semibold text-slate-600 dark:text-slate-300">{formatCourseCode(task.course.code, task.course.name)}</span>
-                          </>
-                        )}
+            <ul className="divide-y divide-slate-100 dark:divide-white/[0.08]">
+              {results.tasks.map((task, idx) => {
+                const flatIdx = taskOffset + idx;
+                const isActive = flatIdx === activeIndex;
+                return (
+                  <li key={task.id}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setActiveIndex(flatIdx)}
+                      onClick={() => handleSelectTask(task)}
+                      className={`flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors ${
+                        isActive
+                          ? "bg-blue-50 dark:bg-[#2563EB]/15"
+                          : "hover:bg-slate-50 dark:hover:bg-[#1B1F27]/60"
+                      }`}
+                    >
+                      <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-liquid-accent" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">{task.title}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>{STATUS_LABEL[task.status] ?? task.status}</span>
+                          <span>•</span>
+                          <span>{SCOPE_LABEL[task.scope] ?? task.scope}</span>
+                          {task.course?.code && (
+                            <>
+                              <span>•</span>
+                              <span className="font-semibold text-slate-600 dark:text-slate-300">
+                                {formatCourseCode(task.course.code, task.course.name)}
+                              </span>
+                            </>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -200,22 +391,33 @@ export function GlobalSearch() {
         {results.courses.length > 0 && (
           <div>
             <h3 className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Mata Kuliah</h3>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-              {results.courses.map((course) => (
-                <li key={course.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectCourse(course)}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                  >
-                    <BookOpen className="h-4 w-4 shrink-0 text-emerald-500" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">{course.name}</p>
-                      <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">{formatCourseCode(course.code, course.name)}</p>
-                    </div>
-                  </button>
-                </li>
-              ))}
+            <ul className="divide-y divide-slate-100 dark:divide-white/[0.08]">
+              {results.courses.map((course, idx) => {
+                const flatIdx = courseOffset + idx;
+                const isActive = flatIdx === activeIndex;
+                return (
+                  <li key={course.id}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setActiveIndex(flatIdx)}
+                      onClick={() => handleSelectCourse(course)}
+                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                        isActive
+                          ? "bg-blue-50 dark:bg-[#2563EB]/15"
+                          : "hover:bg-slate-50 dark:hover:bg-[#1B1F27]/60"
+                      }`}
+                    >
+                      <BookOpen className="h-4 w-4 shrink-0 text-emerald-500" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">{course.name}</p>
+                        <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                          {formatCourseCode(course.code, course.name)}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -228,8 +430,11 @@ export function GlobalSearch() {
       {/* Mobile compact search button */}
       <button
         type="button"
-        onClick={() => setMobileModalOpen(true)}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.03] text-liquid-text-secondary transition hover:bg-black/[0.06] hover:text-liquid-text active:scale-95 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 md:hidden"
+        onClick={() => {
+          setActiveIndex(0);
+          setMobileModalOpen(true);
+        }}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.03] text-liquid-text-secondary transition hover:bg-black/[0.06] hover:text-liquid-text active:scale-95 dark:bg-[#161920]/60 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100 md:hidden"
         aria-label="Cari tugas atau mata kuliah"
         title="Cari tugas atau mata kuliah"
       >
@@ -247,17 +452,22 @@ export function GlobalSearch() {
             id="global-search-desktop"
             name="globalSearchDesktop"
             type="text"
+            role="combobox"
+            aria-expanded={isOpen}
             aria-label="Cari tugas atau mata kuliah"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              if (e.target.value.trim().length >= 2) setIsOpen(true);
+              setActiveIndex(0);
+              setIsOpen(true);
             }}
-            onClick={() => {
-              if (query.trim().length >= 2) setIsOpen(true);
+            onFocus={() => {
+              setActiveIndex(0);
+              setIsOpen(true);
             }}
+            onKeyDown={handleInputKeyDown}
             placeholder="Cari tugas, mata kuliah..."
-            className="block w-full rounded-2xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-14 leading-5 text-slate-900 placeholder-slate-400 transition-colors focus:border-liquid-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-liquid-accent dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-100 dark:focus:bg-slate-800 sm:text-xs"
+            className="block w-full rounded-2xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-14 leading-5 text-slate-900 placeholder-slate-400 transition-colors focus:border-liquid-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-liquid-accent dark:border-white/10 dark:bg-[#161920]/80 dark:text-slate-100 dark:focus:bg-[#1B1F27] sm:text-xs"
           />
           {query ? (
             <button
@@ -265,7 +475,8 @@ export function GlobalSearch() {
               onClick={() => {
                 setQuery("");
                 setResults(null);
-                setIsOpen(false);
+                setSearchError(false);
+                setActiveIndex(0);
                 desktopInputRef.current?.focus();
               }}
               className="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
@@ -275,15 +486,15 @@ export function GlobalSearch() {
             </button>
           ) : (
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5">
-              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
+              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shadow-sm dark:border-white/10 dark:bg-[#161920] dark:text-slate-500">
                 {isMac ? "⌘K" : "Ctrl K"}
               </kbd>
             </div>
           )}
         </div>
 
-        {isOpen && query.trim().length >= 2 && (
-          <div className="absolute z-50 mt-1 max-h-96 w-full min-w-[280px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        {isOpen && (
+          <div className="absolute right-0 z-50 mt-1.5 max-h-96 w-full min-w-[290px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#111318]">
             {renderResultsBody()}
           </div>
         )}
@@ -300,10 +511,13 @@ export function GlobalSearch() {
             }}
           >
             <div
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Pencarian dan pintasan cepat"
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#111318]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-2 border-b border-slate-100 px-3.5 py-3 dark:border-slate-800">
+              <div className="flex items-center gap-2 border-b border-slate-100 px-3.5 py-3 dark:border-white/[0.08]">
                 <SearchIcon className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
                   ref={mobileInputRef}
@@ -312,7 +526,11 @@ export function GlobalSearch() {
                   type="text"
                   aria-label="Cari tugas atau mata kuliah"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setActiveIndex(0);
+                  }}
+                  onKeyDown={handleInputKeyDown}
                   placeholder="Cari tugas, mata kuliah..."
                   className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 placeholder-slate-400 outline-none dark:text-slate-100"
                 />
@@ -322,9 +540,11 @@ export function GlobalSearch() {
                     onClick={() => {
                       setQuery("");
                       setResults(null);
+                      setSearchError(false);
+                      setActiveIndex(0);
                       mobileInputRef.current?.focus();
                     }}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                     aria-label="Hapus kata kunci"
                   >
                     <X className="h-4 w-4" />
@@ -333,7 +553,7 @@ export function GlobalSearch() {
                 <button
                   type="button"
                   onClick={() => setMobileModalOpen(false)}
-                  className="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  className="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300"
                 >
                   Tutup
                 </button>

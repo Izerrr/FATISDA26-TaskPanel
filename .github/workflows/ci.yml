@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [staging, main]
+  pull_request:
+    branches: [staging, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dashboard:
+    name: Dashboard (Typecheck, Test, Build)
+    runs-on: ubuntu-latest
+    env:
+      # Safe build-time placeholders (never use production secrets in CI)
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+      NEXTAUTH_SECRET: ci-build-time-placeholder-secret-0123456789abcdef
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      DISCORD_CLIENT_ID: ci-placeholder
+      DISCORD_CLIENT_SECRET: ci-placeholder
+      GOOGLE_CLIENT_ID: ci-placeholder
+      GOOGLE_CLIENT_SECRET: ci-placeholder
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate and generate Prisma client
+        run: |
+          pnpm --filter @if26/database exec prisma validate
+          pnpm db:generate
+
+      - name: Typecheck dashboard
+        run: pnpm --filter fatisda-dashboard typecheck
+
+      - name: Test dashboard
+        run: pnpm --filter fatisda-dashboard test
+
+      - name: Build dashboard
+        run: pnpm --filter fatisda-dashboard build
+
+  bot:
+    name: Discord Bot (Build & Test)
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Build bot
+        run: pnpm --filter @if26/bot build
+
+      - name: Test bot
+        run: pnpm --filter @if26/bot test

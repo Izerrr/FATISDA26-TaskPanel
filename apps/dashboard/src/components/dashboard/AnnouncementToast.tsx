@@ -25,10 +25,10 @@ export function AnnouncementToast({ user }: AnnouncementToastProps) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-sky-300/80 dark:border-sky-800 bg-gradient-to-r from-sky-50 via-indigo-50/50 to-white dark:from-slate-900 dark:via-sky-950/30 dark:to-slate-900 p-3.5 shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
+    <div className="relative overflow-hidden rounded-2xl border border-blue-300/80 dark:border-[#2563EB]/30 bg-gradient-to-r from-sky-50 via-indigo-50/50 to-white dark:from-slate-900 dark:via-sky-950/30 dark:to-slate-900 p-3.5 shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
       <div className="flex items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white shadow-sm">
             <Megaphone className="h-3.5 w-3.5" />
           </div>
 
@@ -55,7 +55,7 @@ export function AnnouncementToast({ user }: AnnouncementToastProps) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded-lg px-2 py-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:bg-sky-100/60 dark:hover:bg-slate-800 transition"
+            className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 hover:bg-blue-100/60 dark:hover:bg-[#1B1F27] transition"
           >
             {expanded ? "Ringkas" : "Baca"}
           </button>
@@ -63,7 +63,7 @@ export function AnnouncementToast({ user }: AnnouncementToastProps) {
           <button
             type="button"
             onClick={() => setDismissedId(activeAnnouncement.id)}
-            className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition"
             title="Tutup pemberitahuan ini"
           >
             <X className="h-3.5 w-3.5" />

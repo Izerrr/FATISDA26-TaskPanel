@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { useGuild } from "@/components/providers/GuildProvider";
@@ -42,7 +42,7 @@ export function DashboardShell() {
 
   const { tasks, isLoading: tasksLoading, isError: tasksError, mutate } = useTasks(selectedGuild);
 
-  const { schedules, isLoading: schedulesLoading, isError: schedulesError } = useSchedule();
+  const { schedules, isLoading: schedulesLoading, isError: schedulesError, mutate: mutateSchedules } = useSchedule();
 
   const [search, setSearch] = useState("");
 
@@ -54,6 +54,15 @@ export function DashboardShell() {
   const [linkingModalOpen, setLinkingModalOpen] = useState(false);
   const [agamaPref] = useAgamaPreference();
   const { triggerSync } = useSessionManager();
+  const greetingCardRef = useRef<HTMLDivElement>(null);
+
+  function handleGreetingPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const el = greetingCardRef.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+    el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+  }
 
   const visibleTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -68,12 +77,64 @@ export function DashboardShell() {
   return (
     <DashboardFrame onNewTask={() => setCreateOpen(true)}>
       <section>
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
-          <p className="text-xs font-medium text-liquid-text-tertiary dark:text-slate-400">Semester Aktif: {user?.semester ?? 1}</p>
-        </div>
+        <div
+          ref={greetingCardRef}
+          onPointerMove={handleGreetingPointerMove}
+          className="greeting-card relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5"
+        >
+          {/* Option 4 Ambient: Cobalt Silk Wave + 6 Bokeh Dust + Zero-Rerender Pointer Spotlight */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="greeting-silk-a absolute inset-0 h-full w-full">
+              <defs>
+                <linearGradient id="gr-silk-1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0" />
+                  <stop offset="48%" stopColor="#2563EB" stopOpacity="0.16" />
+                  <stop offset="80%" stopColor="#60A5FA" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M 260 180 C 480 128, 720 156, 930 78 C 1040 38, 1130 56, 1260 22 L 1260 180 Z" fill="url(#gr-silk-1)" />
+            </svg>
+            <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="greeting-silk-b absolute inset-0 h-full w-full">
+              <defs>
+                <linearGradient id="gr-silk-2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="15%" stopColor="#1D4ED8" stopOpacity="0" />
+                  <stop offset="62%" stopColor="#3B82F6" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.18" />
+                </linearGradient>
+                <linearGradient id="gr-silk-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="12%" stopColor="#60A5FA" stopOpacity="0" />
+                  <stop offset="62%" stopColor="#60A5FA" stopOpacity="0.34" />
+                  <stop offset="92%" stopColor="#BFDBFE" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M 380 180 C 620 150, 820 105, 1020 118 C 1120 124, 1180 86, 1260 72 L 1260 180 Z" fill="url(#gr-silk-2)" />
+              <path d="M 280 176 C 500 126, 730 154, 940 78 C 1050 38, 1140 56, 1260 24" fill="none" stroke="url(#gr-silk-rim)" strokeWidth="1.4" />
+            </svg>
 
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+            {/* Minimal bokeh orbs */}
+            <div className="greeting-bokeh absolute -top-4 right-24 h-16 w-16 rounded-full bg-[#2563EB]/[0.09] dark:bg-[#3B82F6]/[0.14]" />
+            <div className="greeting-bokeh absolute bottom-1 right-6 h-12 w-12 rounded-full bg-[#1D4ED8]/[0.07] dark:bg-[#93C5FD]/[0.09]" style={{ animationDelay: "-3s" }} />
+
+            {/* 6 subtle floating dust particles on right side */}
+            <span className="greeting-dust absolute left-[72%] top-[62%] h-[3px] w-[3px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" />
+            <span className="greeting-dust absolute left-[80%] top-[38%] h-[2.5px] w-[2.5px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-1.4s" }} />
+            <span className="greeting-dust absolute left-[88%] top-[70%] h-[3px] w-[3px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-2.8s" }} />
+            <span className="greeting-dust absolute left-[64%] top-[48%] h-[2px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-0.9s" }} />
+            <span className="greeting-dust absolute left-[93%] top-[52%] h-[2.5px] w-[2.5px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-4.1s" }} />
+            <span className="greeting-dust absolute left-[76%] top-[78%] h-[2px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-2.1s" }} />
+
+            {/* Interactive desktop pointer spotlight (zero React re-renders) */}
+            <div className="greeting-spotlight pointer-events-none absolute inset-0" />
+          </div>
+          <div className="relative z-10">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
+              <p className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">Semester Aktif: {user?.semester ?? 1}</p>
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-liquid-text-secondary dark:text-slate-400">
             {user?.prodi === "INFORMATIKA" ? "Informatika" : user?.prodi === "SAINS_DATA" ? "Sains Data" : user?.prodi === "INFORMATIKA_PSDKU_KEBUMEN" ? "Informatika PSDKU Kebumen" : "Prodi belum ditentukan"}
           </span>
@@ -92,7 +153,7 @@ export function DashboardShell() {
           <button
             type="button"
             onClick={() => setClassModalOpen(true)}
-            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
+            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
           >
             <SlidersHorizontal className="h-2.5 w-2.5 text-liquid-accent dark:text-blue-400" />
             <span>{user?.kelas ? "Ubah Kelas" : "Pilih Kelas"}</span>
@@ -102,7 +163,7 @@ export function DashboardShell() {
           <button
             type="button"
             onClick={() => setLinkingModalOpen(true)}
-            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
+            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
             title="Kelola sambungan akun Discord dan Google UNS"
           >
             <Link2 className="h-2.5 w-2.5 text-liquid-accent dark:text-blue-400" />
@@ -128,6 +189,8 @@ export function DashboardShell() {
               </span>
             );
           })}
+            </div>
+          </div>
         </div>
 
         {linkedSuccess && (
@@ -142,20 +205,20 @@ export function DashboardShell() {
         )}
 
         {isGoogle && (!user?.prodi || !user?.kelas) && (
-          <div className="mt-4 rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/80 dark:bg-sky-950/40 p-4 animate-in fade-in duration-200">
+          <div className="mt-4 rounded-2xl border border-blue-200 dark:border-[#2563EB]/25 bg-blue-50/80 dark:bg-[#2563EB]/15 p-4 animate-in fade-in duration-200">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-sky-900 dark:text-sky-200">
+                <p className="text-xs font-bold text-blue-900 dark:text-blue-200">
                   Lengkapi Kelas &amp; Program Studi
                 </p>
-                <p className="text-[11px] text-sky-700 dark:text-sky-300 leading-relaxed">
+                <p className="text-[11px] text-[#1D4ED8] dark:text-blue-300 leading-relaxed">
                   Kamu masuk dengan Akun Google UNS. Pilih prodi dan kelas kamu agar jadwal kuliah dan daftar tugas kelas dapat ditampilkan dengan benar.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setClassModalOpen(true)}
-                className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-700 active:scale-95 shrink-0"
+                className="inline-flex items-center justify-center rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1E40AF] active:scale-95 shrink-0"
               >
                 Pilih Kelas
               </button>
@@ -170,25 +233,43 @@ export function DashboardShell() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm" />
+              <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm" />
             ))}
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm lg:col-span-2" />
-            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm" />
+            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-sm lg:col-span-2" />
+            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-sm" />
           </div>
         </div>
       ) : tasksError ? (
-        <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-slate-900 p-6 shadow-glass">
-          <h2 className="font-bold text-liquid-text dark:text-slate-100">Gagal memuat tugas</h2>
-
-          <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Periksa koneksi dan endpoint task.</p>
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#111318] p-6 shadow-glass sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-bold text-liquid-text dark:text-slate-100">Gagal memuat tugas</h2>
+            <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Periksa koneksi internet lalu coba muat ulang.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void mutate()}
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+          >
+            Coba Lagi
+          </button>
         </div>
       ) : schedulesError ? (
-        <div className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-slate-900 p-6 shadow-glass">
-          <h2 className="font-bold text-liquid-text dark:text-slate-100">Jadwal belum tersedia</h2>
-
-          <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Data tugas tetap tersedia, tetapi jadwal belum dapat dimuat.</p>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-[#111318] p-4 shadow-glass sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <h2 className="text-sm font-bold text-liquid-text dark:text-slate-100">Jadwal belum tersedia</h2>
+              <p className="mt-0.5 text-xs text-liquid-text-secondary dark:text-slate-400">Data tugas tetap tersedia, tetapi jadwal belum dapat dimuat.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void mutateSchedules()}
+              className="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70"
+            >
+              Muat Ulang Jadwal
+            </button>
+          </div>
 
           <Overview
             tasks={tasks}
@@ -196,7 +277,29 @@ export function DashboardShell() {
             courses={courses}
             roles={roles.map((r) => String(r))}
             userId={user?.id}
+            user={user}
             onTaskMutate={() => void mutate()}
+            taskBoardSlot={
+              <section
+                id="tasks"
+                className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-white/[0.08] dark:bg-[#111318]/90 sm:p-5"
+              >
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-bold text-liquid-text dark:text-slate-100">Papan Tugas</h2>
+                    <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">
+                      Seret tugas untuk memperbarui status pengerjaan.
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300">
+                    {visibleTasks.length} tugas
+                  </span>
+                </div>
+
+                <KanbanBoard tasks={visibleTasks} onMutated={() => void mutate()} />
+              </section>
+            }
           />
         </div>
       ) : (
@@ -206,11 +309,12 @@ export function DashboardShell() {
           courses={courses}
           roles={roles.map((r) => String(r))}
           userId={user?.id}
+          user={user}
           onTaskMutate={() => void mutate()}
           taskBoardSlot={
             <section
               id="tasks"
-              className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0E1525]/90 sm:p-5"
+              className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-white/[0.08] dark:bg-[#111318]/90 sm:p-5"
             >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -220,7 +324,7 @@ export function DashboardShell() {
                   </p>
                 </div>
 
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300">
                   {visibleTasks.length} tugas
                 </span>
               </div>

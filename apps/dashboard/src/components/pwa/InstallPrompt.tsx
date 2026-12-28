@@ -130,15 +130,15 @@ function InstallInstructionsModal({
       aria-labelledby="pwa-install-instructions-title"
     >
       <div
-        className="w-full max-w-sm rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="w-full max-w-sm rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl dark:border-white/[0.08] dark:bg-[#111318]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
             {mode === "ios" ? (
-              <Share2 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <Share2 className="h-5 w-5 text-[#1D4ED8] dark:text-blue-400" />
             ) : (
-              <MonitorSmartphone className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <MonitorSmartphone className="h-5 w-5 text-[#1D4ED8] dark:text-blue-400" />
             )}
             <h3
               id="pwa-install-instructions-title"
@@ -150,7 +150,7 @@ function InstallInstructionsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
             aria-label="Tutup panduan instalasi"
           >
             <X className="h-4 w-4" />
@@ -160,7 +160,7 @@ function InstallInstructionsModal({
         {mode === "ios" ? (
           <div className="mt-4 space-y-3.5 text-xs text-slate-600 dark:text-slate-300">
             <div className="flex items-start gap-3">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[11px] font-bold text-sky-700 dark:bg-sky-900 dark:text-sky-300">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-300">
                 1
               </span>
               <p>
@@ -169,7 +169,7 @@ function InstallInstructionsModal({
             </div>
 
             <div className="flex items-start gap-3">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[11px] font-bold text-sky-700 dark:bg-sky-900 dark:text-sky-300">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-300">
                 2
               </span>
               <p>
@@ -179,7 +179,7 @@ function InstallInstructionsModal({
           </div>
         ) : (
           <div className="mt-4 space-y-3 text-xs text-slate-600 dark:text-slate-300">
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-white/[0.08] dark:bg-[#161920]/50">
               <p className="font-semibold text-slate-800 dark:text-slate-100">Chrome / Edge</p>
               <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                 Klik ikon <strong>Pasang (Install)</strong> di sisi kanan bilah alamat browser, atau buka menu browser lalu pilih{" "}
@@ -187,7 +187,7 @@ function InstallInstructionsModal({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-white/[0.08] dark:bg-[#161920]/50">
               <p className="font-semibold text-slate-800 dark:text-slate-100">Safari iPhone / iPad</p>
               <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                 Ketuk tombol <strong>Bagikan / Share</strong> (ikon ⎋), lalu pilih{" "}
@@ -203,7 +203,7 @@ function InstallInstructionsModal({
             onClose();
             onAcknowledge?.();
           }}
-          className="mt-5 w-full rounded-xl bg-sky-600 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700 active:scale-95 dark:bg-sky-600 dark:hover:bg-sky-500"
+          className="mt-5 w-full rounded-xl bg-[#1D4ED8] py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1E40AF] active:scale-95 dark:bg-sky-600 dark:hover:bg-sky-500"
         >
           {mode === "ios" ? "Mengerti & Jangan Tampilkan Lagi" : "Mengerti"}
         </button>
@@ -276,7 +276,7 @@ export function InstallPrompt() {
     <>
       {/* Strictly Mobile-Only Floating Install Banner (Hidden on desktop md:) */}
       <div className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300 md:hidden">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-sky-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md ring-1 ring-black/5 dark:border-slate-700 dark:bg-slate-900/95">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-blue-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md ring-1 ring-black/5 dark:border-white/10 dark:bg-[#111318]/95">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-md">
             <Smartphone className="h-5 w-5" />
           </div>
@@ -292,7 +292,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={handleInstall}
-              className="flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-sky-700 active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl bg-liquid-accent px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E40AF] active:scale-95"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Pasang</span>
@@ -301,7 +301,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={handleDismiss}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27]"
               aria-label="Tutup rekomendasi instalasi"
             >
               <X className="h-4 w-4" />
@@ -338,9 +338,9 @@ export function SidebarInstallButton() {
       <button
         type="button"
         onClick={handleInstall}
-        className="mt-2 flex w-full items-center gap-2.5 rounded-xl border border-sky-200/80 bg-sky-50/70 px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100/80 dark:border-sky-900/50 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/60"
+        className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100/80 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
       >
-        <Smartphone className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+        <Smartphone className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8] dark:text-blue-400" />
         <span>Pasang Aplikasi (PWA)</span>
       </button>
 

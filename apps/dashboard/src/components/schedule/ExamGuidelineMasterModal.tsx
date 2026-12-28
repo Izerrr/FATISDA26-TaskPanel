@@ -231,11 +231,11 @@ export function ExamGuidelineMasterModal({
           onClose();
         }
       }}
-      className="m-auto w-[calc(100%-1.25rem)] max-w-3xl rounded-2xl border border-slate-200/90 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+      className="m-auto w-[calc(100%-1.25rem)] max-w-3xl rounded-2xl border border-slate-200/90 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-100"
     >
       {open && (
         <form onSubmit={handleSubmit} className="flex max-h-[90vh] flex-col overflow-hidden">
-          <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/[0.08]">
             <div className="flex min-w-0 items-center gap-3">
               <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
@@ -261,7 +261,7 @@ export function ExamGuidelineMasterModal({
               onClick={onClose}
               disabled={saving}
               aria-label="Tutup modal input master"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
             >
               <X className="h-4 w-4" />
             </button>
@@ -269,14 +269,14 @@ export function ExamGuidelineMasterModal({
 
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {/* Explicit UTS vs UAS Tab Separation */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200/80 bg-slate-100 p-1 dark:border-slate-700/80 dark:bg-slate-800">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200/80 bg-slate-100 p-1 dark:border-white/10 dark:bg-[#161920]">
               <button
                 type="button"
                 onClick={() => handleSwitchWithDraft("UTS")}
                 disabled={saving}
                 className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                   targetType === "UTS"
-                    ? "bg-white text-amber-700 shadow-sm dark:bg-slate-900 dark:text-amber-300"
+                    ? "bg-white text-amber-700 shadow-sm dark:bg-[#111318] dark:text-amber-300"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                 }`}
               >
@@ -288,7 +288,7 @@ export function ExamGuidelineMasterModal({
                 disabled={saving}
                 className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                   targetType === "UAS"
-                    ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300"
+                    ? "bg-white text-indigo-700 shadow-sm dark:bg-[#111318] dark:text-indigo-300"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                 }`}
               >
@@ -350,7 +350,7 @@ export function ExamGuidelineMasterModal({
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder={`Paste pesan rekap ${targetType} format seperti:\n*1. Statistika & Probabilitas*\n- Jadwal & Ruang: ...\n- Bentuk & Sifat Ujian: Open book...\n- Batasan Materi: ...\n- Catatan / Perlengkapan: ...`}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 font-mono text-[11px] leading-relaxed text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:focus:bg-slate-800"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 font-mono text-[11px] leading-relaxed text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 dark:border-white/10 dark:bg-[#161920]/70 dark:text-slate-100 dark:focus:bg-slate-800"
             />
 
             {parsedItems.length > 0 && (
@@ -374,7 +374,7 @@ export function ExamGuidelineMasterModal({
                         className={`rounded-xl border p-3 text-xs transition ${
                           checked
                             ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20"
-                            : "border-slate-200/80 bg-slate-50/50 opacity-70 dark:border-slate-800 dark:bg-slate-800/30"
+                            : "border-slate-200/80 bg-slate-50/50 opacity-70 dark:border-white/[0.08] dark:bg-[#161920]/30"
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
@@ -405,7 +405,7 @@ export function ExamGuidelineMasterModal({
                                   Cocok jadwal {targetType}
                                 </span>
                               ) : (
-                                <span className="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                                <span className="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-[#161920] dark:text-slate-400">
                                   Disimpan ke {targetType}
                                 </span>
                               )}
@@ -449,12 +449,12 @@ export function ExamGuidelineMasterModal({
             )}
           </div>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900/90 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3.5 dark:border-white/[0.08] dark:bg-[#111318]/90 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Batal
             </button>

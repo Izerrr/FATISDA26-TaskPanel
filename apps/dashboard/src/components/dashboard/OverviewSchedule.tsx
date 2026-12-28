@@ -81,6 +81,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
 
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       setTick((t) => t + 1);
     }, 30000);
     return () => clearInterval(timer);
@@ -106,13 +107,16 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
   const selectedDateKey = useMemo(() => getCalendarDateKey(selectedDate), [selectedDate]);
 
   const examsOnSelectedDate = useMemo(() => {
+    if (!isCustomDateSelected && !result.isToday) {
+      return [];
+    }
     return activeExams
       .filter((exam) => {
         const d = new Date(exam.date);
         return !Number.isNaN(d.getTime()) && getCalendarDateKey(d) === selectedDateKey;
       })
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [activeExams, selectedDateKey]);
+  }, [activeExams, selectedDateKey, isCustomDateSelected, result.isToday]);
 
   const dayLabel = isCustomDateSelected
     ? selectedDate.toLocaleDateString("id-ID", {
@@ -124,7 +128,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
 
   return (
     <>
-      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -139,7 +143,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
           <div className="flex items-center gap-2 shrink-0">
             {/* View Switcher: Card | Calendar | Both */}
             <div
-              className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 p-0.5"
+              className="inline-flex items-center rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-100/80 dark:bg-[#161920]/80 p-0.5"
               role="group"
               aria-label="Mode tampilan jadwal"
             >
@@ -233,7 +237,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
               )}
 
               {liveStatus.state === "UPCOMING_SOON" && (
-                <div className="flex flex-col gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-900 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15 dark:text-blue-200 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-2">
                     <Clock3 className="h-3.5 w-3.5 shrink-0 text-liquid-accent dark:text-blue-400" />
                     <span className="truncate font-semibold">
@@ -307,7 +311,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
               ))}
 
               {visibleSchedules.length === 0 && examsOnSelectedDate.length === 0 ? (
-                <div className="rounded-xl bg-slate-50 p-6 text-center dark:bg-slate-800/50">
+                <div className="rounded-xl bg-slate-50 p-6 text-center dark:bg-[#161920]/50">
                   <CalendarDays className="mx-auto h-7 w-7 text-slate-300 dark:text-slate-600" />
 
                   <p className="mt-3 text-sm font-semibold text-liquid-text dark:text-slate-100">
@@ -338,7 +342,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
                         className={`flex gap-3.5 rounded-xl border p-3.5 transition-colors sm:gap-4 sm:p-4 ${
                           isCurrentClass
                             ? "border-emerald-300 bg-emerald-50/20 shadow-sm dark:border-emerald-700/80 dark:bg-emerald-950/20"
-                            : "border-slate-100 hover:bg-slate-50/70 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                            : "border-slate-100 hover:bg-slate-50/70 dark:border-white/[0.08] dark:hover:bg-[#1B1F27]/60"
                         }`}
                       >
                         <div className="w-14 shrink-0 sm:w-16">
@@ -356,7 +360,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
                           </p>
                         </div>
 
-                        <div className="min-w-0 flex-1 border-l border-slate-100 pl-3.5 dark:border-slate-800 sm:pl-4">
+                        <div className="min-w-0 flex-1 border-l border-slate-100 pl-3.5 dark:border-white/[0.08] sm:pl-4">
                           <div className="flex items-start justify-between gap-2">
                             <p className="truncate text-sm font-semibold text-liquid-text dark:text-slate-100">
                               {cName}

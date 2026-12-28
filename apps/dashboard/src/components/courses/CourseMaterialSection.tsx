@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, CheckCircle2, Clock3, ExternalLink, FileText, FolderGit2, HardDrive, Info, Loader2, MessageCircle, Pencil, Plus, Send, Settings, Sparkles, Trash2, X } from "lucide-react";
 
@@ -23,11 +23,11 @@ const typeIcon = {
 };
 
 const typeColor = {
-  DRIVE: "bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900/50",
+  DRIVE: "bg-blue-50 text-blue-600 border-blue-100 dark:bg-[#2563EB]/15 dark:text-blue-400 dark:border-[#2563EB]/25",
   MODULE: "bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/50",
   SYLLABUS: "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/50",
   COMMUNITY: "bg-teal-50 text-teal-600 border-teal-100 dark:bg-teal-950/40 dark:text-teal-400 dark:border-teal-900/50",
-  OTHER: "bg-slate-50 text-slate-600 border-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+  OTHER: "bg-slate-50 text-slate-600 border-slate-100 dark:bg-[#161920] dark:text-slate-300 dark:border-white/10",
 };
 
 export function CourseMaterialSection({ course, canEdit = false }: Props) {
@@ -53,6 +53,18 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
   const [sugError, setSugError] = useState<string | null>(null);
   const [sugSuccess, setSugSuccess] = useState<string | null>(null);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!suggestOpen && !modalOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setSuggestOpen(false);
+        setModalOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [suggestOpen, modalOpen]);
 
   async function handleSubmitSuggestion(e: React.FormEvent) {
     e.preventDefault();
@@ -247,13 +259,13 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
               <button
                 type="button"
                 onClick={openModal}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition"
               >
-                <Pencil className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                <Pencil className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-blue-400" />
                 <span>Edit Vault</span>
               </button>
 
-              <Link href="/dashboard/vault-cms" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition">
+              <Link href="/dashboard/vault-cms" className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-sky-500 text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition">
                 <Settings className="h-3.5 w-3.5" />
                 <span>Buka CMS Vault</span>
               </Link>
@@ -264,8 +276,8 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* PJ Announcement / Notes Banner (if any) */}
       {vault?.notes && (
-        <div className="flex items-start gap-3 rounded-2xl border border-sky-200/80 bg-sky-50/50 dark:bg-slate-800/60 dark:border-slate-700 p-4">
-          <Info className="h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/50 dark:bg-[#161920]/60 dark:border-white/10 p-4">
+          <Info className="h-5 w-5 shrink-0 text-[#1D4ED8] dark:text-blue-400 mt-0.5" />
           <div className="space-y-1 text-xs">
             <p className="font-bold text-slate-900 dark:text-slate-100">Pengumuman dari PJ Mata Kuliah:</p>
             <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{vault.notes}</p>
@@ -277,7 +289,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
       {isLoading ? (
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div key={i} className="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-[#161920]" />
           ))}
         </div>
       ) : (
@@ -293,8 +305,8 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                 key={item.id}
                 className={`group relative flex flex-col justify-between rounded-2xl border p-4 shadow-sm transition ${
                   isAvailable
-                    ? "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-400/50 hover:shadow-md hover:-translate-y-0.5"
-                    : "border-dashed border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 opacity-80"
+                    ? "border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] hover:border-blue-400/50 hover:shadow-md hover:-translate-y-0.5"
+                    : "border-dashed border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#111318]/40 opacity-80"
                 }`}
               >
                 <div>
@@ -318,19 +330,39 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   {item.description && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">{item.description}</p>}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between">
                   {safeItemUrl ? (
-                    <a href={safeItemUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                    <a href={safeItemUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline">
                       <span>Buka Repository</span>
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   ) : canEdit ? (
-                    <button type="button" onClick={openModal} className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                    <button type="button" onClick={openModal} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline">
                       <Plus className="h-3 w-3" />
                       <span>Atur Link Sekarang</span>
                     </button>
                   ) : (
-                    <span className="text-[11px] text-slate-400 italic">Menunggu PJ Matkul</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const mappedType =
+                          item.type === "DRIVE"
+                            ? "DRIVE"
+                            : item.type === "MODULE"
+                              ? "MODUL"
+                              : item.type === "SYLLABUS"
+                                ? "SILABUS"
+                                : "OTHER";
+                        setSugType(mappedType);
+                        setSugError(null);
+                        setSugSuccess(null);
+                        setSuggestOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-300"
+                    >
+                      <Send className="h-3 w-3" />
+                      <span>Usulkan Link</span>
+                    </button>
                   )}
                 </div>
               </div>
@@ -341,7 +373,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Crowdsourced Material Suggestions Queue */}
       {suggestions.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-4 space-y-3 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock3 className="h-4 w-4 text-amber-500" />
@@ -357,7 +389,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
               return (
                 <div
                   key={sug.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2.5 text-xs"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40 px-3 py-2.5 text-xs"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -371,7 +403,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                             href={safeSugUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-semibold text-sky-600 dark:text-sky-400 hover:underline truncate"
+                            className="font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline truncate"
                           >
                             {sug.title} ↗
                           </a>
@@ -430,14 +462,23 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Suggest Material Modal (Crowdsourced by Students) */}
       {suggestOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setSuggestOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="suggest-vault-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Usulkan Materi: {course.name}</h3>
+                <h3 id="suggest-vault-title" className="text-sm font-bold text-slate-900 dark:text-white">Usulkan Materi: {course.name}</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Bagikan link catatan, drive, atau referensi agar ditinjau PJ Matkul.</p>
               </div>
-              <button type="button" onClick={() => setSuggestOpen(false)} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" onClick={() => setSuggestOpen(false)} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -451,7 +492,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   value={sugTitle}
                   onChange={(e) => setSugTitle(e.target.value)}
                   placeholder="Contoh: Catatan Minggu 1-4 atau Modul Lab Praktikum"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/50 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -461,7 +502,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   <select
                     value={sugType}
                     onChange={(e) => setSugType(e.target.value as "DRIVE" | "MODUL" | "SILABUS" | "OTHER")}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-2.5 py-2 text-xs outline-none focus:border-sky-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/50 px-2.5 py-2 text-xs outline-none focus:border-[#2563EB]"
                   >
                     <option value="DRIVE">Drive</option>
                     <option value="MODUL">Modul</option>
@@ -477,7 +518,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                     value={sugUrl}
                     onChange={(e) => setSugUrl(e.target.value)}
                     placeholder="https://drive.google.com/..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2 text-xs outline-none focus:border-sky-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/50 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
@@ -489,7 +530,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   value={sugDesc}
                   onChange={(e) => setSugDesc(e.target.value)}
                   placeholder="Misal: Slide kuliah pertemuan 1-7 + contoh soal UTS"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/50 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -497,13 +538,13 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
               {sugSuccess && <p className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">{sugSuccess}</p>}
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setSuggestOpen(false)} className="rounded-xl px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button type="button" onClick={() => setSuggestOpen(false)} className="rounded-xl px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1F27]">
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={sugSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 px-4 py-2 text-xs font-semibold text-white transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-sky-500 disabled:opacity-50 px-4 py-2 text-xs font-semibold text-white transition cursor-pointer"
                 >
                   {sugSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{sugSubmitting ? "Mengirim..." : "Kirim Usulan"}</span>
@@ -516,14 +557,23 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Quick Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-vault-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-2xl overflow-y-auto max-h-[90vh]"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Kelola Course Vault: {course.name}</h3>
+                <h3 id="edit-vault-title" className="text-sm font-bold text-slate-900 dark:text-white">Kelola Course Vault: {course.name}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tautan yang Anda simpan akan tersimpan di database dan langsung tampil untuk seluruh mahasiswa.</p>
               </div>
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -550,7 +600,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   placeholder="https://drive.google.com/drive/folders/..."
                   value={driveUrl}
                   onChange={(e) => setDriveUrl(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-3.5 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -575,7 +625,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   placeholder="https://drive.google.com/... atau GitHub repo"
                   value={modulUrl}
                   onChange={(e) => setModulUrl(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-3.5 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -600,7 +650,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   placeholder="https://drive.google.com/... atau link dokumen RPS"
                   value={silabusUrl}
                   onChange={(e) => setSilabusUrl(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-3.5 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -617,7 +667,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   placeholder="https://chat.whatsapp.com/... atau https://discord.gg/..."
                   value={communityUrl}
                   onChange={(e) => setCommunityUrl(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-3.5 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -629,7 +679,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   placeholder="Informasi pengumpulan tugas, ketentuan lab, dll..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 p-2.5 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 p-2.5 text-xs outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -645,11 +695,11 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                 </div>
               )}
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setModalOpen(false)} disabled={isSaving} className="rounded-xl px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
+                <button type="button" onClick={() => setModalOpen(false)} disabled={isSaving} className="rounded-xl px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1F27]">
                   Batal
                 </button>
-                <button type="submit" disabled={isSaving} className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 text-xs font-semibold shadow-sm transition disabled:opacity-50">
+                <button type="submit" disabled={isSaving} className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-sky-500 text-white px-4 py-2 text-xs font-semibold shadow-sm transition disabled:opacity-50">
                   {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{isSaving ? "Menyimpan..." : "Simpan Perubahan"}</span>
                 </button>

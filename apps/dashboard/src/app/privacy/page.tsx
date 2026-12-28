@@ -20,13 +20,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-liquid-bg dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-[100dvh] bg-liquid-bg dark:bg-[#0A0B0E] text-slate-800 dark:text-slate-200 transition-colors">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-liquid-border dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-4 sm:px-8 py-3.5">
+      <header className="sticky top-0 z-30 border-b border-liquid-border dark:border-white/[0.08] bg-white/80 dark:bg-[#111318]/80 backdrop-blur-md px-4 sm:px-8 py-3.5">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#161920]/60 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition active:scale-95"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Kembali ke Halaman Masuk</span>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
         {/* Content Cards */}
         <div className="space-y-8 text-sm leading-relaxed">
           {/* Bagian 1: Data yang Dikumpulkan */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
                 <Database className="h-5 w-5" />
@@ -98,9 +98,9 @@ export default function PrivacyPage() {
           </section>
 
           {/* Bagian 2: Tujuan Pemrosesan Data */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-[#2563EB]/15 text-blue-600 dark:text-blue-400">
                 <Eye className="h-5 w-5" />
               </div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
@@ -119,7 +119,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Bagian 3: Keamanan & Enkripsi */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                 <Lock className="h-5 w-5" />
@@ -131,25 +131,25 @@ export default function PrivacyPage() {
             <div className="space-y-3 text-slate-600 dark:text-slate-300">
               <p>Platform menerapkan standar keamanan aplikasi web modern:</p>
               <div className="grid gap-3 sm:grid-cols-2 text-xs">
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3.5">
+                <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161920]/40 p-3.5">
                   <div className="font-semibold text-slate-900 dark:text-white mb-1">Enkripsi Token Sesi</div>
                   <p className="text-slate-500 dark:text-slate-400">
                     Sesi login dilindungi JSON Web Token (JWT) terenkripsi dengan atribut cookie httpOnly dan SameSite=Lax.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3.5">
+                <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161920]/40 p-3.5">
                   <div className="font-semibold text-slate-900 dark:text-white mb-1">HMAC Penautan Akun</div>
                   <p className="text-slate-500 dark:text-slate-400">
                     Penautan akun Google dan Discord diverifikasi menggunakan HMAC SHA-256 bertenggat waktu 5 menit untuk mencegah Account Takeover.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3.5">
+                <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161920]/40 p-3.5">
                   <div className="font-semibold text-slate-900 dark:text-white mb-1">Proteksi IDOR Tugas Pribadi</div>
                   <p className="text-slate-500 dark:text-slate-400">
                     Tugas berkategori PERSONAL diproteksi di tingkat basis data dan tidak dapat diakses atau dibaca oleh pengguna lain.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3.5">
+                <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161920]/40 p-3.5">
                   <div className="font-semibold text-slate-900 dark:text-white mb-1">Anti-Spam &amp; Rate Limit</div>
                   <p className="text-slate-500 dark:text-slate-400">
                     Setiap endpoint penulisan data dilengkapi jeda cooldown otomatis untuk mencegah serangan DDoS dan banjir spam.
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Bagian 4: Berbagi Data Pihak Ketiga */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
                 <Server className="h-5 w-5" />
@@ -180,7 +180,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Bagian 5: Penyimpanan Cookie & Cache */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
                 <Cookie className="h-5 w-5" />
@@ -200,7 +200,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Bagian 6: Hak Pengguna & Penghapusan Sesi */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
                 <FileCheck className="h-5 w-5" />
@@ -229,9 +229,9 @@ export default function PrivacyPage() {
           </section>
 
           {/* Bagian 7: Pertanyaan & Kontak */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-[#2563EB]/15 text-blue-600 dark:text-blue-400">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
@@ -247,7 +247,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Footer Navigation */}
-        <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-liquid-border dark:border-slate-800 pt-6 text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-liquid-border dark:border-white/[0.08] pt-6 text-xs text-slate-500 dark:text-slate-400">
           <div>
             &copy; 2026 FTSDUAENAM TaskPanel • Fakultas Teknologi Informasi dan Sains Data UNS
           </div>

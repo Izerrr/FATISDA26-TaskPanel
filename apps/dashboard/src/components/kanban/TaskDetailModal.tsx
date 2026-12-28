@@ -26,7 +26,29 @@ import { formatDueDate, getUrgency } from "@/lib/due-date";
 import { canManageTargetScope, canManageTaskSubtasks, type TaskViewerContext } from "@/lib/task-access";
 import { formatWib } from "@/lib/datetime";
 import { TaskCommentSection } from "./TaskCommentSection";
+import { useToast } from "@/components/providers/ToastProvider";
 import useSWR from "swr";
+
+function renderLinkifiedText(text: string): React.ReactNode {
+  const urlRe = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/gi;
+  const parts = text.split(urlRe);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//i.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all font-medium text-[#1D4ED8] underline underline-offset-2 hover:opacity-80 dark:text-blue-400"
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
 
 interface TaskDetailModalProps {
   task: Task | null;
@@ -63,9 +85,9 @@ const fetcher = async (url: string) => {
 };
 
 const statusOptions: { value: TaskStatus; label: string; bg: string; text: string; ring: string }[] = [
-  { value: "TODO", label: "Todo", bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-700 dark:text-slate-300", ring: "ring-slate-300 dark:ring-slate-600" },
+  { value: "TODO", label: "Todo", bg: "bg-slate-100 dark:bg-[#161920]", text: "text-slate-700 dark:text-slate-300", ring: "ring-slate-300 dark:ring-slate-600" },
   { value: "WAITING", label: "Waiting List", bg: "bg-purple-50 dark:bg-purple-950/50", text: "text-purple-700 dark:text-purple-300", ring: "ring-purple-400" },
-  { value: "IN_PROGRESS", label: "In Progress", bg: "bg-sky-50 dark:bg-sky-950/50", text: "text-sky-700 dark:text-sky-300", ring: "ring-sky-400" },
+  { value: "IN_PROGRESS", label: "In Progress", bg: "bg-blue-50 dark:bg-[#2563EB]/15", text: "text-[#1D4ED8] dark:text-blue-300", ring: "ring-sky-400" },
   { value: "NEED_REVIEW", label: "Need Review", bg: "bg-amber-50 dark:bg-amber-950/50", text: "text-amber-700 dark:text-amber-300", ring: "ring-amber-400" },
   { value: "DONE", label: "Done", bg: "bg-emerald-50 dark:bg-emerald-950/50", text: "text-emerald-700 dark:text-emerald-300", ring: "ring-emerald-400" },
 ];
@@ -96,12 +118,19 @@ export function TaskDetailModal({
     setNewSubtaskAssignee("");
   }, [task?.id, task?.subtasks]);
 
-  function handleCopyLink() {
+  const { showToast } = useToast();
+
+  async function handleCopyLink() {
     if (!task || typeof window === "undefined") return;
     const url = `${window.location.origin}/dashboard/tasks?taskId=${task.id}`;
-    navigator.clipboard.writeText(url);
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      showToast({ variant: "success", title: "Tautan tugas disalin" });
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      showToast({ variant: "error", title: "Gagal menyalin tautan", description: "Salin URL secara manual dari address bar." });
+    }
   }
 
   // Activity logs
@@ -122,7 +151,7 @@ export function TaskDetailModal({
 
   if (!task) return null;
 
-  const urgency = getUrgency(task.dueDate);
+  const urgency = getUrgency(task.dueDate, task.status);
   const viewerCtx: TaskViewerContext = user ?? { roles: roles.map(String) };
   const isOwner = task.createdById === userId;
   const isGroupMember = task.scope === "GROUP" && (isOwner || Boolean(task.members?.some((m) => m.userId === userId)));
@@ -252,16 +281,16 @@ export function TaskDetailModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl rounded-3xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col overflow-hidden my-auto"
+        className="relative w-full max-w-2xl rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-2xl animate-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-3 sm:px-6 sm:py-4 shrink-0">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] px-4 py-3 sm:px-6 sm:py-4 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                 task.scope === "CLASS"
-                  ? "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-900"
+                  ? "bg-blue-50 text-blue-600 dark:bg-[#2563EB]/15 dark:text-blue-300 border border-blue-200 dark:border-[#2563EB]/25"
                   : task.scope === "GROUP"
                     ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900"
                     : "bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200 dark:border-violet-900"
@@ -271,14 +300,14 @@ export function TaskDetailModal({
             </span>
 
             {task.course && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-[#161920] px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
                 <BookOpen className="h-3 w-3" />
                 {formatCourseCode(task.course.code, task.course.name)}
               </span>
             )}
 
             {task.kelas && (
-              <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+              <span className="rounded-full bg-slate-100 dark:bg-[#161920] px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-400">
                 Kelas {task.kelas}
               </span>
             )}
@@ -288,7 +317,7 @@ export function TaskDetailModal({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
+              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200 transition"
               title="Salin tautan langsung ke tugas ini"
             >
               {linkCopied ? (
@@ -311,7 +340,7 @@ export function TaskDetailModal({
                   onClose();
                   onEdit(task);
                 }}
-                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition"
                 title="Edit Tugas"
               >
                 <Pencil className="h-4 w-4" />
@@ -335,7 +364,7 @@ export function TaskDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition"
               aria-label="Tutup"
             >
               <X className="h-5 w-5" />
@@ -374,7 +403,7 @@ export function TaskDetailModal({
                     className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-all ${
                       isCurrent
                         ? `${opt.bg} ${opt.text} ring-2 ${opt.ring} shadow-sm font-extrabold`
-                        : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        : "bg-slate-50 dark:bg-[#161920]/60 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                     }`}
                   >
                     {isCurrent && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
@@ -393,7 +422,7 @@ export function TaskDetailModal({
                   ? "bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300"
                   : urgency === "dueSoon"
                   ? "bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300"
-                  : "bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                  : "bg-slate-50 dark:bg-[#161920]/60 border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -403,7 +432,7 @@ export function TaskDetailModal({
                   <span>{formatWib(task.dueDate, { dateStyle: "full", timeStyle: "short" })} WIB</span>
                 </div>
               </div>
-              <span className="self-start sm:self-auto rounded-full bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold shadow-sm">
+              <span className="self-start sm:self-auto rounded-full bg-white/80 dark:bg-[#111318]/80 px-2 py-0.5 text-[10px] font-bold shadow-sm">
                 {formatDueDate(task.dueDate)}
               </span>
             </div>
@@ -415,8 +444,8 @@ export function TaskDetailModal({
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
                 Catatan / Petunjuk Tugas
               </label>
-              <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
-                {task.description}
+              <div className="rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                {renderLinkifiedText(task.description)}
               </div>
             </div>
           )}
@@ -438,7 +467,7 @@ export function TaskDetailModal({
                   return (
                     <div
                       key={m.id}
-                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs shadow-sm"
+                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60 bg-white dark:bg-[#161920] px-2.5 py-1.5 text-xs shadow-sm"
                     >
                       {m.user.avatar ? (
                         <img src={m.user.avatar} alt={displayName} className="h-5 w-5 rounded-full object-cover" />
@@ -465,15 +494,15 @@ export function TaskDetailModal({
 
           {/* Subtasks / Pembagian Kerja Checklist */}
           {(subtasks.length > 0 || canManageSubtasks) && (
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-3.5 sm:p-4 space-y-3">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/30 p-3.5 sm:p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ListChecks className="h-4 w-4 text-liquid-accent dark:text-sky-400" />
+                  <ListChecks className="h-4 w-4 text-liquid-accent dark:text-blue-400" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     Checklist / Sub-tugas
                   </span>
                   {subtasks.length > 0 && (
-                    <span className="rounded-full bg-liquid-accent/10 px-2 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
+                    <span className="rounded-full bg-liquid-accent/10 px-2 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300">
                       {doneSubtasks}/{subtasks.length} ({subtaskPct}%)
                     </span>
                   )}
@@ -493,7 +522,7 @@ export function TaskDetailModal({
               </div>
 
               {subtasks.length > 0 && (
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#161920]">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${subtaskPct === 100 ? "bg-emerald-500" : "bg-liquid-accent"}`}
                     style={{ width: `${subtaskPct}%` }}
@@ -506,7 +535,7 @@ export function TaskDetailModal({
                   {subtasks.map((sub) => (
                     <li
                       key={sub.id}
-                      className="group flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-white px-2.5 py-2 text-xs transition dark:border-slate-800 dark:bg-slate-900"
+                      className="group flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-white px-2.5 py-2 text-xs transition dark:border-white/[0.08] dark:bg-[#111318]"
                     >
                       <button
                         type="button"
@@ -518,7 +547,7 @@ export function TaskDetailModal({
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
                             sub.isDone
                               ? "border-emerald-500 bg-emerald-500 text-white"
-                              : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800"
+                              : "border-slate-300 bg-white dark:border-slate-600 dark:bg-[#161920]"
                           }`}
                         >
                           {sub.isDone && <Check className="h-3 w-3" />}
@@ -560,13 +589,13 @@ export function TaskDetailModal({
                     value={newSubtaskTitle}
                     onChange={(e) => setNewSubtaskTitle(e.target.value)}
                     placeholder="Tambah langkah atau bagian kerja..."
-                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-liquid-accent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-liquid-accent dark:border-white/10 dark:bg-[#111318] dark:text-slate-100"
                   />
                   {task.scope === "GROUP" && task.members && task.members.length > 0 && (
                     <select
                       value={newSubtaskAssignee}
                       onChange={(e) => setNewSubtaskAssignee(e.target.value)}
-                      className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 outline-none dark:border-white/10 dark:bg-[#111318] dark:text-slate-200"
                     >
                       <option value="">Siapa saja</option>
                       {task.members.map((m) => (
@@ -594,7 +623,7 @@ export function TaskDetailModal({
           )}
 
           {/* Meta Info: Pembuat & Penerima */}
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-white/[0.08]">
             {task.createdBy && (
               <div className="flex items-center gap-1.5">
                 <span className="text-slate-400">Dibuat oleh:</span>
@@ -614,13 +643,13 @@ export function TaskDetailModal({
 
           {/* Interactive Tabs: Diskusi & Riwayat */}
           <div className="pt-2">
-            <div className="flex items-center gap-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+            <div className="flex items-center gap-4 border-b border-slate-100 dark:border-white/[0.08] mb-4">
               <button
                 type="button"
                 onClick={() => setActiveTab("comments")}
                 className={`flex items-center gap-1.5 pb-2.5 text-xs font-bold transition-colors border-b-2 -mb-px ${
                   activeTab === "comments"
-                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-sky-400"
+                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-blue-400"
                     : "border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                 }`}
               >
@@ -633,7 +662,7 @@ export function TaskDetailModal({
                 onClick={() => setActiveTab("activity")}
                 className={`flex items-center gap-1.5 pb-2.5 text-xs font-bold transition-colors border-b-2 -mb-px ${
                   activeTab === "activity"
-                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-sky-400"
+                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-blue-400"
                     : "border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                 }`}
               >
@@ -662,7 +691,7 @@ export function TaskDetailModal({
                   <div className="relative pl-6 space-y-3 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
                     {activityData.activities.map((act) => (
                       <div key={act.id} className="relative flex flex-col text-xs">
-                        <div className="absolute -left-6 top-1 h-2 w-2 rounded-full bg-liquid-accent dark:bg-sky-400 ring-4 ring-white dark:ring-slate-900" />
+                        <div className="absolute -left-6 top-1 h-2 w-2 rounded-full bg-liquid-accent dark:bg-sky-400 ring-4 ring-white dark:ring-[#111318]" />
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="font-semibold text-slate-800 dark:text-slate-200">
                             {act.user.name || act.user.username}
@@ -689,14 +718,14 @@ export function TaskDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 px-4 py-3 sm:px-6 sm:py-3.5 bg-slate-50/50 dark:bg-slate-900/50 shrink-0">
+        <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.08] px-4 py-3 sm:px-6 sm:py-3.5 bg-slate-50/50 dark:bg-[#111318]/50 shrink-0">
           <span className="text-[11px] text-slate-400">
             ID: <code className="font-mono text-[10px]">{task.id.slice(0, 10)}...</code>
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+            className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
           >
             Tutup
           </button>

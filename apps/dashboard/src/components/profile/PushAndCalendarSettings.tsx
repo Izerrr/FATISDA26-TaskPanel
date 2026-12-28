@@ -178,7 +178,7 @@ export function PushAndCalendarSettings() {
   const isActive = browserPerm === "granted" && browserEnabled;
 
   return (
-    <section className="rounded-2xl border border-liquid-border dark:border-slate-800/80 bg-white/90 dark:bg-[#0E1525]/90 p-4 sm:p-5 space-y-4">
+    <section className="rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-4 sm:p-5 space-y-4">
       <div>
         <h2 className="text-sm font-bold text-liquid-text dark:text-slate-100">
           Sinkronisasi &amp; Notifikasi
@@ -189,7 +189,7 @@ export function PushAndCalendarSettings() {
       </div>
 
       {/* Browser Notification Card (works immediately via Notification permission) */}
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-4">
+      <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920]/40 p-3.5 sm:p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <div
@@ -225,7 +225,7 @@ export function PushAndCalendarSettings() {
                     type="button"
                     onClick={() => void handleSendTestNotification()}
                     disabled={testingNotif || busy}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
                   >
                     <Send className="h-3 w-3" />
                     <span>Tes Notif</span>

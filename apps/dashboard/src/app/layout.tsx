@@ -4,6 +4,7 @@ import { AuthProvider } from "@/components/providers/AuthProvider";
 import { GuildProvider } from "@/components/providers/GuildProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SessionManager } from "@/components/providers/SessionManager";
+import { ToastProvider } from "@/components/providers/ToastProvider";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { NetworkStatus } from "@/components/ui/NetworkStatus";
 import "./globals.css";
@@ -16,8 +17,8 @@ const inter = Inter({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#070b14" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b0e" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -128,9 +129,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <SessionManager>
               <GuildProvider>
-                {children}
-                <InstallPrompt />
-                <NetworkStatus />
+                <ToastProvider>
+                  {children}
+                  <InstallPrompt />
+                  <NetworkStatus />
+                </ToastProvider>
               </GuildProvider>
             </SessionManager>
           </AuthProvider>

@@ -11,7 +11,7 @@ interface Props {
 const urgencyConfig = {
   none: {
     label: "Tanpa deadline",
-    className: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60",
+    className: "bg-slate-100 dark:bg-[#161920] text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-white/10",
     icon: CalendarClock,
   },
 

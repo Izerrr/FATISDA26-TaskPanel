@@ -1,4 +1,6 @@
 const isProd = process.env.NODE_ENV === "production";
+const isPreviewOrStaging =
+  process.env.VERCEL_ENV === "preview" || process.env.APP_ENV === "staging";
 
 const cspDirectives = [
   "default-src 'self'",
@@ -58,6 +60,14 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: cspDirectives,
           },
+          ...(isPreviewOrStaging
+            ? [
+                {
+                  key: "X-Robots-Tag",
+                  value: "noindex, nofollow",
+                },
+              ]
+            : []),
         ],
       },
     ];

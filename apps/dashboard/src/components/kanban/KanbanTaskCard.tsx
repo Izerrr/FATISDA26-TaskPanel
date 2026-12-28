@@ -41,7 +41,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const StatusIcon = statusIcon[task.status];
-  const urgency = getUrgency(task.dueDate);
+  const urgency = getUrgency(task.dueDate, task.status);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -71,7 +71,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
 
   if (isGhost) {
     return (
-      <article className="relative rounded-2xl border-2 border-dashed border-liquid-accent/40 dark:border-sky-500/40 bg-slate-100/50 dark:bg-slate-800/40 p-4 opacity-45 shadow-inner select-none pointer-events-none">
+      <article className="relative rounded-2xl border-2 border-dashed border-liquid-accent/40 dark:border-[#2563EB]/40 bg-slate-100/50 dark:bg-[#161920]/40 p-4 opacity-45 shadow-inner select-none pointer-events-none">
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0 flex-1">
             <h3 className="break-words text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug">{task.title}</h3>
@@ -81,7 +81,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
               </p>
             )}
           </div>
-          <span className="shrink-0 rounded-full bg-slate-200/80 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">Sedang digeser...</span>
+          <span className="shrink-0 rounded-full bg-slate-200/80 dark:bg-[#161920] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">Sedang digeser...</span>
         </div>
       </article>
     );
@@ -92,10 +92,10 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
       onClick={() => onSelect?.(task)}
       className={`group relative rounded-2xl border p-4 transition-all duration-200 cursor-pointer ${menuOpen ? "z-40" : ""} ${
         isDragging
-          ? "border-liquid-accent/40 dark:border-sky-500/40 bg-white/95 dark:bg-slate-900/95 shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-sky-500/30 backdrop-blur-md"
+          ? "border-liquid-accent/40 dark:border-[#2563EB]/40 bg-white/95 dark:bg-[#1B1F27] shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-[#2563EB]/30 backdrop-blur-md"
           : isJustMoved
             ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/20 dark:bg-emerald-950/20 ring-2 ring-emerald-400/80 shadow-md"
-            : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md hover:-translate-y-0.5"
+            : "border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#161920] shadow-sm hover:border-slate-300 dark:hover:border-white/15 hover:shadow-md hover:-translate-y-0.5"
       }`}
     >
       <div className="flex items-start justify-between gap-2.5">
@@ -123,7 +123,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                 e.stopPropagation();
                 setMenuOpen((prev) => !prev);
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition"
+              className="flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-600 dark:hover:text-slate-200 transition"
               aria-label="Menu Opsi Tugas"
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -131,7 +131,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
 
             {menuOpen && (
               <div
-                className="absolute right-0 top-8 z-50 w-44 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 top-8 z-50 w-44 overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1F27] p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
                 onClick={(e) => e.stopPropagation()}
               >
                 {onEdit && (
@@ -141,7 +141,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                       setMenuOpen(false);
                       onEdit(task);
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition"
                   >
                     <Pencil className="h-3.5 w-3.5 text-slate-400" />
                     <span>Edit</span>
@@ -163,7 +163,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                 )}
 
                 {onMoveStatus && (
-                  <div className="border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
+                  <div className="border-t border-slate-100 dark:border-white/[0.08] mt-1 pt-1">
                     <span className="block px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Pindahkan Ke:</span>
                     {KANBAN_COLUMNS.filter((s) => s !== task.status).map((targetStatus) => (
                       <button
@@ -173,7 +173,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                           setMenuOpen(false);
                           onMoveStatus(task, targetStatus);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-liquid-accent dark:hover:text-sky-400 transition-colors"
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-liquid-accent dark:hover:text-blue-400 transition-colors"
                       >
                         <span>{KANBAN_META[targetStatus].label}</span>
                         <ArrowRight className="h-3 w-3 opacity-60" />
@@ -187,13 +187,13 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
         )}
       </div>
 
-      {task.description && <p className="mt-2.5 pl-6 line-clamp-3 text-xs leading-5 text-liquid-text-secondary dark:text-slate-400">{task.description}</p>}
+      {task.description && <p className="mt-2.5 pl-0 sm:pl-6 line-clamp-3 text-xs leading-5 text-liquid-text-secondary dark:text-slate-400">{task.description}</p>}
 
       <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2 pl-0 sm:pl-6">
         <span
           className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
             task.scope === "CLASS"
-              ? "border-blue-200/60 dark:border-blue-800/50 bg-blue-50/80 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300"
+              ? "border-blue-200/60 dark:border-[#2563EB]/30 bg-blue-50/80 text-blue-700 dark:bg-[#2563EB]/15 dark:text-blue-300"
               : task.scope === "GROUP"
                 ? "border-indigo-200/60 dark:border-indigo-800/50 bg-indigo-50/80 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                 : "border-violet-200/60 dark:border-violet-800/50 bg-violet-50/80 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"
@@ -211,19 +211,19 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                   key={m.id}
                   src={m.user.avatar}
                   alt={label}
-                  className="inline-block h-5 w-5 rounded-full object-cover ring-2 ring-white dark:ring-slate-900"
+                  className="inline-block h-5 w-5 rounded-full object-cover ring-2 ring-white dark:ring-[#111318]"
                 />
               ) : (
                 <div
                   key={m.id}
-                  className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white ring-2 ring-white dark:ring-slate-900"
+                  className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white ring-2 ring-white dark:ring-[#111318]"
                 >
                   {label.charAt(0).toUpperCase()}
                 </div>
               );
             })}
             {task.members.length > 4 && (
-              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 text-[9px] font-bold text-slate-700 dark:text-slate-200 ring-2 ring-white dark:ring-slate-900">
+              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 text-[9px] font-bold text-slate-700 dark:text-slate-200 ring-2 ring-white dark:ring-[#111318]">
                 +{task.members.length - 4}
               </div>
             )}
@@ -237,7 +237,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                 ? "border-rose-200/60 dark:border-rose-800/60 bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 font-bold"
                 : urgency === "dueSoon"
                 ? "border-amber-200/60 dark:border-amber-800/60 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                : "border-slate-200/60 dark:border-slate-700/60 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                : "border-slate-200/60 dark:border-white/10 bg-slate-100 dark:bg-[#161920] text-slate-600 dark:text-slate-400"
             }`}
           >
             <CalendarClock className="h-3 w-3 shrink-0" />
@@ -246,7 +246,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
         )}
 
         {commentCount !== undefined && commentCount > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200/60 dark:border-white/[0.08] bg-slate-100/80 dark:bg-[#161920]/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
             <MessageSquare className="h-3 w-3 shrink-0" />
             {commentCount}
           </span>
@@ -261,7 +261,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
               className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
                 allDone
                   ? "border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  : "border-slate-200/60 bg-slate-100/80 text-slate-600 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-400"
+                  : "border-slate-200/60 bg-slate-100/80 text-slate-600 dark:border-white/[0.08] dark:bg-[#161920]/80 dark:text-slate-400"
               }`}
               title={`${doneCount} dari ${totalCount} sub-tugas selesai`}
             >
@@ -276,7 +276,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
 
       {/* Mobile-Friendly Quick Move Bar (1-tap transition on phone) */}
       {onMoveStatus && (
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100/90 dark:border-slate-800 pt-2.5 pl-0 sm:pl-6 md:hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100/90 dark:border-white/[0.08] pt-2.5 pl-0 sm:pl-6 md:hidden" onClick={(e) => e.stopPropagation()}>
           <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">Pindah Status:</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {task.status === "TODO" && (
@@ -291,7 +291,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                 <button
                   type="button"
                   onClick={() => onMoveStatus(task, "IN_PROGRESS")}
-                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/60 px-2.5 py-1.5 text-[11px] font-bold text-sky-700 dark:text-sky-300 transition active:scale-95"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-blue-50 dark:bg-[#2563EB]/15 border border-blue-200 dark:border-[#2563EB]/30 px-2.5 py-1.5 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300 transition active:scale-95"
                 >
                   <span>Kerjakan</span>
                   <ArrowRight className="h-3 w-3" />
@@ -304,7 +304,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                 <button
                   type="button"
                   onClick={() => onMoveStatus(task, "IN_PROGRESS")}
-                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/60 px-2.5 py-1.5 text-[11px] font-bold text-sky-700 dark:text-sky-300 transition active:scale-95"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-blue-50 dark:bg-[#2563EB]/15 border border-blue-200 dark:border-[#2563EB]/30 px-2.5 py-1.5 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300 transition active:scale-95"
                 >
                   <span>Mulai Kerjakan</span>
                   <ArrowRight className="h-3 w-3" />
@@ -353,7 +353,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
               <button
                 type="button"
                 onClick={() => onMoveStatus(task, "TODO")}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-95"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-slate-100 dark:bg-[#161920] border border-slate-200 dark:border-white/10 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-95"
               >
                 <span>↺ Buka Lagi</span>
               </button>

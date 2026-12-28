@@ -2,7 +2,8 @@
 
 import { AGAMA_OPTIONS } from "@/lib/schedule/constants";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { useAgamaPreference } from "@/hooks/useAgamaPreference";
+import { useGuild } from "@/components/providers/GuildProvider";
 import { useSchedule } from "@/hooks/useSchedule";
 import { useExamMode } from "@/hooks/useExamMode";
 import { useRole } from "@/hooks/useRole";
@@ -71,10 +73,13 @@ const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 
 
-export default function SchedulePage() {
+function ScheduleContent() {
   const { user } = useRole();
-  const { tasks } = useTasks();
+  const { selectedGuild } = useGuild();
+  const { tasks } = useTasks(selectedGuild);
   const { examMode } = useExamMode();
+  const searchParams = useSearchParams();
+  const highlightCourseId = searchParams.get("courseId");
 
   const [selectedSemester, setSelectedSemester] = useState<number>(user?.semester ?? 1);
   const [selectedAgama, handleAgamaChange] = useAgamaPreference();
@@ -86,13 +91,29 @@ export default function SchedulePage() {
     }
   }, [user?.semester]);
 
-  const { schedules, isLoading, isError, isOfflineCache } = useSchedule({
+  const { schedules, isLoading, isError, isOfflineCache, mutate } = useSchedule({
     semester: selectedSemester,
     agama: selectedAgama,
   });
 
   const today = getTodayDay();
   const [selectedDay, setSelectedDay] = useState(today);
+
+  useEffect(() => {
+    if (!highlightCourseId || schedules.length === 0) return;
+    const match = schedules.find((s) => s.courseId === highlightCourseId || s.course?.id === highlightCourseId);
+    if (match) {
+      setSelectedDay(match.day);
+    }
+  }, [highlightCourseId, schedules]);
+
+  const dayCounts = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const s of schedules) {
+      counts[s.day] = (counts[s.day] ?? 0) + 1;
+    }
+    return counts;
+  }, [schedules]);
 
   const selectedSchedules = useMemo(() => {
     return sortSchedules(schedules.filter((schedule) => schedule.day === selectedDay));
@@ -126,9 +147,9 @@ export default function SchedulePage() {
     <DashboardFrame>
       <div className="w-full max-w-full min-w-0 space-y-5 sm:space-y-6">
         {/* Navigation Bar between Personal, Grand, Exam, and AI */}
-        <div className="flex w-full max-w-full min-w-0 flex-col gap-3 border-b border-liquid-border pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full max-w-full min-w-0 flex-col gap-3 border-b border-liquid-border pb-4 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
           <div className="no-scrollbar flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 sm:w-auto">
-            <div className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-liquid-accent/10 px-3.5 py-2.5 text-xs font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300 sm:py-2">
+            <div className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-liquid-accent/10 px-3.5 py-2.5 text-xs font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300 sm:py-2">
               <CalendarDays className="h-4 w-4 shrink-0" />
               <span>
                 Jadwal Saya<span className="hidden sm:inline"> (Personal)</span>
@@ -137,7 +158,7 @@ export default function SchedulePage() {
 
             <Link
               href="/dashboard/schedule/grand"
-              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-sky-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 sm:py-2"
+              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
             >
               <Table className="h-3.5 w-3.5 shrink-0 text-sky-500" />
               <span>
@@ -166,7 +187,7 @@ export default function SchedulePage() {
             className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold shadow-sm transition sm:w-auto sm:py-2 ${
               showAiMatcher
                 ? "bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-sky-500/20"
-                : "border border-sky-300/80 bg-sky-50/80 text-sky-700 hover:bg-sky-100/80 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/50"
+                : "border border-blue-300/80 bg-blue-50/80 text-[#1D4ED8] hover:bg-blue-100/80 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
             }`}
           >
             <Sparkles className="h-4 w-4 shrink-0" />
@@ -192,7 +213,7 @@ export default function SchedulePage() {
                 Jadwal Kuliah
               </h1>
               {isOfflineCache && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-[#161920] dark:text-slate-300">
                   <WifiOff className="h-3 w-3" />
                   Mode Offline
                 </span>
@@ -214,15 +235,15 @@ export default function SchedulePage() {
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-liquid-border bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800 sm:w-auto sm:py-2"
+              className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-liquid-border bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-200 dark:hover:border-white/20 dark:hover:bg-[#1B1F27] sm:w-auto sm:py-2"
             >
               <Calendar className="h-4 w-4 text-liquid-accent" />
               <span>Ekspor Kalender</span>
             </button>
 
             {/* Agama Selector */}
-            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 rounded-2xl border border-liquid-border bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
-              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-tertiary dark:text-slate-400">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 rounded-2xl border border-liquid-border bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:w-auto">
+              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-secondary dark:text-slate-400">
                 Agama
               </span>
               <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
@@ -234,7 +255,7 @@ export default function SchedulePage() {
                     className={`h-8 shrink-0 whitespace-nowrap rounded-xl px-2.5 text-xs font-semibold transition ${
                       selectedAgama === item.value
                         ? "bg-liquid-accent text-white shadow-sm"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100"
                     }`}
                   >
                     {item.label}
@@ -244,8 +265,8 @@ export default function SchedulePage() {
             </div>
 
             {/* Semester Selector */}
-            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 rounded-2xl border border-liquid-border bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto">
-              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-tertiary dark:text-slate-400">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 rounded-2xl border border-liquid-border bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:w-auto">
+              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-secondary dark:text-slate-400">
                 <span className="sm:hidden">Smt</span>
                 <span className="hidden sm:inline">Semester</span>
               </span>
@@ -258,7 +279,7 @@ export default function SchedulePage() {
                     className={`h-8 w-8 shrink-0 rounded-xl text-xs font-bold transition ${
                       selectedSemester === sem
                         ? "bg-liquid-accent text-white shadow-sm"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100"
                     }`}
                   >
                     {sem}
@@ -297,10 +318,21 @@ export default function SchedulePage() {
                   className={`relative shrink-0 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                     isSelected
                       ? "bg-liquid-accent text-white shadow-sm"
-                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27]"
                   }`}
                 >
                   {day.label}
+                  {dayCounts[day.value] > 0 && (
+                    <span
+                      className={`ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                      }`}
+                    >
+                      {dayCounts[day.value]}
+                    </span>
+                  )}
                   {isToday && (
                     <span
                       className={`ml-1.5 inline-block h-1.5 w-1.5 rounded-full ${
@@ -341,20 +373,20 @@ export default function SchedulePage() {
         </div>
 
         {/* Schedule List / Card */}
-        <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="flex gap-4 rounded-xl border border-slate-100 p-4 dark:border-slate-800"
+                  className="flex gap-4 rounded-xl border border-slate-100 p-4 dark:border-white/[0.08]"
                 >
                   <div className="w-20 shrink-0 space-y-2">
-                    <div className="h-4 w-14 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                    <div className="h-4 w-14 animate-pulse rounded bg-slate-200 dark:bg-[#161920]" />
                     <div className="h-3 w-10 animate-pulse rounded bg-slate-100 dark:bg-slate-700" />
                   </div>
-                  <div className="min-w-0 flex-1 space-y-2 border-l border-slate-100 pl-4 dark:border-slate-800">
-                    <div className="h-4 w-48 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="min-w-0 flex-1 space-y-2 border-l border-slate-100 pl-4 dark:border-white/[0.08]">
+                    <div className="h-4 w-48 animate-pulse rounded bg-slate-200 dark:bg-[#161920]" />
                     <div className="h-3 w-28 animate-pulse rounded bg-slate-100 dark:bg-slate-700" />
                     <div className="flex gap-3 pt-1">
                       <div className="h-3 w-20 animate-pulse rounded bg-slate-100 dark:bg-slate-700" />
@@ -365,11 +397,18 @@ export default function SchedulePage() {
               ))}
             </div>
           ) : isError ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400">
-              Gagal memuat jadwal untuk semester ini.
+            <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400 sm:flex-row sm:items-center sm:justify-between">
+              <span>Gagal memuat jadwal untuk semester ini.</span>
+              <button
+                type="button"
+                onClick={() => void mutate()}
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
+              >
+                Coba Lagi
+              </button>
             </div>
           ) : selectedSchedules.length === 0 ? (
-            <div className="rounded-xl bg-slate-50/80 p-8 text-center dark:bg-slate-800/40">
+            <div className="rounded-xl bg-slate-50/80 p-8 text-center dark:bg-[#161920]/40">
               <CalendarDays className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
               <p className="mt-3 text-sm font-semibold text-liquid-text dark:text-slate-100">
                 Tidak ada kelas
@@ -384,11 +423,17 @@ export default function SchedulePage() {
               {selectedSchedules.map((schedule) => {
                 const cName = schedule.courseName ?? schedule.course?.name ?? "Mata kuliah";
                 const courseTasks = findTasksForCourse(cName, schedule.courseId);
+                const resolvedCourseId = schedule.courseId ?? schedule.course?.id ?? null;
+                const isHighlighted = Boolean(highlightCourseId && resolvedCourseId === highlightCourseId);
 
                 return (
                   <div
                     key={schedule.id}
-                    className="group flex flex-col gap-3 rounded-2xl border border-slate-100 p-3.5 transition-all duration-200 hover:border-slate-200 hover:shadow-sm dark:border-slate-800 dark:hover:border-slate-700 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                    className={`group flex flex-col gap-3 rounded-2xl border p-3.5 transition-all duration-200 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4 ${
+                      isHighlighted
+                        ? "border-[#2563EB] bg-blue-50/40 ring-2 ring-[#2563EB]/20 dark:border-[#2563EB] dark:bg-[#2563EB]/10"
+                        : "border-slate-100 hover:border-slate-200 dark:border-white/[0.08] dark:hover:border-white/20"
+                    }`}
                   >
                     <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
                       <div className="w-14 shrink-0 sm:w-[4.5rem]">
@@ -400,10 +445,19 @@ export default function SchedulePage() {
                         </p>
                       </div>
 
-                      <div className="min-w-0 flex-1 border-l border-slate-100 pl-3 dark:border-slate-800 sm:pl-4">
-                        <p className="text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-sky-400">
-                          {cName}
-                        </p>
+                      <div className="min-w-0 flex-1 border-l border-slate-100 pl-3 dark:border-white/[0.08] sm:pl-4">
+                        {resolvedCourseId ? (
+                          <Link
+                            href={`/dashboard/courses/${encodeURIComponent(resolvedCourseId)}`}
+                            className="inline-block text-sm font-semibold text-liquid-text transition-colors hover:underline group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400"
+                          >
+                            {cName}
+                          </Link>
+                        ) : (
+                          <p className="text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400">
+                            {cName}
+                          </p>
+                        )}
 
                         {schedule.course?.code && (
                           <p className="mt-0.5 text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400">
@@ -420,11 +474,20 @@ export default function SchedulePage() {
                               <span className="truncate">{schedule.lecturer}</span>
                             </span>
                           )}
+
+                          {courseTasks.length > 0 && resolvedCourseId && (
+                            <Link
+                              href={`/dashboard/tasks?courseId=${encodeURIComponent(resolvedCourseId)}`}
+                              className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1D4ED8] transition hover:bg-blue-100 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300"
+                            >
+                              {courseTasks.length} tugas aktif
+                            </Link>
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end border-t border-slate-100 pt-2.5 dark:border-slate-800/80 sm:border-t-0 sm:pt-0">
+                    <div className="flex items-center justify-end border-t border-slate-100 pt-2.5 dark:border-white/[0.08] sm:border-t-0 sm:pt-0">
                       <button
                         type="button"
                         onClick={() =>
@@ -463,5 +526,13 @@ export default function SchedulePage() {
         />
       )}
     </DashboardFrame>
+  );
+}
+
+export default function SchedulePage() {
+  return (
+    <Suspense fallback={null}>
+      <ScheduleContent />
+    </Suspense>
   );
 }

@@ -77,7 +77,10 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
         setExpanded(true);
       }
     } catch {}
-    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      setNowMs(Date.now());
+    }, 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -93,7 +96,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
 
   const activeExamType = examMode.activeType ?? "UTS";
 
-  const { exams, isLoading, isError } = useExamSchedule({
+  const { exams, isLoading, isError, mutate } = useExamSchedule({
     prodi: currentProdi,
     semester: currentSemester,
     kelas: currentKelas,
@@ -156,18 +159,36 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
 
   if (isLoading || modeLoading) {
     return (
-      <div className="animate-pulse rounded-2xl border border-liquid-border bg-white p-5 shadow-glass dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-3 h-6 w-48 rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="mb-3 h-16 rounded-xl bg-slate-100 dark:bg-slate-800/60" />
+      <div className="animate-pulse rounded-2xl border border-liquid-border bg-white p-5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318]">
+        <div className="mb-3 h-6 w-48 rounded-lg bg-slate-200 dark:bg-[#161920]" />
+        <div className="mb-3 h-16 rounded-xl bg-slate-100 dark:bg-[#161920]/60" />
         <div className="space-y-2">
-          <div className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800/40" />
-          <div className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800/40" />
+          <div className="h-12 rounded-xl bg-slate-100 dark:bg-[#161920]/40" />
+          <div className="h-12 rounded-xl bg-slate-100 dark:bg-[#161920]/40" />
         </div>
       </div>
     );
   }
 
-  if (isError || exams.length === 0) {
+  if (isError) {
+    return (
+      <section className="flex flex-col gap-2.5 rounded-2xl border border-amber-200/80 bg-white p-4 shadow-glass dark:border-amber-800/40 dark:bg-[#111318] sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Jadwal ujian belum dapat dimuat</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Periksa koneksi lalu coba muat ulang.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void mutate()}
+          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
+        >
+          Coba Lagi
+        </button>
+      </section>
+    );
+  }
+
+  if (exams.length === 0) {
     return null;
   }
 
@@ -178,7 +199,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
 
   return (
     <>
-      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border/90 bg-white p-4 shadow-glass dark:border-slate-800/80 dark:bg-[#0E1525] sm:p-5">
+      <section className="w-full max-w-full min-w-0 rounded-2xl border border-liquid-border/90 bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
         {/* Compact Collapsible Header */}
         <div className="flex w-full max-w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3 sm:items-center">
@@ -212,7 +233,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800/80 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
+          <div className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-white/[0.08] sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
             <Link
               href="/dashboard/schedule/exam"
               className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-amber-600 transition hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
@@ -225,7 +246,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
               type="button"
               onClick={handleToggleExpanded}
               aria-expanded={expanded}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-[0.98] dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-[0.98] dark:border-white/10 dark:bg-[#161920]/80 dark:text-slate-200 dark:hover:bg-[#1B1F27]"
             >
               <span>{expanded ? "Tutup Detail" : "Lihat Detail"}</span>
               <ChevronDown
@@ -238,7 +259,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
         {/* Collapsible Accordion Body */}
         <div className="accordion-grid" data-open={expanded}>
           <div className="accordion-inner">
-            <div className="mt-4 space-y-4 border-t border-slate-100 pt-4 dark:border-slate-800/80">
+            <div className="mt-4 space-y-4 border-t border-slate-100 pt-4 dark:border-white/[0.08]">
               {/* Filter Bar */}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-liquid-text-secondary dark:text-slate-400">
@@ -247,7 +268,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                 </p>
 
                 <div className="w-full overflow-x-auto no-scrollbar pb-0.5 sm:w-auto">
-                  <div className="inline-flex min-w-max items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-100/90 p-0.5 dark:border-slate-700/60 dark:bg-slate-800/80">
+                  <div className="inline-flex min-w-max items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-100/90 p-0.5 dark:border-white/10 dark:bg-[#161920]/80">
                     {AGAMA_OPTIONS.map((item) => (
                       <button
                         key={item.value}
@@ -255,7 +276,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                         onClick={() => handleAgamaChange(item.value)}
                         className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                           selectedAgama === item.value
-                            ? "bg-white font-bold text-amber-700 shadow-sm dark:bg-slate-900 dark:text-amber-300"
+                            ? "bg-white font-bold text-amber-700 shadow-sm dark:bg-[#111318] dark:text-amber-300"
                             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                         }`}
                       >
@@ -301,7 +322,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                         </span>
                       </div>
                       {hasFilledExamGuideline(nextExam.guideline) && nextExam.guideline && (
-                        <div className="mt-2.5 flex flex-wrap items-start gap-2 rounded-lg border border-amber-200/70 bg-white/75 px-2.5 py-2 text-[11px] text-slate-700 dark:border-amber-900/40 dark:bg-slate-900/60 dark:text-slate-300">
+                        <div className="mt-2.5 flex flex-wrap items-start gap-2 rounded-lg border border-amber-200/70 bg-white/75 px-2.5 py-2 text-[11px] text-slate-700 dark:border-amber-900/40 dark:bg-[#111318]/60 dark:text-slate-300">
                           <span
                             className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${getExamNatureMeta(nextExam.guideline.natureType).badgeClass}`}
                           >
@@ -396,8 +417,8 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                         exam.isOngoing
                           ? "border-amber-300 bg-amber-50/50 ring-1 ring-amber-400 dark:border-amber-800 dark:bg-amber-950/40"
                           : exam.isPast
-                            ? "border-slate-100 bg-slate-50/50 opacity-60 dark:border-slate-800/80 dark:bg-slate-800/30"
-                            : "border-slate-100 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:bg-slate-800/50"
+                            ? "border-slate-100 bg-slate-50/50 opacity-60 dark:border-white/[0.08] dark:bg-[#161920]/30"
+                            : "border-slate-100 bg-white hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318]/80 dark:hover:bg-[#1B1F27]/50"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -409,12 +430,12 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
                             {exam.dayName}, {exam.dateStr}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-[#161920] dark:text-slate-300">
                           {formatExamDuration(exam.startTime, exam.endTime)}
                         </span>
                       </div>
 
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100/70 pt-1.5 text-[11px] dark:border-slate-800/70">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100/70 pt-1.5 text-[11px] dark:border-white/[0.08]">
                         <RoomLocationBadge room={exam.room} variant="amber" compact />
                         <span className="shrink-0 font-mono text-[10px] text-slate-500 dark:text-slate-400">
                           {exam.startTime} - {exam.endTime} WIB

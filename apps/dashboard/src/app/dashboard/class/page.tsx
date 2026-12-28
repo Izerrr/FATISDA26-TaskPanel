@@ -486,18 +486,18 @@ function ClassGroupsContent() {
     <DashboardFrame>
       <div className="mx-auto w-full max-w-[1400px] min-w-0 space-y-6 pb-10">
         {/* Top Header Card */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300">
                   <Users className="h-3.5 w-3.5" />
                   {getProdiShortLabel(response?.prodi)} · Kelas {response?.kelas || "-"} · Semester{" "}
                   {response?.semester || 1}
                 </span>
 
                 {!response?.isSuperManager && !response?.needsProfileSetup && (
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-[#161920]/70 dark:text-slate-300">
                     <Lock className="h-3 w-3 text-slate-400" />
                     Khusus Kelas Anda
                   </span>
@@ -544,9 +544,9 @@ function ClassGroupsContent() {
                     setConfigError(null);
                     setShowConfigModal(true);
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200 dark:hover:bg-slate-700"
                 >
-                  <Settings2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <Settings2 className="h-4 w-4 text-[#1D4ED8] dark:text-blue-400" />
                   <span>Atur Spreadsheet</span>
                 </button>
               )}
@@ -556,7 +556,7 @@ function ClassGroupsContent() {
                   href={currentTabSheetUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <ExternalLink className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Buka Google Sheets</span>
@@ -568,7 +568,7 @@ function ClassGroupsContent() {
                   type="button"
                   onClick={() => fetchGroups({ refresh: true })}
                   disabled={isRefreshing || isLoading}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 disabled:opacity-60"
                 >
                   <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
                   <span>{isRefreshing ? "Menyinkronkan..." : "Sinkronisasi Ulang"}</span>
@@ -579,7 +579,7 @@ function ClassGroupsContent() {
 
           {/* Super Manager Switcher (Admin / Owner / Ketua Angkatan only) */}
           {response?.isSuperManager && (
-            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 dark:border-white/[0.08]">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Mode Supervisi Admin/Ketang:
               </span>
@@ -592,7 +592,7 @@ function ClassGroupsContent() {
                   setSelectedProdi(nextProdi);
                   fetchGroups({ prodi: nextProdi, kelas: selectedKelas, semester: selectedSemester });
                 }}
-                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200"
               >
                 {PRODI_OPTIONS.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -609,7 +609,7 @@ function ClassGroupsContent() {
                   setSelectedKelas(nextKelas);
                   fetchGroups({ prodi: selectedProdi, kelas: nextKelas, semester: selectedSemester });
                 }}
-                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200"
               >
                 {KELAS_OPTIONS.map((k) => (
                   <option key={k} value={k}>
@@ -626,7 +626,7 @@ function ClassGroupsContent() {
                   setSelectedSemester(nextSem);
                   fetchGroups({ prodi: selectedProdi, kelas: selectedKelas, semester: nextSem });
                 }}
-                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200"
               >
                 {SEMESTER_OPTIONS.map((s) => (
                   <option key={s} value={s}>
@@ -642,7 +642,7 @@ function ClassGroupsContent() {
         <div
           role="tablist"
           aria-label="Navigasi Ruang Kelas"
-          className="flex items-center gap-2 border-b border-slate-200 pb-3 dark:border-slate-800 overflow-x-auto no-scrollbar"
+          className="flex items-center gap-2 border-b border-slate-200 pb-3 dark:border-white/[0.08] overflow-x-auto no-scrollbar"
         >
           {MAIN_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -656,8 +656,8 @@ function ClassGroupsContent() {
                 onClick={() => handleMainTabChange(tab.id)}
                 className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 ${
                   isSelected
-                    ? "bg-sky-600 text-white shadow-sm dark:bg-sky-600"
-                    : "border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "bg-[#1D4ED8] text-white shadow-sm dark:bg-sky-600"
+                    : "border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27]"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -680,16 +680,16 @@ function ClassGroupsContent() {
           <>
             {/* Loading State */}
         {isLoading && (
-          <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-white/[0.08] dark:bg-[#111318]">
             <div className="flex items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-300">
-              <RefreshCw className="h-4 w-4 animate-spin text-sky-600" />
+              <RefreshCw className="h-4 w-4 animate-spin text-[#1D4ED8]" />
               <span>Mengambil dan mem-parse daftar kelompok dari Google Spreadsheet kelas...</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-44 animate-pulse rounded-2xl border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50"
+                  className="h-44 animate-pulse rounded-2xl border border-slate-100 bg-slate-50 dark:border-white/[0.08] dark:bg-[#161920]/50"
                 />
               ))}
             </div>
@@ -734,7 +734,7 @@ function ClassGroupsContent() {
               </p>
               <Link
                 href="/dashboard/profile"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-700"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
               >
                 <span>Buka Pengaturan Profil</span>
               </Link>
@@ -744,9 +744,9 @@ function ClassGroupsContent() {
 
         {/* Unconfigured Class Spreadsheet State */}
         {!isLoading && !errorMsg && !response?.needsProfileSetup && response?.configured === false && (
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900 sm:p-10">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center dark:border-white/[0.08] dark:bg-[#111318] sm:p-10">
             <div className="mx-auto max-w-lg space-y-3">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-400">
                 <Users className="h-6 w-6" />
               </div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -768,7 +768,7 @@ function ClassGroupsContent() {
                   <button
                     type="button"
                     onClick={() => setShowConfigModal(true)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-700"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
                   >
                     <Settings2 className="h-4 w-4" />
                     <span>Hubungkan Google Spreadsheet Kelas</span>
@@ -786,17 +786,17 @@ function ClassGroupsContent() {
             <>
               {/* Personal Team Assignments Strip (Focal Point for Logged-in Student) */}
             {response.myAssignments && response.myAssignments.length > 0 && (
-              <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 dark:border-sky-900/60 dark:bg-sky-950/25">
+              <section className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
                       <UserCheck className="h-4 w-4" />
                     </div>
                     <div>
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-sky-900 dark:text-sky-200">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200">
                         Kelompok Saya ({response.userProfile?.username})
                       </h2>
-                      <p className="text-xs text-sky-700 dark:text-sky-300/90">
+                      <p className="text-xs text-[#1D4ED8] dark:text-blue-300/90">
                         Klik mata kuliah untuk langsung melompat ke kartu tim Anda:
                       </p>
                     </div>
@@ -814,8 +814,8 @@ function ClassGroupsContent() {
                           }}
                           className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 ${
                             isCurrent
-                              ? "border-sky-600 bg-sky-600 text-white shadow-sm"
-                              : "border-sky-200/80 bg-white text-slate-800 hover:border-sky-400 dark:border-sky-800 dark:bg-slate-900 dark:text-slate-100"
+                              ? "border-sky-600 bg-[#1D4ED8] text-white shadow-sm"
+                              : "border-blue-200/80 bg-white text-slate-800 hover:border-blue-400 dark:border-[#2563EB]/30 dark:bg-[#111318] dark:text-slate-100"
                           }`}
                         >
                           <span>{assign.tabName}:</span>
@@ -823,7 +823,7 @@ function ClassGroupsContent() {
                             className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
                               isCurrent
                                 ? "bg-white/20 text-white"
-                                : "bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200"
+                                : "bg-blue-100 text-sky-800 dark:bg-[#2563EB]/20 dark:text-blue-200"
                             }`}
                           >
                             {assign.teamName}
@@ -842,12 +842,12 @@ function ClassGroupsContent() {
             )}
 
             {/* Tabs Navigation & Search Bar */}
-            <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+            <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
               {/* Accessible Course Tab List */}
               <div
                 role="tablist"
                 aria-label="Daftar Mata Kuliah dan Direktori Kelas"
-                className="flex flex-wrap gap-2 border-b border-slate-100 pb-4 dark:border-slate-800"
+                className="flex flex-wrap gap-2 border-b border-slate-100 pb-4 dark:border-white/[0.08]"
               >
                 {groupTabs.map((tab) => {
                   const isSelected = activeTab?.gid === tab.gid;
@@ -865,8 +865,8 @@ function ClassGroupsContent() {
                       onClick={() => setActiveTabGid(tab.gid)}
                       className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 ${
                         isSelected
-                          ? "bg-sky-600 text-white shadow-sm dark:bg-sky-600 dark:text-white"
-                          : "bg-slate-100/80 text-slate-700 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                          ? "bg-[#1D4ED8] text-white shadow-sm dark:bg-sky-600 dark:text-white"
+                          : "bg-slate-100/80 text-slate-700 hover:bg-slate-200/70 dark:bg-[#161920] dark:text-slate-300 dark:hover:bg-slate-700"
                       }`}
                     >
                       <span>{tab.name}</span>
@@ -874,7 +874,7 @@ function ClassGroupsContent() {
                         className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
                           isSelected
                             ? "bg-white/20 text-white"
-                            : "bg-white text-slate-600 dark:bg-slate-900 dark:text-slate-400"
+                            : "bg-white text-slate-600 dark:bg-[#111318] dark:text-slate-400"
                         }`}
                       >
                         {badgeCount}
@@ -893,7 +893,7 @@ function ClassGroupsContent() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari nama mahasiswa, NIM, nomor tim, atau topik..."
-                    className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-white dark:focus-visible:bg-slate-800"
+                    className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920]/80 dark:text-white dark:focus-visible:bg-slate-800"
                   />
                   {searchQuery && (
                     <button
@@ -914,8 +914,8 @@ function ClassGroupsContent() {
                       onClick={() => setOnlyMyTeam((prev) => !prev)}
                       className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                         onlyMyTeam
-                          ? "border-sky-600 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-300"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          ? "border-sky-600 bg-blue-50 text-[#1D4ED8] dark:border-[#2563EB]/40 dark:bg-[#2563EB]/15 dark:text-blue-300"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300"
                       }`}
                     >
                       <UserCheck className="h-4 w-4" />
@@ -930,7 +930,7 @@ function ClassGroupsContent() {
                         href={safeSharedLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300"
                       >
                         <FolderOpen className="h-4 w-4" />
                         <span>Buka Folder Pengumpulan Drive</span>
@@ -945,7 +945,7 @@ function ClassGroupsContent() {
             {activeTab?.kind === "groups" && (
               <section aria-label={`Daftar Kelompok ${activeTab.name}`}>
                 {filteredTeams.length === 0 ? (
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+                  <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center dark:border-white/[0.08] dark:bg-[#111318]">
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                       Tidak ada kelompok yang cocok dengan pencarian &ldquo;{searchQuery}&rdquo;
                     </p>
@@ -959,7 +959,7 @@ function ClassGroupsContent() {
                           setSearchQuery("");
                           setOnlyMyTeam(false);
                         }}
-                        className="mt-3 inline-flex min-h-[38px] items-center rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                        className="mt-3 inline-flex min-h-[38px] items-center rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-[#161920] dark:text-slate-200"
                       >
                         Reset Filter
                       </button>
@@ -974,10 +974,10 @@ function ClassGroupsContent() {
                       return (
                         <article
                           key={team.id}
-                          className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition dark:bg-slate-900 sm:p-5 ${
+                          className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition dark:bg-[#111318] sm:p-5 ${
                             isMyTeam
-                              ? "border-sky-500 ring-2 ring-sky-500/20 dark:border-sky-500"
-                              : "border-slate-200/80 dark:border-slate-800"
+                              ? "border-sky-500 ring-2 ring-[#2563EB]/20 dark:border-[#2563EB]/40"
+                              : "border-slate-200/80 dark:border-white/[0.08]"
                           }`}
                         >
                           <div className="space-y-3.5">
@@ -990,32 +990,32 @@ function ClassGroupsContent() {
                                   </h3>
 
                                   {isMyTeam && (
-                                    <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                    <span className="rounded-md bg-[#1D4ED8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                                       Kelompok Anda
                                     </span>
                                   )}
 
                                   {team.category && (
-                                    <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                    <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300">
                                       {team.category}
                                     </span>
                                   )}
                                 </div>
 
                                 {team.topic && (
-                                  <p className="text-xs font-medium text-sky-700 dark:text-sky-300">
+                                  <p className="text-xs font-medium text-[#1D4ED8] dark:text-blue-300">
                                     Topik: <span className="font-semibold">{team.topic}</span>
                                   </p>
                                 )}
                               </div>
 
-                              <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300">
                                 {team.members.length}/{team.totalSlots} Anggota
                               </span>
                             </div>
 
                             {/* Members List */}
-                            <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800/80">
+                            <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-white/[0.08]">
                               {team.members.length > 0 ? (
                                 <ul className="space-y-2">
                                   {team.members.map((m, idx) => {
@@ -1031,7 +1031,7 @@ function ClassGroupsContent() {
                                         className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs ${
                                           isHighlightedMember
                                             ? "bg-amber-50 dark:bg-amber-950/40"
-                                            : "bg-slate-50/70 dark:bg-slate-800/40"
+                                            : "bg-slate-50/70 dark:bg-[#161920]/40"
                                         }`}
                                       >
                                         <div className="flex min-w-0 items-center gap-2.5">
@@ -1060,7 +1060,7 @@ function ClassGroupsContent() {
                                   })}
                                 </ul>
                               ) : (
-                                <div className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                                <div className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
                                   Belum ada nama anggota yang diisi pada kelompok ini ({team.totalSlots} kursi tersedia).
                                 </div>
                               )}
@@ -1074,13 +1074,13 @@ function ClassGroupsContent() {
                           </div>
 
                           {/* Card Footer Actions */}
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/80">
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-white/[0.08]">
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleCopyTeam(team, activeTab.name)}
                                 disabled={team.members.length === 0}
-                                className="inline-flex min-h-[40px] sm:min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-[40px] sm:min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-[#1B1F27]"
                               >
                                 {isCopied ? (
                                   <>
@@ -1131,7 +1131,7 @@ function ClassGroupsContent() {
                                   href={safeTeamLink}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
                                 >
                                   <FolderOpen className="h-3.5 w-3.5" />
                                   <span>Folder Drive</span>
@@ -1161,7 +1161,7 @@ function ClassGroupsContent() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama mahasiswa, NIM, atau jabatan PJ Matkul..."
-                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/[0.08] dark:bg-[#111318] dark:text-white"
                 />
                 {searchQuery && (
                   <button
@@ -1176,7 +1176,7 @@ function ClassGroupsContent() {
               </div>
 
               {!directoryTab && (
-                <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center dark:border-slate-800">
+                <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center dark:border-white/[0.08]">
                   <Users className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     Belum ada tab direktori khusus di spreadsheet kelas. Anda dapat melihat daftar mahasiswa pada tab Pembagian Kelompok.
@@ -1186,9 +1186,9 @@ function ClassGroupsContent() {
 
               {/* PJ Kelas & PJ Matkul Highlight Grid */}
                 {classOfficers.length > 0 && !searchQuery && (
-                  <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+                  <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
                     <div className="mb-3 flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                      <ShieldCheck className="h-4 w-4 text-[#1D4ED8] dark:text-blue-400" />
                       <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                         Daftar Pengurus & PJ Mata Kuliah Kelas {response.kelas}
                       </h2>
@@ -1198,7 +1198,7 @@ function ClassGroupsContent() {
                       {classOfficers.map((officer: ClassStudentDirectoryItem) => (
                         <div
                           key={`officer-${officer.nim}`}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-800/40"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 dark:border-white/[0.08] dark:bg-[#161920]/40"
                         >
                           <div className="min-w-0">
                             <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
@@ -1212,7 +1212,7 @@ function ClassGroupsContent() {
                             className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                               officer.isPjKelas
                                 ? "bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300"
-                                : "bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300"
+                                : "bg-blue-100 text-sky-800 dark:bg-[#2563EB]/15 dark:text-blue-300"
                             }`}
                           >
                             {officer.isPjKelas
@@ -1228,10 +1228,10 @@ function ClassGroupsContent() {
                 )}
 
                 {/* Full Class Directory Table */}
-                <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#111318]">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                      <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/[0.08] dark:bg-[#161920]/60 dark:text-slate-400">
                         <tr>
                           <th className="px-4 py-3.5 w-12">No</th>
                           <th className="px-4 py-3.5">Nama Mahasiswa</th>
@@ -1240,7 +1240,7 @@ function ClassGroupsContent() {
                           <th className="px-4 py-3.5">Kelompok Terdaftar</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08]">
                         {filteredDirectory.map((student) => {
                           const teams =
                             studentCrossTabMap.get(student.nim.trim().toLowerCase()) ??
@@ -1250,7 +1250,7 @@ function ClassGroupsContent() {
                           return (
                             <tr
                               key={student.nim || student.no}
-                              className="transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                              className="transition hover:bg-slate-50/80 dark:hover:bg-[#1B1F27]/40"
                             >
                               <td className="px-4 py-3 font-medium text-slate-400">
                                 {student.no}
@@ -1267,7 +1267,7 @@ function ClassGroupsContent() {
                                     className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                                       student.isPjKelas
                                         ? "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
-                                        : "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                                        : "bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300"
                                     }`}
                                   >
                                     {student.status}
@@ -1282,7 +1282,7 @@ function ClassGroupsContent() {
                                     teams.map((t) => (
                                       <span
                                         key={`${student.nim}-${t.tabName}`}
-                                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300"
                                       >
                                         <span className="font-medium text-slate-500 dark:text-slate-400">
                                           {t.tabName}:
@@ -1318,8 +1318,8 @@ function ClassGroupsContent() {
           aria-labelledby="modal-config-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-white/[0.08] dark:bg-[#111318]">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-white/[0.08]">
               <div>
                 <h2
                   id="modal-config-title"
@@ -1336,7 +1336,7 @@ function ClassGroupsContent() {
                 type="button"
                 aria-label="Tutup modal"
                 onClick={() => setShowConfigModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1357,7 +1357,7 @@ function ClassGroupsContent() {
                   value={sheetUrlInput}
                   onChange={(e) => setSheetUrlInput(e.target.value)}
                   placeholder="https://docs.google.com/spreadsheets/d/.../edit"
-                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 focus-visible:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 focus-visible:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-white"
                 />
                 <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                   Cukup masukkan 1 tautan spreadsheet kelas. Sistem otomatis mendeteksi seluruh tab mata kuliah yang ada di dalamnya.
@@ -1377,7 +1377,7 @@ function ClassGroupsContent() {
                   value={sheetLabelInput}
                   onChange={(e) => setSheetLabelInput(e.target.value)}
                   placeholder="Contoh: Class B Infor'26 - Teams"
-                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 focus-visible:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 focus-visible:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-white"
                 />
               </div>
 
@@ -1391,14 +1391,14 @@ function ClassGroupsContent() {
                 <button
                   type="button"
                   onClick={() => setShowConfigModal(false)}
-                  className="min-h-[40px] rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="min-h-[40px] rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-[#1B1F27]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingConfig}
-                  className="min-h-[40px] rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+                  className="min-h-[40px] rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
                 >
                   {isSavingConfig ? "Menyimpan..." : "Simpan & Sinkronkan"}
                 </button>
@@ -1409,18 +1409,18 @@ function ClassGroupsContent() {
       )}
 
       {createdTaskNotice && (
-        <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex items-center gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex items-center gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-[#111318] px-4 py-3 shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-200">
           <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <div className="text-xs">
             <p className="font-bold text-slate-900 dark:text-slate-100">{createdTaskNotice}</p>
-            <Link href="/dashboard/tasks" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+            <Link href="/dashboard/tasks" className="font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline">
               Buka Papan Tugas →
             </Link>
           </div>
           <button
             type="button"
             onClick={() => setCreatedTaskNotice(null)}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
             aria-label="Tutup notifikasi"
           >
             <X className="h-3.5 w-3.5" />
@@ -1450,7 +1450,7 @@ function ClassGroupsContent() {
 }
 export default function ClassGroupsPage() {
   return (
-    <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-2xl bg-white/50 dark:bg-slate-900/50" />}>
+    <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-2xl bg-white/50 dark:bg-[#111318]/50" />}>
       <ClassGroupsContent />
     </Suspense>
   );

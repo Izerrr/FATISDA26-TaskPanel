@@ -110,13 +110,13 @@ export default function ProfilePage() {
     <DashboardFrame>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header / Identity Banner */}
-        <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-sm">
+        <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 md:p-8 shadow-sm">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
             {user?.avatar ? (
               <img
                 src={user.avatar}
                 alt={user.username}
-                className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-4 ring-liquid-accent/15 dark:ring-sky-500/20 shadow-sm"
+                className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-4 ring-liquid-accent/15 dark:ring-[#2563EB]/30 shadow-sm"
               />
             ) : (
               <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-2xl font-bold text-white shadow-sm">
@@ -130,16 +130,26 @@ export default function ProfilePage() {
                   {user?.name || user?.username || "Mahasiswa FATISDA"}
                 </h1>
                 {user?.username && (
-                  <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
+                  <span className="rounded-lg bg-slate-100 dark:bg-[#161920] px-2 py-0.5 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
                     @{user.username.replace(/^@+/, "")}
                   </span>
                 )}
                 {roles.map((r) => (
                   <span
                     key={String(r)}
-                    className="rounded-full bg-liquid-accent/10 px-2.5 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300"
+                    className="rounded-full bg-liquid-accent/10 px-2.5 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300"
                   >
-                    {r === "ADMIN" ? "Administrator" : r === "PJ_KELAS" ? "PJ Kelas" : r === "PJ_MATKUL" ? "PJ Matkul" : "Mahasiswa"}
+                    {r === "OWNER"
+                      ? "Owner"
+                      : r === "ADMIN"
+                        ? "Administrator"
+                        : r === "KETUA_ANGKATAN"
+                          ? "Ketua Angkatan"
+                          : r === "PJ_KELAS"
+                            ? "PJ Kelas"
+                            : r === "PJ_MATKUL"
+                              ? "PJ Matkul"
+                              : "Mahasiswa"}
                   </span>
                 ))}
               </div>
@@ -161,7 +171,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setClassModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161920]/80 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   <span>Ubah Prodi / Kelas</span>
@@ -170,7 +180,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setLinkingModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/40 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-[#2563EB]/25 bg-blue-50 dark:bg-[#2563EB]/15 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-[#2563EB]/25 transition"
                 >
                   <Link2 className="h-3.5 w-3.5" />
                   <span>Penyambungan Akun</span>
@@ -182,45 +192,45 @@ export default function ProfilePage() {
 
         {/* Quick Stats Grid */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-slate-400">Total Tugas</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">{totalTasks}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">Dalam Proses</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-300">{inProgressTasks}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Tugas Selesai</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-300">{doneTasks}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-3.5 sm:p-4 shadow-sm">
             <span className="text-[11px] font-medium text-violet-600 dark:text-violet-400">Tugas Personal</span>
             <p className="mt-1 text-xl sm:text-2xl font-bold text-violet-700 dark:text-violet-300">{personalTasks}</p>
           </div>
         </section>
 
         {/* Academic Details Card */}
-        <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <GraduationCap className="h-5 w-5 text-liquid-accent dark:text-sky-400" />
+        <section className="rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-sm space-y-5">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
+            <GraduationCap className="h-5 w-5 text-liquid-accent dark:text-blue-400" />
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Informasi Akademik</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4">
+            <div className="rounded-2xl bg-slate-50/70 dark:bg-[#161920]/40 border border-slate-100 dark:border-white/[0.08] p-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Program Studi</span>
               <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">{getProdiTitle(user?.prodi)}</p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4">
+            <div className="rounded-2xl bg-slate-50/70 dark:bg-[#161920]/40 border border-slate-100 dark:border-white/[0.08] p-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kelas</span>
               <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
                 {user?.kelas ? `Kelas ${user.kelas}` : "Belum ditentukan"}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4">
+            <div className="rounded-2xl bg-slate-50/70 dark:bg-[#161920]/40 border border-slate-100 dark:border-white/[0.08] p-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Username Discord</span>
               <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200 font-mono truncate">
                 {user?.discordUsername
@@ -231,14 +241,14 @@ export default function ProfilePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4">
+            <div className="rounded-2xl bg-slate-50/70 dark:bg-[#161920]/40 border border-slate-100 dark:border-white/[0.08] p-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nomor Induk Mahasiswa (NIM)</span>
               <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200 font-mono">
                 {user?.nim || "- (Isi di Edit Profil / Tautkan UNS)"}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4 sm:col-span-2">
+            <div className="rounded-2xl bg-slate-50/70 dark:bg-[#161920]/40 border border-slate-100 dark:border-white/[0.08] p-4 sm:col-span-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Email Student UNS</span>
               <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
                 {user?.email || "- (Tautkan Akun Google UNS)"}
@@ -270,8 +280,8 @@ export default function ProfilePage() {
                     disabled={savingSemester}
                     className={`flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 text-xs font-bold transition-all ${
                       isActive
-                        ? "bg-liquid-accent text-white shadow-sm ring-2 ring-liquid-accent/30 dark:ring-sky-500/30 scale-[1.02]"
-                        : "bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "bg-liquid-accent text-white shadow-sm ring-2 ring-liquid-accent/30 dark:ring-[#2563EB]/30 scale-[1.02]"
+                        : "bg-slate-50 dark:bg-[#161920]/60 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                     }`}
                   >
                     <span className="text-[10px] opacity-75 font-normal">Sem</span>
@@ -286,7 +296,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Interactive Agama Selector */}
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="pt-4 border-t border-slate-100 dark:border-white/[0.08]">
             <div className="flex items-center justify-between mb-2.5">
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -313,8 +323,8 @@ export default function ProfilePage() {
                     onClick={() => handleAgamaChange(opt.value)}
                     className={`flex items-center justify-center rounded-2xl py-2 px-2 text-xs font-bold transition-all ${
                       isActive
-                        ? "bg-liquid-accent text-white shadow-sm ring-2 ring-liquid-accent/30 dark:ring-sky-500/30 scale-[1.02]"
-                        : "bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "bg-liquid-accent text-white shadow-sm ring-2 ring-liquid-accent/30 dark:ring-[#2563EB]/30 scale-[1.02]"
+                        : "bg-slate-50 dark:bg-[#161920]/60 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -326,16 +336,16 @@ export default function ProfilePage() {
         </section>
 
         {/* Connected Accounts Card */}
-        <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <section className="rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.08]">
             <div className="flex items-center gap-2.5">
-              <Link2 className="h-5 w-5 text-liquid-accent dark:text-sky-400" />
+              <Link2 className="h-5 w-5 text-liquid-accent dark:text-blue-400" />
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Status Sambungan Akun</h2>
             </div>
             <button
               type="button"
               onClick={() => setLinkingModalOpen(true)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="rounded-xl border border-slate-200 dark:border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition"
             >
               Kelola Tautan
             </button>
@@ -343,7 +353,7 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Discord */}
-            <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40">
               <div className="flex items-center gap-3">
                 <div className="h-9 w-9 flex items-center justify-center rounded-xl bg-[#5865F2] text-white">
                   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
@@ -369,7 +379,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Google UNS */}
-            <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40">
               <div className="flex items-center gap-3">
                 <div className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm">
                   <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0">
@@ -402,10 +412,10 @@ export default function ProfilePage() {
         <PushAndCalendarSettings />
 
         {/* Ketentuan Layanan & Kebijakan Privasi */}
-        <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/70 dark:bg-[#111318]/70 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <FileText className="h-4 w-4 text-liquid-accent dark:text-sky-400" />
+              <FileText className="h-4 w-4 text-liquid-accent dark:text-blue-400" />
               Ketentuan &amp; Kebijakan Privasi
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -415,14 +425,14 @@ export default function ProfilePage() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/terms"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
             >
               <span>Syarat &amp; Ketentuan</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />
             </Link>
             <Link
               href="/privacy"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition"
             >
               <span>Kebijakan Privasi</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />

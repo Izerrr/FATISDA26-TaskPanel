@@ -57,13 +57,13 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
       }}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-lg rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300">
               <Link2 className="h-5 w-5" />
             </div>
             <div>
@@ -80,7 +80,7 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
             type="button"
             onClick={onClose}
             disabled={loadingProvider !== null}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:text-slate-300 disabled:opacity-50"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:text-slate-300 disabled:opacity-50"
             aria-label="Tutup modal"
           >
             <X className="h-5 w-5" />
@@ -90,7 +90,7 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
         {/* Status Card List */}
         <div className="mt-5 space-y-3.5">
           {/* 1. Discord Card */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/60 dark:bg-[#161920]/40 p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5865F2] text-white shrink-0">
                 <DiscordIcon />
@@ -131,7 +131,7 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
           </div>
 
           {/* 2. Google Student Card */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/60 dark:bg-[#161920]/40 p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm shrink-0">
                 <GoogleIcon />
@@ -161,7 +161,7 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
                 type="button"
                 onClick={() => handleLink("google")}
                 disabled={loadingProvider !== null}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 disabled:opacity-60 shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 disabled:opacity-60 shrink-0"
               >
                 <span>{loadingProvider === "google" ? "Memproses..." : "Tautkan Google UNS"}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -171,9 +171,9 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
         </div>
 
         {/* Info Banner */}
-        <div className="mt-5 flex items-start gap-2 rounded-2xl border border-sky-100 dark:border-sky-950 bg-sky-50/70 dark:bg-sky-950/30 p-3 text-left">
-          <AlertCircle className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400 mt-0.5" />
-          <p className="text-[11px] text-sky-700 dark:text-sky-300 leading-relaxed">
+        <div className="mt-5 flex items-start gap-2 rounded-2xl border border-blue-100 dark:border-sky-950 bg-blue-50/70 dark:bg-[#2563EB]/15 p-3 text-left">
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-blue-400 mt-0.5" />
+          <p className="text-[11px] text-[#1D4ED8] dark:text-blue-300 leading-relaxed">
             Setelah ditautkan, kamu dapat login dengan akun Google ataupun Discord. Seluruh catatan, tugas personal,
             jadwal, dan peran kamu akan otomatis termuat sama persis di kedua metode login.
           </p>
@@ -185,7 +185,7 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
             type="button"
             onClick={onClose}
             disabled={loadingProvider !== null}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 dark:border-white/10 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1F27] disabled:opacity-50"
           >
             Tutup
           </button>

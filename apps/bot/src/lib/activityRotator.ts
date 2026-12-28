@@ -24,7 +24,7 @@ export const ACTIVITIES: ActivityItem[] = [
     type: ActivityType.Listening,
   },
   {
-    name: "TaskPanel v4.0 Web App",
+    name: "TaskPanel v4.2 Web App",
     type: ActivityType.Playing,
   },
   {
