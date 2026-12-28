@@ -211,43 +211,27 @@ html.theme-transitioning *::after {
   will-change: transform;
 }
 
-/* Low-RAM fluid vector ribbon animation inspired by ftsduaenam.web.id (pure CSS, zero JS timers) */
-@keyframes greetingRibbonDraw {
-  0% {
-    stroke-dashoffset: 1;
-    opacity: 0;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-
-@keyframes greetingRibbonDrift {
+/* Whisper-subtle fluid ambient aurora for greeting card (pure CSS, zero JS timers) */
+@keyframes greetingAuroraDrift {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
   }
   50% {
-    transform: translate3d(-14px, 5px, 0) scale(1.03);
+    transform: translate3d(-36px, 8px, 0) scale(1.06);
+    opacity: 0.85;
   }
 }
 
-.greeting-ribbon-group {
-  animation: greetingRibbonDrift 16s ease-in-out infinite;
-}
-
-.greeting-ribbon-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: greetingRibbonDraw 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.greeting-aurora {
+  animation: greetingAuroraDrift 20s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-ambient-slow,
   .animate-ambient-reverse,
-  .greeting-ribbon-group,
-  .greeting-ribbon-draw {
+  .greeting-aurora {
     animation: none !important;
   }
 
