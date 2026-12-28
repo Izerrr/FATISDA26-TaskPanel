@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { useGuild } from "@/components/providers/GuildProvider";
@@ -54,6 +54,15 @@ export function DashboardShell() {
   const [linkingModalOpen, setLinkingModalOpen] = useState(false);
   const [agamaPref] = useAgamaPreference();
   const { triggerSync } = useSessionManager();
+  const greetingCardRef = useRef<HTMLDivElement>(null);
+
+  function handleGreetingPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const el = greetingCardRef.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+    el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+  }
 
   const visibleTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -68,15 +77,57 @@ export function DashboardShell() {
   return (
     <DashboardFrame onNewTask={() => setCreateOpen(true)}>
       <section>
-        <div className="relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
-          <div className="bg-dot-matrix-subtle pointer-events-none absolute inset-0 opacity-40 dark:opacity-25" />
-          <div
-            aria-hidden="true"
-            className="greeting-aurora pointer-events-none absolute -top-20 -right-16 h-56 w-80 rounded-full"
-            style={{
-              background: "radial-gradient(closest-side, rgba(37, 99, 235, 0.14), transparent 100%)",
-            }}
-          />
+        <div
+          ref={greetingCardRef}
+          onPointerMove={handleGreetingPointerMove}
+          className="greeting-card relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5"
+        >
+          {/* Option 4 Ambient: Cobalt Silk Wave + 6 Bokeh Dust + Zero-Rerender Pointer Spotlight */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="greeting-silk-a absolute inset-0 h-full w-full">
+              <defs>
+                <linearGradient id="gr-silk-1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0" />
+                  <stop offset="48%" stopColor="#2563EB" stopOpacity="0.16" />
+                  <stop offset="80%" stopColor="#60A5FA" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M 260 180 C 480 128, 720 156, 930 78 C 1040 38, 1130 56, 1260 22 L 1260 180 Z" fill="url(#gr-silk-1)" />
+            </svg>
+            <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="greeting-silk-b absolute inset-0 h-full w-full">
+              <defs>
+                <linearGradient id="gr-silk-2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="15%" stopColor="#1D4ED8" stopOpacity="0" />
+                  <stop offset="62%" stopColor="#3B82F6" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.18" />
+                </linearGradient>
+                <linearGradient id="gr-silk-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="12%" stopColor="#60A5FA" stopOpacity="0" />
+                  <stop offset="62%" stopColor="#60A5FA" stopOpacity="0.34" />
+                  <stop offset="92%" stopColor="#BFDBFE" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M 380 180 C 620 150, 820 105, 1020 118 C 1120 124, 1180 86, 1260 72 L 1260 180 Z" fill="url(#gr-silk-2)" />
+              <path d="M 280 176 C 500 126, 730 154, 940 78 C 1050 38, 1140 56, 1260 24" fill="none" stroke="url(#gr-silk-rim)" strokeWidth="1.4" />
+            </svg>
+
+            {/* Minimal bokeh orbs */}
+            <div className="greeting-bokeh absolute -top-4 right-24 h-16 w-16 rounded-full bg-[#2563EB]/[0.09] dark:bg-[#3B82F6]/[0.14]" />
+            <div className="greeting-bokeh absolute bottom-1 right-6 h-12 w-12 rounded-full bg-[#1D4ED8]/[0.07] dark:bg-[#93C5FD]/[0.09]" style={{ animationDelay: "-3s" }} />
+
+            {/* 6 subtle floating dust particles on right side */}
+            <span className="greeting-dust absolute left-[72%] top-[62%] h-[3px] w-[3px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" />
+            <span className="greeting-dust absolute left-[80%] top-[38%] h-[2.5px] w-[2.5px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-1.4s" }} />
+            <span className="greeting-dust absolute left-[88%] top-[70%] h-[3px] w-[3px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-2.8s" }} />
+            <span className="greeting-dust absolute left-[64%] top-[48%] h-[2px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-0.9s" }} />
+            <span className="greeting-dust absolute left-[93%] top-[52%] h-[2.5px] w-[2.5px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-4.1s" }} />
+            <span className="greeting-dust absolute left-[76%] top-[78%] h-[2px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#93C5FD]" style={{ animationDelay: "-2.1s" }} />
+
+            {/* Interactive desktop pointer spotlight (zero React re-renders) */}
+            <div className="greeting-spotlight pointer-events-none absolute inset-0" />
+          </div>
           <div className="relative z-10">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>

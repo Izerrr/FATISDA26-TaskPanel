@@ -211,28 +211,105 @@ html.theme-transitioning *::after {
   will-change: transform;
 }
 
-/* Whisper-subtle fluid ambient aurora for greeting card (pure CSS, zero JS timers) */
-@keyframes greetingAuroraDrift {
+/* Option 4: Hybrid Silk Wave + Bokeh Dust + Pointer Spotlight (pure CSS, zero JS timers, low RAM) */
+@keyframes greetingSilkDriftA {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scaleX(1);
   }
   50% {
-    transform: translate3d(-36px, 8px, 0) scale(1.06);
-    opacity: 0.85;
+    transform: translate3d(-26px, -5px, 0) scaleX(1.05);
   }
 }
 
-.greeting-aurora {
-  animation: greetingAuroraDrift 20s ease-in-out infinite;
+@keyframes greetingSilkDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(22px, 6px, 0) scaleX(1.04);
+  }
+}
+
+@keyframes greetingBokehFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(10px, -12px, 0) scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes greetingDustRise {
+  0% {
+    transform: translate3d(0, 10px, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(8px, -24px, 0);
+    opacity: 0;
+  }
+}
+
+.greeting-silk-a {
+  animation: greetingSilkDriftA 14s ease-in-out infinite;
+}
+
+.greeting-silk-b {
+  animation: greetingSilkDriftB 18s ease-in-out infinite;
+}
+
+.greeting-bokeh {
+  animation: greetingBokehFloat 12s ease-in-out infinite;
+}
+
+.greeting-dust {
+  animation: greetingDustRise 8s ease-in-out infinite;
+}
+
+.greeting-spotlight {
+  background: radial-gradient(
+    260px circle at var(--mx, 80%) var(--my, 50%),
+    rgba(37, 99, 235, 0.14),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+html.dark .greeting-spotlight {
+  background: radial-gradient(
+    280px circle at var(--mx, 80%) var(--my, 50%),
+    rgba(59, 130, 246, 0.22),
+    transparent 68%
+  );
+}
+
+.greeting-card:hover .greeting-spotlight {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-ambient-slow,
   .animate-ambient-reverse,
-  .greeting-aurora {
+  .greeting-silk-a,
+  .greeting-silk-b,
+  .greeting-bokeh,
+  .greeting-dust {
     animation: none !important;
+  }
+  .greeting-spotlight {
+    display: none;
   }
 
   .accordion-grid,
