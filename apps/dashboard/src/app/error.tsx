@@ -16,7 +16,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-liquid-bg dark:bg-[#0A0B0E] px-4 text-slate-800 dark:text-slate-200">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-liquid-bg dark:bg-[#0A0B0E] px-4 text-slate-800 dark:text-slate-200">
       <div className="w-full max-w-md text-center py-12">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 shadow-sm mb-6 text-amber-600 dark:text-amber-400">
           <AlertTriangle className="h-7 w-7" />

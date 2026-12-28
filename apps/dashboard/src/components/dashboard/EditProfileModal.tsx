@@ -95,7 +95,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300">
               <UserRound className="h-5 w-5" />
             </div>
             <div>
@@ -192,7 +192,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                     onClick={() => setUsername(emailHandleCandidate)}
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-semibold transition ${
                       username === emailHandleCandidate
-                        ? "bg-sky-600 text-white shadow-sm"
+                        ? "bg-[#1D4ED8] text-white shadow-sm"
                         : "bg-slate-100 dark:bg-[#161920] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }`}
                   >
@@ -257,14 +257,14 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                   onClick={() => setAvatarSource("google")}
                   className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                     avatarSource === "google"
-                      ? "border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 ring-2 ring-sky-500/20"
+                      ? "border-sky-500 bg-blue-50/70 dark:bg-[#2563EB]/15 ring-2 ring-[#2563EB]/20"
                       : "border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/40 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                   }`}
                 >
                   {user.googleAvatar ? (
                     <img src={user.googleAvatar} alt="Google Avatar" className="h-9 w-9 rounded-xl object-cover shrink-0" />
                   ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1D4ED8] text-white shrink-0">
                       <ImageIcon className="h-4 w-4" />
                     </div>
                   )}
@@ -272,7 +272,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Foto Google</p>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Akun Student UNS</p>
                   </div>
-                  {avatarSource === "google" && <Check className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />}
+                  {avatarSource === "google" && <Check className="h-4 w-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />}
                 </button>
               </div>
             </div>

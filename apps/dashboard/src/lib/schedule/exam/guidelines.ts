@@ -30,7 +30,7 @@ export const EXAM_NATURE_OPTIONS: readonly ExamNatureOption[] = [
     label: "💻 Ujian Online",
     shortLabel: "Online",
     badgeClass:
-      "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-300",
+      "border-blue-200 bg-blue-50 text-[#1D4ED8] dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300",
     defaultFormatText: "ONLINE",
   },
   {

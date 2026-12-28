@@ -3,13 +3,13 @@ import { Compass, LayoutDashboard, Calendar } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-liquid-bg dark:bg-[#0A0B0E] px-4 text-slate-800 dark:text-slate-200">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-liquid-bg dark:bg-[#0A0B0E] px-4 text-slate-800 dark:text-slate-200">
       <div className="w-full max-w-md text-center py-12">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white dark:bg-[#111318] border border-liquid-border dark:border-white/[0.08] shadow-sm mb-6 text-slate-700 dark:text-slate-300">
-          <Compass className="h-7 w-7 text-sky-600 dark:text-sky-400" />
+          <Compass className="h-7 w-7 text-[#1D4ED8] dark:text-blue-400" />
         </div>
 
-        <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
           Galat 404
         </span>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">

@@ -111,7 +111,7 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                       onClick={() => setCategory(item.id)}
                       className={`flex items-center gap-2 rounded-xl border p-2 text-xs font-semibold transition text-left ${
                         isSelected
-                          ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-300 shadow-sm"
+                          ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:border-[#2563EB]/40 dark:bg-[#2563EB]/15 dark:text-blue-300 shadow-sm"
                           : "border-slate-200 dark:border-white/[0.08] bg-slate-50/60 dark:bg-[#161920]/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                       }`}
                     >

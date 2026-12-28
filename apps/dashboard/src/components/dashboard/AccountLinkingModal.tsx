@@ -63,7 +63,7 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300">
               <Link2 className="h-5 w-5" />
             </div>
             <div>
@@ -171,9 +171,9 @@ export function AccountLinkingModal({ open, user, onClose }: AccountLinkingModal
         </div>
 
         {/* Info Banner */}
-        <div className="mt-5 flex items-start gap-2 rounded-2xl border border-sky-100 dark:border-sky-950 bg-sky-50/70 dark:bg-sky-950/30 p-3 text-left">
-          <AlertCircle className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400 mt-0.5" />
-          <p className="text-[11px] text-sky-700 dark:text-sky-300 leading-relaxed">
+        <div className="mt-5 flex items-start gap-2 rounded-2xl border border-blue-100 dark:border-sky-950 bg-blue-50/70 dark:bg-[#2563EB]/15 p-3 text-left">
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-blue-400 mt-0.5" />
+          <p className="text-[11px] text-[#1D4ED8] dark:text-blue-300 leading-relaxed">
             Setelah ditautkan, kamu dapat login dengan akun Google ataupun Discord. Seluruh catatan, tugas personal,
             jadwal, dan peran kamu akan otomatis termuat sama persis di kedua metode login.
           </p>

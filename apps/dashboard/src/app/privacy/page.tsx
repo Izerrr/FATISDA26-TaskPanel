@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-liquid-bg dark:bg-[#0A0B0E] text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-[100dvh] bg-liquid-bg dark:bg-[#0A0B0E] text-slate-800 dark:text-slate-200 transition-colors">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-liquid-border dark:border-white/[0.08] bg-white/80 dark:bg-[#111318]/80 backdrop-blur-md px-4 sm:px-8 py-3.5">
         <div className="mx-auto flex max-w-4xl items-center justify-between">

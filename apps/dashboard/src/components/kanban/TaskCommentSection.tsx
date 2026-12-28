@@ -58,7 +58,7 @@ export function TaskCommentSection({ taskId }: { taskId: string }) {
                     className="rounded-xl w-7 h-7 object-cover shrink-0 mt-0.5 ring-1 ring-slate-200 dark:ring-slate-700"
                   />
                 ) : (
-                  <div className="w-7 h-7 rounded-xl bg-liquid-accent/15 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-xl bg-liquid-accent/15 text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                 )}

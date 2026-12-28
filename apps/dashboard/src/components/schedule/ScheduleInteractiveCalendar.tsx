@@ -314,7 +314,7 @@ export function ScheduleInteractiveCalendar({
           <button
             type="button"
             onClick={handleJumpToday}
-            className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#161920] border border-slate-200 dark:border-white/10 px-2 py-1 text-[10px] font-bold text-liquid-accent dark:text-sky-400 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+            className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#161920] border border-slate-200 dark:border-white/10 px-2 py-1 text-[10px] font-bold text-liquid-accent dark:text-blue-400 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition"
           >
             <RotateCcw className="h-2.5 w-2.5" />
             <span>Hari Ini</span>

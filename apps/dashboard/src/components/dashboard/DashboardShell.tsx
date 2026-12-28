@@ -147,20 +147,20 @@ export function DashboardShell() {
         )}
 
         {isGoogle && (!user?.prodi || !user?.kelas) && (
-          <div className="mt-4 rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/80 dark:bg-sky-950/40 p-4 animate-in fade-in duration-200">
+          <div className="mt-4 rounded-2xl border border-blue-200 dark:border-[#2563EB]/25 bg-blue-50/80 dark:bg-[#2563EB]/15 p-4 animate-in fade-in duration-200">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-sky-900 dark:text-sky-200">
+                <p className="text-xs font-bold text-blue-900 dark:text-blue-200">
                   Lengkapi Kelas &amp; Program Studi
                 </p>
-                <p className="text-[11px] text-sky-700 dark:text-sky-300 leading-relaxed">
+                <p className="text-[11px] text-[#1D4ED8] dark:text-blue-300 leading-relaxed">
                   Kamu masuk dengan Akun Google UNS. Pilih prodi dan kelas kamu agar jadwal kuliah dan daftar tugas kelas dapat ditampilkan dengan benar.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setClassModalOpen(true)}
-                className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-700 active:scale-95 shrink-0"
+                className="inline-flex items-center justify-center rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1E40AF] active:scale-95 shrink-0"
               >
                 Pilih Kelas
               </button>

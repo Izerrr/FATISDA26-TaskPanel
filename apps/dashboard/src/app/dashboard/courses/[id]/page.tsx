@@ -45,7 +45,7 @@ export default function CourseDetailPage() {
     return (
       <DashboardFrame>
         <div className="space-y-4">
-          <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-sky-400">
+          <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-blue-400">
             <ArrowLeft className="h-4 w-4" />
             Kembali ke Mata Kuliah
           </Link>
@@ -63,7 +63,7 @@ export default function CourseDetailPage() {
     return (
       <DashboardFrame>
         <div className="space-y-4">
-          <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-sky-400">
+          <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-blue-400">
             <ArrowLeft className="h-4 w-4" />
             Kembali ke Mata Kuliah
           </Link>
@@ -85,7 +85,7 @@ export default function CourseDetailPage() {
     <DashboardFrame>
       <div className="space-y-6">
         {/* Back */}
-        <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-sky-400">
+        <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-blue-400">
           <ArrowLeft className="h-4 w-4" />
           Semua Mata Kuliah
         </Link>
@@ -94,7 +94,7 @@ export default function CourseDetailPage() {
         <section className="rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-glass">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-950/50 dark:text-sky-400">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 text-liquid-accent dark:bg-[#2563EB]/15 dark:text-blue-400">
                 <BookOpen className="h-6 w-6" />
               </div>
 
@@ -132,14 +132,14 @@ export default function CourseDetailPage() {
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
               href={`/dashboard/tasks?courseId=${course.id}`}
-              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-sky-500/30 hover:shadow-md"
+              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-[#2563EB]/50 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-950/50 dark:text-sky-400 transition group-hover:bg-liquid-accent group-hover:text-white dark:group-hover:bg-sky-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-[#2563EB]/15 dark:text-blue-400 transition group-hover:bg-liquid-accent group-hover:text-white dark:group-hover:bg-sky-600">
                   <ClipboardList className="h-5 w-5" />
                 </div>
 
-                <span className="text-xs font-semibold text-liquid-accent dark:text-sky-400">Buka →</span>
+                <span className="text-xs font-semibold text-liquid-accent dark:text-blue-400">Buka →</span>
               </div>
 
               <h2 className="mt-5 text-sm font-bold text-liquid-text dark:text-slate-100">Tugas Mata Kuliah</h2>
@@ -148,7 +148,7 @@ export default function CourseDetailPage() {
 
             <Link
               href={`/dashboard/schedule?courseId=${course.id}`}
-              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-sky-500/30 hover:shadow-md"
+              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-[#2563EB]/50 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-[#2563EB]/15 dark:text-blue-400 transition group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-600">

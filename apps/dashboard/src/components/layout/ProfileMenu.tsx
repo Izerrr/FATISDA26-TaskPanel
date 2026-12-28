@@ -83,7 +83,7 @@ export function ProfileMenu() {
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-liquid-accent dark:group-hover:text-sky-400 transition-colors">
+                  <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-liquid-accent dark:group-hover:text-blue-400 transition-colors">
                     {displayName}
                   </p>
                   <p className="truncate text-[11px] font-mono text-slate-400">
@@ -99,7 +99,7 @@ export function ProfileMenu() {
                   {roles.slice(0, 2).map((r) => (
                     <span
                       key={String(r)}
-                      className="rounded-md bg-liquid-accent/10 px-1.5 py-0.5 text-[9px] font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300"
+                      className="rounded-md bg-liquid-accent/10 px-1.5 py-0.5 text-[9px] font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300"
                     >
                       {r === "OWNER" ? "Owner" : r === "ADMIN" ? "Admin" : r === "KETUA_ANGKATAN" ? "Ketua Angkatan" : r === "PJ_KELAS" ? "PJ Kelas" : r === "PJ_MATKUL" ? "PJ Matkul" : "Mahasiswa"}
                     </span>
@@ -116,7 +116,7 @@ export function ProfileMenu() {
                 className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition"
               >
                 <div className="flex items-center gap-2">
-                  <UserRound className="h-3.5 w-3.5 text-liquid-accent dark:text-sky-400" />
+                  <UserRound className="h-3.5 w-3.5 text-liquid-accent dark:text-blue-400" />
                   <span>Lihat Profil Saya</span>
                 </div>
                 <span className="text-[10px] text-slate-400">Buka →</span>

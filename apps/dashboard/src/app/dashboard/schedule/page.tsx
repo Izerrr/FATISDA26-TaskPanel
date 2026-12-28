@@ -128,7 +128,7 @@ export default function SchedulePage() {
         {/* Navigation Bar between Personal, Grand, Exam, and AI */}
         <div className="flex w-full max-w-full min-w-0 flex-col gap-3 border-b border-liquid-border pb-4 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
           <div className="no-scrollbar flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 sm:w-auto">
-            <div className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-liquid-accent/10 px-3.5 py-2.5 text-xs font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300 sm:py-2">
+            <div className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-liquid-accent/10 px-3.5 py-2.5 text-xs font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300 sm:py-2">
               <CalendarDays className="h-4 w-4 shrink-0" />
               <span>
                 Jadwal Saya<span className="hidden sm:inline"> (Personal)</span>
@@ -137,7 +137,7 @@ export default function SchedulePage() {
 
             <Link
               href="/dashboard/schedule/grand"
-              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-sky-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
+              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
             >
               <Table className="h-3.5 w-3.5 shrink-0 text-sky-500" />
               <span>
@@ -166,7 +166,7 @@ export default function SchedulePage() {
             className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold shadow-sm transition sm:w-auto sm:py-2 ${
               showAiMatcher
                 ? "bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-sky-500/20"
-                : "border border-sky-300/80 bg-sky-50/80 text-sky-700 hover:bg-sky-100/80 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/50"
+                : "border border-blue-300/80 bg-blue-50/80 text-[#1D4ED8] hover:bg-blue-100/80 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
             }`}
           >
             <Sparkles className="h-4 w-4 shrink-0" />
@@ -222,7 +222,7 @@ export default function SchedulePage() {
 
             {/* Agama Selector */}
             <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 rounded-2xl border border-liquid-border bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:w-auto">
-              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-tertiary dark:text-slate-400">
+              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-secondary dark:text-slate-400">
                 Agama
               </span>
               <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
@@ -245,7 +245,7 @@ export default function SchedulePage() {
 
             {/* Semester Selector */}
             <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 rounded-2xl border border-liquid-border bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:w-auto">
-              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-tertiary dark:text-slate-400">
+              <span className="shrink-0 px-2 text-xs font-semibold text-liquid-text-secondary dark:text-slate-400">
                 <span className="sm:hidden">Smt</span>
                 <span className="hidden sm:inline">Semester</span>
               </span>
@@ -401,7 +401,7 @@ export default function SchedulePage() {
                       </div>
 
                       <div className="min-w-0 flex-1 border-l border-slate-100 pl-3 dark:border-white/[0.08] sm:pl-4">
-                        <p className="text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-sky-400">
+                        <p className="text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400">
                           {cName}
                         </p>
 

@@ -156,7 +156,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
             H-48 Jam
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-sky-500" />
+            <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
             Aktif
           </span>
           <span className="inline-flex items-center gap-1">
@@ -197,7 +197,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
                     !cell.inMonth ? "bg-slate-50/60 text-slate-300 dark:bg-[#0A0B0E]/40 dark:text-slate-600" : "bg-white dark:bg-[#111318]"
                   } ${
                     isSelected
-                      ? "ring-2 ring-inset ring-liquid-accent bg-sky-50/40 dark:bg-sky-950/30"
+                      ? "ring-2 ring-inset ring-liquid-accent bg-blue-50/40 dark:bg-[#2563EB]/15"
                       : "hover:bg-slate-50 dark:hover:bg-[#1B1F27]/50"
                   }`}
                 >
@@ -233,7 +233,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
                               ? "bg-rose-500"
                               : urg === "dueSoon"
                                 ? "bg-amber-500"
-                                : "bg-sky-500";
+                                : "bg-[#2563EB]";
                         return <span key={t.id} className={`h-1.5 w-1.5 rounded-full ${dotCls}`} />;
                       })}
                     </div>
@@ -251,7 +251,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
                               ? "bg-rose-50 text-rose-700 font-bold dark:bg-rose-950/60 dark:text-rose-300"
                               : urg === "dueSoon"
                                 ? "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                : "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300";
+                                : "bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300";
 
                         return (
                           <div
@@ -306,7 +306,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
                   <div
                     key={task.id}
                     onClick={() => onSelect(task)}
-                    className="group flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-100 p-3 transition hover:border-liquid-accent/40 hover:bg-slate-50/70 dark:border-white/[0.08] dark:hover:border-sky-500/40 dark:hover:bg-[#1B1F27]/60"
+                    className="group flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-100 p-3 transition hover:border-liquid-accent/40 hover:bg-slate-50/70 dark:border-white/[0.08] dark:hover:border-[#2563EB]/50 dark:hover:bg-[#1B1F27]/60"
                   >
                     <button
                       type="button"
@@ -326,7 +326,7 @@ export function TaskCalendarView({ tasks, onSelect, onMoveStatus }: TaskCalendar
 
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`text-xs font-semibold transition group-hover:text-liquid-accent dark:group-hover:text-sky-400 ${
+                        className={`text-xs font-semibold transition group-hover:text-liquid-accent dark:group-hover:text-blue-400 ${
                           isDone ? "text-slate-400 line-through" : "text-slate-800 dark:text-slate-100"
                         }`}
                       >

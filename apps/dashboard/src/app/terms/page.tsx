@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-liquid-bg dark:bg-[#0A0B0E] text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-[100dvh] bg-liquid-bg dark:bg-[#0A0B0E] text-slate-800 dark:text-slate-200 transition-colors">
       {/* Glow background accent */}
       <div className="pointer-events-none fixed -top-40 -left-40 h-96 w-96 rounded-full bg-liquid-accent/10 blur-[120px]" />
       <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-liquid-teal/10 blur-[120px]" />
@@ -49,7 +49,7 @@ export default function TermsPage() {
       <main className="relative mx-auto max-w-4xl px-4 sm:px-8 py-10 sm:py-14">
         {/* Header Hero */}
         <div className="mb-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/40 px-3.5 py-1 text-xs font-semibold text-sky-700 dark:text-sky-300 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-[#2563EB]/25 bg-blue-50 dark:bg-[#2563EB]/15 px-3.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300 mb-4">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Dokumen Resmi Ketentuan Pengguna</span>
           </div>
@@ -71,7 +71,7 @@ export default function TermsPage() {
           {/* Bagian 1: Ketentuan Umum */}
           <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-[#2563EB]/15 text-[#1D4ED8] dark:text-blue-400">
                 <FileText className="h-5 w-5" />
               </div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">

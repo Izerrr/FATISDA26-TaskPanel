@@ -59,7 +59,7 @@ function getNotificationIcon(type: string) {
     case "GROUP_INVITE":
       return { Icon: Users, tone: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" };
     case "TASK_COMMENT":
-      return { Icon: MessageSquare, tone: "bg-sky-500/15 text-sky-600 dark:text-sky-400" };
+      return { Icon: MessageSquare, tone: "bg-[#2563EB]/15 text-[#1D4ED8] dark:text-blue-400" };
     case "MENTION":
       return { Icon: AtSign, tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400" };
     case "DISCUSSION_REPLY":

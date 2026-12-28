@@ -391,7 +391,7 @@ export default function ExamSchedulePage() {
           <div className="no-scrollbar flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 sm:w-auto">
             <Link
               href="/dashboard/schedule"
-              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-sky-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
+              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
             >
               <CalendarDays className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <span>Jadwal Kuliah</span>
@@ -399,7 +399,7 @@ export default function ExamSchedulePage() {
 
             <Link
               href="/dashboard/schedule/grand"
-              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-sky-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
+              className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27] sm:py-2"
             >
               <Table className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <span>Grand Jadwal</span>
@@ -512,7 +512,7 @@ export default function ExamSchedulePage() {
                 onClick={() => setViewScope("personal")}
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:py-1.5 ${
                   viewScope === "personal"
-                    ? "bg-white text-liquid-accent shadow-sm dark:bg-[#111318] dark:text-sky-400"
+                    ? "bg-white text-liquid-accent shadow-sm dark:bg-[#111318] dark:text-blue-400"
                     : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
                 }`}
               >
@@ -524,7 +524,7 @@ export default function ExamSchedulePage() {
                 onClick={() => setViewScope("all")}
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:py-1.5 ${
                   viewScope === "all"
-                    ? "bg-white text-liquid-accent shadow-sm dark:bg-[#111318] dark:text-sky-400"
+                    ? "bg-white text-liquid-accent shadow-sm dark:bg-[#111318] dark:text-blue-400"
                     : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
                 }`}
               >
@@ -888,7 +888,7 @@ export default function ExamSchedulePage() {
                                   <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
                                     Sem {exam.semester}
                                   </span>
-                                  <span className="rounded-md bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                                  <span className="rounded-md bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-300">
                                     Kelas {exam.kelas}
                                   </span>
                                   {isOngoing && (

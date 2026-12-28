@@ -193,7 +193,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-sky-500 mt-0.5"
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-[#2563EB] mt-0.5"
               >
                 <option value="TODO" className="bg-white dark:bg-[#161920] text-slate-800 dark:text-slate-100">
                   Todo
@@ -243,7 +243,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
               onChange={(e) => setTitle(e.target.value)}
               required
               placeholder="Judul tugas..."
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-sky-500"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-[#2563EB]"
             />
           </div>
 
@@ -254,7 +254,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
               <select
                 value={courseId}
                 onChange={(e) => setCourseId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-[#2563EB]"
               >
                 <option value="" className="bg-white dark:bg-[#161920] text-slate-800 dark:text-slate-100">
                   Tanpa mata kuliah
@@ -283,7 +283,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
                 type="datetime-local"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-[#2563EB]"
               />
             </div>
           </div>
@@ -296,7 +296,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Instruksi tugas..."
-              className="w-full resize-none rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-sky-500"
+              className="w-full resize-none rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] dark:text-slate-100 p-2.5 text-xs outline-none transition focus:border-[#2563EB]"
             />
           </div>
         </form>
@@ -311,7 +311,7 @@ export function EditTaskModal({ open, task, courses, roles, onClose, onUpdated }
             type="submit"
             form="edit-task-form"
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl bg-liquid-accent px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-50 active:scale-95"
+            className="flex items-center gap-2 rounded-xl bg-liquid-accent px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E40AF] disabled:opacity-50 active:scale-95"
           >
             {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>{loading ? "Menyimpan..." : "Simpan Perubahan"}</span>

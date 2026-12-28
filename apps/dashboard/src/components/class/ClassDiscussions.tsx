@@ -163,7 +163,7 @@ export function ClassDiscussions({
       seg.isMention ? (
         <span
           key={idx}
-          className="inline-block rounded bg-sky-100/80 dark:bg-sky-900/50 px-1 py-0.5 font-semibold text-sky-700 dark:text-sky-300"
+          className="inline-block rounded bg-blue-100/80 dark:bg-[#2563EB]/20 px-1 py-0.5 font-semibold text-[#1D4ED8] dark:text-blue-300"
         >
           {seg.text}
         </span>
@@ -283,14 +283,14 @@ export function ClassDiscussions({
         <section className="relative overflow-hidden rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-gradient-to-br from-white via-slate-50/50 to-blue-50/30 dark:from-slate-900 dark:via-slate-900/90 dark:to-sky-950/40 p-6 shadow-sm md:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-400 shadow-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 dark:bg-[#2563EB]/20 text-liquid-accent dark:text-blue-400 shadow-sm">
                 <MessageSquare className="h-6 w-6" />
               </div>
 
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-xl font-bold tracking-tight text-liquid-text dark:text-slate-100 md:text-2xl">Forum Diskusi &amp; Tanya Jawab</h1>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 dark:border-sky-900/50 bg-sky-50 dark:bg-sky-950/50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 dark:border-[#2563EB]/25 bg-blue-50 dark:bg-[#2563EB]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
                     <Sparkles className="h-3 w-3" />
                     Per Mata Kuliah
                   </span>
@@ -329,13 +329,13 @@ export function ClassDiscussions({
       {hideHeaderBanner && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/70 dark:bg-[#111318]/70 p-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-liquid-accent/10 dark:bg-[#2563EB]/20 text-liquid-accent dark:text-blue-400">
               <MessageSquare className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Forum Diskusi &amp; Tanya Jawab Kelas</h2>
-                <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 dark:border-sky-900/50 bg-sky-50 dark:bg-sky-950/50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 dark:border-[#2563EB]/25 bg-blue-50 dark:bg-[#2563EB]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
                   <Sparkles className="h-3 w-3" />
                   Per Mata Kuliah
                 </span>
@@ -461,7 +461,7 @@ export function ClassDiscussions({
               {/* Channel Header Card */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-4 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-[#2563EB]/15 text-[#1D4ED8] dark:text-blue-400">
                     <BookOpen className="h-5 w-5" />
                   </div>
                   <div>
@@ -858,13 +858,13 @@ export function ClassDiscussions({
 
               <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm space-y-3">
                 <div className="flex items-center gap-2">
-                  <Command className="h-4 w-4 text-liquid-accent dark:text-sky-400" />
+                  <Command className="h-4 w-4 text-liquid-accent dark:text-blue-400" />
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Daftar Perintah Slash Bot</h3>
                 </div>
                 <div className="space-y-2">
                   {discordCommands.map((c) => (
                     <div key={c.cmd} className="flex items-start gap-2.5 text-xs">
-                      <code className="rounded bg-slate-100 dark:bg-[#161920] px-2 py-0.5 font-mono font-bold text-sky-600 dark:text-sky-400 shrink-0">{c.cmd}</code>
+                      <code className="rounded bg-slate-100 dark:bg-[#161920] px-2 py-0.5 font-mono font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">{c.cmd}</code>
                       <span className="text-slate-600 dark:text-slate-300">{c.desc}</span>
                     </div>
                   ))}

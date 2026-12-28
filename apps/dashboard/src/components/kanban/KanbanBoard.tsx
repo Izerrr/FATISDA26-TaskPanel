@@ -420,7 +420,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
                   onClick={() => setActiveMobileTab(status)}
                   className={`flex flex-col items-center justify-center py-2 px-0.5 rounded-xl transition-all cursor-pointer min-w-0 ${
                     isActive
-                      ? "bg-white dark:bg-[#111318] text-liquid-accent dark:text-sky-400 shadow-sm font-bold"
+                      ? "bg-white dark:bg-[#111318] text-liquid-accent dark:text-blue-400 shadow-sm font-bold"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium"
                   }`}
                 >
@@ -428,7 +428,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
                   <span
                     className={`mt-1 inline-flex items-center justify-center min-w-[18px] h-4 px-1 rounded-full text-[9px] sm:text-[10px] font-bold ${
                       isActive
-                        ? "bg-liquid-accent/15 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300"
+                        ? "bg-liquid-accent/15 text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300"
                         : "bg-slate-200/70 dark:bg-slate-700/70 text-slate-500 dark:text-slate-400"
                     }`}
                   >

@@ -77,7 +77,7 @@ function getSemesterColor(sem: number) {
     case 2:
       return "border-teal-200 bg-teal-50/90 text-teal-950 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200";
     case 3:
-      return "border-sky-200 bg-sky-50/90 text-sky-950 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200";
+      return "border-blue-200 bg-blue-50/90 text-sky-950 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-200";
     case 4:
       return "border-cyan-200 bg-cyan-50/90 text-cyan-950 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200";
     case 5:
@@ -191,7 +191,7 @@ export default function GrandSchedulePage() {
               <span>Jadwal Saya</span>
             </Link>
 
-            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-liquid-accent/10 px-3.5 py-2.5 text-xs font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300 sm:py-2">
+            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-liquid-accent/10 px-3.5 py-2.5 text-xs font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300 sm:py-2">
               <TableIcon className="h-4 w-4 shrink-0" />
               <span>Grand Spreadsheet</span>
             </div>
@@ -211,7 +211,7 @@ export default function GrandSchedulePage() {
             className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold shadow-sm transition sm:w-auto sm:py-2 ${
               showAiMatcher
                 ? "bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-sky-500/20"
-                : "border border-sky-300/80 bg-sky-50/80 text-sky-700 hover:bg-sky-100/80 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/50"
+                : "border border-blue-300/80 bg-blue-50/80 text-[#1D4ED8] hover:bg-blue-100/80 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
             }`}
           >
             <Sparkles className="h-4 w-4 shrink-0 animate-pulse" />
@@ -402,8 +402,8 @@ export default function GrandSchedulePage() {
                       <Fragment key={dayNum}>
                         {/* Day Banner (jika memilih Semua Hari) */}
                         {activeDays.length > 1 && (
-                          <tr className="bg-sky-50/70 dark:bg-sky-950/30">
-                            <td colSpan={rooms.length + 1} className="px-4 py-2 font-bold text-sky-800 dark:text-sky-300 text-xs uppercase tracking-wider">
+                          <tr className="bg-blue-50/70 dark:bg-[#2563EB]/15">
+                            <td colSpan={rooms.length + 1} className="px-4 py-2 font-bold text-sky-800 dark:text-blue-300 text-xs uppercase tracking-wider">
                               📅 {dayLabel}
                             </td>
                           </tr>
@@ -467,7 +467,7 @@ export default function GrandSchedulePage() {
                                           >
                                             <div className="flex items-center justify-between gap-1 mb-1">
                                               <span className="rounded bg-black/10 px-1.5 py-0.5 text-[9px] font-bold dark:bg-white/20">Smt {item.semester}</span>
-                                              {item.kelas && <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-bold text-sky-700 dark:text-sky-300">Kls {item.kelas}</span>}
+                                              {item.kelas && <span className="rounded bg-[#2563EB]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#1D4ED8] dark:text-blue-300">Kls {item.kelas}</span>}
                                             </div>
 
                                             <p className="font-bold leading-snug line-clamp-2 text-xs">{item.courseName}</p>
@@ -504,7 +504,7 @@ export default function GrandSchedulePage() {
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="rounded-lg bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">Semester {selectedCellItem.semester}</span>
+                    <span className="rounded-lg bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400">Semester {selectedCellItem.semester}</span>
                     {selectedCellItem.kelas && <span className="rounded-lg bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">Kelas {selectedCellItem.kelas}</span>}
                   </div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{selectedCellItem.courseName}</h3>
@@ -537,7 +537,7 @@ export default function GrandSchedulePage() {
               </div>
 
               <div className="mt-5 flex justify-end">
-                <button type="button" onClick={() => setSelectedCellItem(null)} className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700 transition dark:bg-sky-600 dark:hover:bg-sky-500">
+                <button type="button" onClick={() => setSelectedCellItem(null)} className="rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E40AF] transition dark:bg-sky-600 dark:hover:bg-sky-500">
                   Tutup
                 </button>
               </div>

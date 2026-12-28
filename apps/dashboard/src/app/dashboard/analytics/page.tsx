@@ -215,7 +215,7 @@ export default function AdminAnalyticsPage() {
                   <span className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">
                     Mahasiswa Aktif TaskPanel
                   </span>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400">
                     <Users className="h-4 w-4" />
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export default function AdminAnalyticsPage() {
                       Rincian mahasiswa berdasarkan jalur masuk dan penautan akun
                     </p>
                   </div>
-                  <UserCheck className="h-5 w-5 text-liquid-text-tertiary dark:text-slate-400" />
+                  <UserCheck className="h-5 w-5 text-liquid-text-secondary dark:text-slate-400" />
                 </div>
 
                 {/* Multi-segment Progress Bar */}
@@ -397,7 +397,7 @@ export default function AdminAnalyticsPage() {
                       Ringkasan tugas kelas dan tugas pribadi di Kanban board
                     </p>
                   </div>
-                  <BarChart3 className="h-5 w-5 text-liquid-text-tertiary dark:text-slate-400" />
+                  <BarChart3 className="h-5 w-5 text-liquid-text-secondary dark:text-slate-400" />
                 </div>
 
                 <div className="mt-6">
@@ -413,7 +413,7 @@ export default function AdminAnalyticsPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-medium text-liquid-text-secondary dark:text-slate-400">Total Tugas</p>
-                      <p className="text-2xl font-bold text-liquid-accent dark:text-sky-400">
+                      <p className="text-2xl font-bold text-liquid-accent dark:text-blue-400">
                         {analytics.tasks.total}
                       </p>
                     </div>
@@ -433,7 +433,7 @@ export default function AdminAnalyticsPage() {
                         style={{
                           width: `${analytics.tasks.total > 0 ? (analytics.tasks.byStatus.IN_PROGRESS / analytics.tasks.total) * 100 : 0}%`,
                         }}
-                        className="bg-sky-500"
+                        className="bg-[#2563EB]"
                         title="In Progress"
                       />
                       <div
@@ -461,9 +461,9 @@ export default function AdminAnalyticsPage() {
                         {analytics.tasks.byStatus.DONE}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-sky-200/50 bg-sky-50/30 p-2.5 text-center dark:border-sky-900/30 dark:bg-sky-950/20">
-                      <p className="text-[11px] font-medium text-sky-800 dark:text-sky-400">Dikerjakan</p>
-                      <p className="mt-1 text-lg font-bold text-sky-900 dark:text-sky-300">
+                    <div className="rounded-xl border border-blue-200/50 bg-blue-50/30 p-2.5 text-center dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15">
+                      <p className="text-[11px] font-medium text-sky-800 dark:text-blue-400">Dikerjakan</p>
+                      <p className="mt-1 text-lg font-bold text-blue-900 dark:text-blue-300">
                         {analytics.tasks.byStatus.IN_PROGRESS}
                       </p>
                     </div>
@@ -521,7 +521,7 @@ export default function AdminAnalyticsPage() {
                 <div className="mt-5 space-y-4">
                   {(
                     [
-                      { key: "INFORMATIKA", name: "S-1 Informatika", color: "bg-sky-500" },
+                      { key: "INFORMATIKA", name: "S-1 Informatika", color: "bg-[#2563EB]" },
                       { key: "SAINS_DATA", name: "S-1 Sains Data", color: "bg-indigo-500" },
                       {
                         key: "INFORMATIKA_PSDKU_KEBUMEN",
@@ -570,7 +570,7 @@ export default function AdminAnalyticsPage() {
                     const pct = totalUsers > 0 ? Math.round((count / totalUsers) * 100) : 0;
                     return (
                       <div key={k} className="flex items-center gap-3">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 font-bold text-xs text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 font-bold text-xs text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300">
                           {k}
                         </div>
                         <div className="flex-1">
@@ -583,7 +583,7 @@ export default function AdminAnalyticsPage() {
                           <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#161920]">
                             <div
                               style={{ width: `${pct}%` }}
-                              className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                              className="h-full rounded-full bg-[#2563EB] transition-all duration-500"
                             />
                           </div>
                         </div>
@@ -623,7 +623,7 @@ export default function AdminAnalyticsPage() {
                 <div className="mt-5 space-y-4">
                   <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 dark:border-white/[0.08] dark:bg-[#161920]/40">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400">
                         <FolderGit2 className="h-4 w-4" />
                       </div>
                       <div>
@@ -885,7 +885,7 @@ export default function AdminAnalyticsPage() {
                                 : r === "KETUA_ANGKATAN"
                                   ? "bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400 border border-purple-500/20"
                                   : r === "PJ_KELAS" || r === "PJ_MATKUL"
-                                    ? "bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 border border-sky-500/20"
+                                    ? "bg-[#2563EB]/10 text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400 border border-sky-500/20"
                                     : "bg-slate-100 text-slate-600 dark:bg-[#161920] dark:text-slate-400 border border-slate-200/60 dark:border-white/10"
                             }`}
                           >
@@ -992,7 +992,7 @@ export default function AdminAnalyticsPage() {
                                       : r === "KETUA_ANGKATAN"
                                         ? "bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400"
                                         : r === "PJ_KELAS" || r === "PJ_MATKUL"
-                                          ? "bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400"
+                                          ? "bg-[#2563EB]/10 text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400"
                                           : "bg-slate-100 text-slate-600 dark:bg-[#161920] dark:text-slate-400"
                                   }`}
                                 >

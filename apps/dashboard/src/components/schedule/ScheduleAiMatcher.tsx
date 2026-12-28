@@ -82,7 +82,7 @@ function MarkdownBlock({ text }: { text: string }) {
       const itemText = line.replace(/^[-*]\s+/, "");
       renderedElements.push(
         <div key={`li-${idx}`} className="flex items-start gap-2 py-0.5 text-xs text-slate-700 dark:text-slate-300">
-          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500 dark:bg-sky-400" />
+          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-sky-400" />
           <div className="flex-1 leading-relaxed">{renderInline(itemText)}</div>
         </div>,
       );
@@ -139,12 +139,12 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-b from-sky-50/50 via-white to-white p-5 shadow-glass-lg dark:border-sky-500/20 dark:from-sky-950/20 dark:via-slate-900 dark:to-slate-900 transition-all">
+    <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-b from-sky-50/50 via-white to-white p-5 shadow-glass-lg dark:border-[#2563EB]/40 dark:from-sky-950/20 dark:via-slate-900 dark:to-slate-900 transition-all">
       {/* Decorative ambient background */}
-      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sky-400/10 blur-3xl dark:bg-sky-500/10" />
+      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sky-400/10 blur-3xl dark:bg-[#2563EB]/10" />
 
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-sky-100 dark:border-white/[0.08]">
+      <div className="flex items-center justify-between pb-3 border-b border-blue-100 dark:border-white/[0.08]">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/20">
             <Sparkles className="h-4 w-4" />
@@ -152,7 +152,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
           <div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <span>AI Free-Time & Schedule Matcher</span>
-              <span className="rounded-full border border-sky-500/20 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">Live Engine</span>
+              <span className="rounded-full border border-sky-500/20 bg-[#2563EB]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400">Live Engine</span>
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">Analisis matematis jadwal kuliah & pencarian jam kosong bersama antar kelas / lintas prodi.</p>
           </div>
@@ -174,7 +174,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
             type="button"
             onClick={() => handleSearch(prompt)}
             disabled={loading}
-            className="rounded-full border border-sky-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 active:scale-95 disabled:opacity-50 dark:border-white/10 dark:bg-[#161920]/80 dark:text-sky-300 dark:hover:bg-slate-700"
+            className="rounded-full border border-blue-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-[#1D4ED8] shadow-sm transition hover:border-blue-300 hover:bg-sky-50 active:scale-95 disabled:opacity-50 dark:border-white/10 dark:bg-[#161920]/80 dark:text-blue-300 dark:hover:bg-slate-700"
           >
             ⚡ {prompt}
           </button>
@@ -195,7 +195,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik pertanyaan (cth: 'Kelas B infor sama kelas A sadat freenya kapan?', 'kelas b smt 1 free kapan aja?')..."
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-white/10 dark:bg-[#161920]/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-sky-500/20 dark:border-white/10 dark:bg-[#161920]/80 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
         </div>
         <button
@@ -255,7 +255,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
                           <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{slot.dayName}</span>
                           <span className="rounded-lg border border-emerald-200/60 dark:border-emerald-900/40 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">{slot.durationMinutes} mnt</span>
                         </div>
-                        <p className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 mt-0.5">
+                        <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 mt-0.5">
                           {slot.startTime} - {slot.endTime} WIB
                         </p>
                         <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate" title={classesDisplay}>

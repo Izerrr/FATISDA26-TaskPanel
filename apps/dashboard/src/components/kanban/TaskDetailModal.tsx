@@ -65,7 +65,7 @@ const fetcher = async (url: string) => {
 const statusOptions: { value: TaskStatus; label: string; bg: string; text: string; ring: string }[] = [
   { value: "TODO", label: "Todo", bg: "bg-slate-100 dark:bg-[#161920]", text: "text-slate-700 dark:text-slate-300", ring: "ring-slate-300 dark:ring-slate-600" },
   { value: "WAITING", label: "Waiting List", bg: "bg-purple-50 dark:bg-purple-950/50", text: "text-purple-700 dark:text-purple-300", ring: "ring-purple-400" },
-  { value: "IN_PROGRESS", label: "In Progress", bg: "bg-sky-50 dark:bg-sky-950/50", text: "text-sky-700 dark:text-sky-300", ring: "ring-sky-400" },
+  { value: "IN_PROGRESS", label: "In Progress", bg: "bg-blue-50 dark:bg-[#2563EB]/15", text: "text-[#1D4ED8] dark:text-blue-300", ring: "ring-sky-400" },
   { value: "NEED_REVIEW", label: "Need Review", bg: "bg-amber-50 dark:bg-amber-950/50", text: "text-amber-700 dark:text-amber-300", ring: "ring-amber-400" },
   { value: "DONE", label: "Done", bg: "bg-emerald-50 dark:bg-emerald-950/50", text: "text-emerald-700 dark:text-emerald-300", ring: "ring-emerald-400" },
 ];
@@ -468,12 +468,12 @@ export function TaskDetailModal({
             <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/30 p-3.5 sm:p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ListChecks className="h-4 w-4 text-liquid-accent dark:text-sky-400" />
+                  <ListChecks className="h-4 w-4 text-liquid-accent dark:text-blue-400" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     Checklist / Sub-tugas
                   </span>
                   {subtasks.length > 0 && (
-                    <span className="rounded-full bg-liquid-accent/10 px-2 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
+                    <span className="rounded-full bg-liquid-accent/10 px-2 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300">
                       {doneSubtasks}/{subtasks.length} ({subtaskPct}%)
                     </span>
                   )}
@@ -620,7 +620,7 @@ export function TaskDetailModal({
                 onClick={() => setActiveTab("comments")}
                 className={`flex items-center gap-1.5 pb-2.5 text-xs font-bold transition-colors border-b-2 -mb-px ${
                   activeTab === "comments"
-                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-sky-400"
+                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-blue-400"
                     : "border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                 }`}
               >
@@ -633,7 +633,7 @@ export function TaskDetailModal({
                 onClick={() => setActiveTab("activity")}
                 className={`flex items-center gap-1.5 pb-2.5 text-xs font-bold transition-colors border-b-2 -mb-px ${
                   activeTab === "activity"
-                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-sky-400"
+                    ? "border-liquid-accent text-liquid-accent dark:border-sky-400 dark:text-blue-400"
                     : "border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                 }`}
               >

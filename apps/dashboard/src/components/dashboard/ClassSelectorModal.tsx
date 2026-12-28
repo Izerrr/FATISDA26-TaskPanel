@@ -151,7 +151,7 @@ export function ClassSelectorModal({
           {/* Prodi */}
           <div>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <BookOpen className="h-3.5 w-3.5 text-liquid-accent dark:text-sky-400" />
+              <BookOpen className="h-3.5 w-3.5 text-liquid-accent dark:text-blue-400" />
               <span>Program Studi</span>
             </label>
             <div className="mt-2 space-y-1.5">
@@ -162,7 +162,7 @@ export function ClassSelectorModal({
                   onClick={() => setProdi(opt.value)}
                   className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
                     prodi === opt.value
-                      ? "border border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:border-sky-500 dark:bg-sky-500/20 dark:text-sky-300 shadow-sm"
+                      ? "border border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:border-[#2563EB]/40 dark:bg-[#2563EB]/20 dark:text-blue-300 shadow-sm"
                       : "border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/40 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                   }`}
                 >
@@ -176,7 +176,7 @@ export function ClassSelectorModal({
           {/* Kelas */}
           <div>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <Layers className="h-3.5 w-3.5 text-liquid-accent dark:text-sky-400" />
+              <Layers className="h-3.5 w-3.5 text-liquid-accent dark:text-blue-400" />
               <span>Pilih Kelas</span>
             </label>
             <div className="mt-2 grid grid-cols-5 gap-2">
@@ -200,7 +200,7 @@ export function ClassSelectorModal({
           {/* Semester */}
           <div>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <Calendar className="h-3.5 w-3.5 text-liquid-accent dark:text-sky-400" />
+              <Calendar className="h-3.5 w-3.5 text-liquid-accent dark:text-blue-400" />
               <span>Semester Aktif</span>
             </label>
             <div className="mt-2 grid grid-cols-4 gap-2">
@@ -225,7 +225,7 @@ export function ClassSelectorModal({
           <div>
             <div className="flex items-baseline justify-between">
               <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <Sparkles className="h-3.5 w-3.5 text-liquid-accent dark:text-sky-400" />
+                <Sparkles className="h-3.5 w-3.5 text-liquid-accent dark:text-blue-400" />
                 <span>Pendidikan Agama</span>
               </label>
               <span className="text-[10px] text-slate-400">Jadwal personal</span>

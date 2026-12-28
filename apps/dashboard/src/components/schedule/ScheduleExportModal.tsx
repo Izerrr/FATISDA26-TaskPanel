@@ -32,7 +32,7 @@ export function ScheduleExportModal({ open, schedules, semester, kelas, onClose 
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-liquid-accent/10 dark:bg-[#2563EB]/20 text-liquid-accent dark:text-blue-400">
               <Calendar className="h-5 w-5" />
             </div>
             <div>
@@ -59,7 +59,7 @@ export function ScheduleExportModal({ open, schedules, semester, kelas, onClose 
                   onClick={() => setAlarmMinutes(mins)}
                   className={`rounded-xl border py-2 text-xs font-medium transition ${
                     alarmMinutes === mins
-                      ? "border-liquid-accent bg-liquid-accent/10 dark:bg-sky-500/20 text-liquid-accent dark:text-sky-300 font-semibold shadow-sm"
+                      ? "border-liquid-accent bg-liquid-accent/10 dark:bg-[#2563EB]/20 text-liquid-accent dark:text-blue-300 font-semibold shadow-sm"
                       : "border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                   }`}
                 >

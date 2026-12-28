@@ -174,7 +174,7 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
                       touchAction: "manipulation",
                     }}
                     className={`cursor-grab active:cursor-grabbing select-none transition-shadow ${
-                      dragSnapshot.isDragging ? "z-50 rotate-1 scale-[1.03] shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-sky-500/30 rounded-2xl" : "transition-transform duration-150"
+                      dragSnapshot.isDragging ? "z-50 rotate-1 scale-[1.03] shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-[#2563EB]/30 rounded-2xl" : "transition-transform duration-150"
                     }`}
                   >
                     <KanbanTaskCard task={task} index={index} isDragging={dragSnapshot.isDragging} isJustMoved={task.id === justMovedTaskId} onSelect={onSelect} onMoveStatus={onMoveStatus} onEdit={onEdit} onDelete={onDelete} />
@@ -209,14 +209,14 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
               <div
                 className={`flex h-28 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 text-center transition-all duration-200 ${
                   snapshot.isDraggingOver
-                    ? "border-liquid-accent dark:border-sky-500 bg-liquid-accent/10 dark:bg-sky-500/15 text-liquid-accent dark:text-sky-400 scale-[1.02] shadow-sm"
+                    ? "border-liquid-accent dark:border-[#2563EB]/40 bg-liquid-accent/10 dark:bg-[#2563EB]/15 text-liquid-accent dark:text-blue-400 scale-[1.02] shadow-sm"
                     : isDraggingAny
                       ? "border-slate-300/80 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920]/40 text-slate-500 dark:text-slate-400"
                       : "border-slate-200/60 dark:border-white/[0.08] bg-slate-50/30 dark:bg-[#161920]/20 text-slate-400 dark:text-slate-500"
                 }`}
               >
                 {snapshot.isDraggingOver ? (
-                  <p className="text-xs font-bold text-liquid-accent dark:text-sky-400">Lepaskan tugas di sini</p>
+                  <p className="text-xs font-bold text-liquid-accent dark:text-blue-400">Lepaskan tugas di sini</p>
                 ) : isDraggingAny ? (
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pindahkan ke kolom ini</p>
                 ) : (

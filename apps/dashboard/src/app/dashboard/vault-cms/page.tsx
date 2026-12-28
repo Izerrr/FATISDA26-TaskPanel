@@ -174,7 +174,7 @@ export default function VaultCmsPage() {
               Halaman ini khusus untuk <strong>PJ Mata Kuliah</strong>, <strong>PJ Kelas</strong>, dan <strong>Administrator</strong> untuk mengelola link Google Drive dan materi Course Vault.
             </p>
             <div className="mt-5">
-              <Link href="/dashboard/courses" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 dark:bg-sky-500 text-white px-4 py-2 text-xs font-semibold hover:bg-sky-700 dark:hover:bg-sky-400 transition">
+              <Link href="/dashboard/courses" className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] dark:bg-[#2563EB] text-white px-4 py-2 text-xs font-semibold hover:bg-[#1E40AF] dark:hover:bg-[#1D4ED8] transition">
                 Kembali ke Mata Kuliah
               </Link>
             </div>
@@ -191,7 +191,7 @@ export default function VaultCmsPage() {
         <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-600/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1D4ED8]/10 text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400">
                 <FolderGit2 className="h-5 w-5" />
               </div>
               <div>
@@ -206,16 +206,16 @@ export default function VaultCmsPage() {
               href="/dashboard/courses"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition"
             >
-              <BookOpen className="h-4 w-4 text-sky-600" />
+              <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
               <span>Lihat Tampilan Mahasiswa</span>
             </Link>
           </div>
         </section>
 
         {/* PJ Instructions Banner */}
-        <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/40 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-white/[0.08] p-5 shadow-sm">
+        <div className="rounded-2xl border border-blue-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/40 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-white/[0.08] p-5 shadow-sm">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white shadow-sm">
               <Sparkles className="h-5 w-5" />
             </div>
             <div className="space-y-1.5">
@@ -256,7 +256,7 @@ export default function VaultCmsPage() {
                   >
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded bg-sky-100 dark:bg-sky-950/60 px-1.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                        <span className="rounded bg-blue-100 dark:bg-[#2563EB]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
                           {sug.courseName}
                         </span>
                         <span className="rounded bg-slate-100 dark:bg-[#161920] px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
@@ -269,7 +269,7 @@ export default function VaultCmsPage() {
                               href={safeSugUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-semibold text-sky-600 dark:text-sky-400 hover:underline truncate"
+                              className="font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline truncate"
                             >
                               {sug.title} ↗
                             </a>
@@ -322,7 +322,7 @@ export default function VaultCmsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari mata kuliah atau kode matkul..."
-              className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] py-2.5 pl-10 pr-4 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-sm placeholder:text-slate-400"
+              className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] py-2.5 pl-10 pr-4 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-[#2563EB] shadow-sm placeholder:text-slate-400"
             />
           </div>
 
@@ -332,7 +332,7 @@ export default function VaultCmsPage() {
             <button
               type="button"
               onClick={() => setSelectedSemester("ALL")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${selectedSemester === "ALL" ? "bg-sky-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"}`}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${selectedSemester === "ALL" ? "bg-[#1D4ED8] text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"}`}
             >
               Semua
             </button>
@@ -341,7 +341,7 @@ export default function VaultCmsPage() {
                 key={sem}
                 type="button"
                 onClick={() => setSelectedSemester(sem)}
-                className={`h-7 min-w-[28px] px-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center shrink-0 ${selectedSemester === sem ? "bg-sky-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"}`}
+                className={`h-7 min-w-[28px] px-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center shrink-0 ${selectedSemester === sem ? "bg-[#1D4ED8] text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"}`}
               >
                 {sem}
               </button>
@@ -375,7 +375,7 @@ export default function VaultCmsPage() {
                 const hasCommunity = Boolean(vault?.communityUrl);
 
                 return (
-                  <div key={course.id} className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm transition hover:border-sky-400/50 hover:shadow-sm">
+                  <div key={course.id} className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm transition hover:border-blue-400/50 hover:shadow-sm">
                     <div>
                       {/* Top Header */}
                       <div className="flex items-start justify-between gap-2">
@@ -387,7 +387,7 @@ export default function VaultCmsPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(course)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900 px-2.5 py-1 text-xs font-semibold text-sky-600 dark:text-sky-300 transition"
+                          className="inline-flex items-center gap-1 rounded-xl bg-blue-50 dark:bg-[#2563EB]/15 hover:bg-blue-100 dark:hover:bg-[#2563EB]/25 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300 transition"
                         >
                           <Pencil className="h-3 w-3" />
                           <span>Edit Vault</span>
@@ -519,7 +519,7 @@ export default function VaultCmsPage() {
                     value={driveUrl}
                     onChange={(e) => setDriveUrl(e.target.value)}
                     placeholder="https://drive.google.com/drive/folders/..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-[#2563EB] focus:bg-white dark:focus:bg-slate-900"
                   />
                   <p className="text-[11px] text-slate-400">Folder slide materi, rangkuman tugas, dan rekaman perkuliahan dari dosen.</p>
                 </div>
@@ -545,7 +545,7 @@ export default function VaultCmsPage() {
                     value={modulUrl}
                     onChange={(e) => setModulUrl(e.target.value)}
                     placeholder="https://drive.google.com/... atau GitHub repo lab"
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-[#2563EB] focus:bg-white dark:focus:bg-slate-900"
                   />
                   <p className="text-[11px] text-slate-400">Folder panduan praktikum, template laporan lab, atau repository starter code.</p>
                 </div>
@@ -571,7 +571,7 @@ export default function VaultCmsPage() {
                     value={silabusUrl}
                     onChange={(e) => setSilabusUrl(e.target.value)}
                     placeholder="https://drive.google.com/... atau file PDF RPS"
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-[#2563EB] focus:bg-white dark:focus:bg-slate-900"
                   />
                   <p className="text-[11px] text-slate-400">Rencana Pembelajaran Semester, bobot penilaian, dan ketentuan kehadiran.</p>
                 </div>
@@ -597,7 +597,7 @@ export default function VaultCmsPage() {
                     value={communityUrl}
                     onChange={(e) => setCommunityUrl(e.target.value)}
                     placeholder="https://chat.whatsapp.com/... atau https://discord.gg/..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-[#2563EB] focus:bg-white dark:focus:bg-slate-900"
                   />
                 </div>
 
@@ -609,7 +609,7 @@ export default function VaultCmsPage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Misal: Link absen ada di deskripsi grup, tugas besar dikerjakan berkelompok 3 orang..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 p-3 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/50 p-3 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-[#2563EB] focus:bg-white dark:focus:bg-slate-900"
                   />
                 </div>
 
@@ -636,7 +636,7 @@ export default function VaultCmsPage() {
                   >
                     Batal
                   </button>
-                  <button type="submit" disabled={isSaving} className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-5 py-2 text-xs font-semibold shadow-sm transition disabled:opacity-50">
+                  <button type="submit" disabled={isSaving} className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-sky-500 text-white px-5 py-2 text-xs font-semibold shadow-sm transition disabled:opacity-50">
                     {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     <span>{isSaving ? "Menyimpan..." : "Simpan Course Vault"}</span>
                   </button>

@@ -95,7 +95,7 @@ export function ExamReadinessStrip({
               href={normalizeSafeHttpUrl(material.driveUrl)!}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300 transition"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB]/10 px-2 py-1 text-[10px] font-semibold text-[#1D4ED8] hover:bg-sky-500/20 dark:text-blue-300 transition"
             >
               <FolderOpen className="h-3 w-3" />
               Drive

@@ -182,7 +182,7 @@ function TasksPageContent() {
                       return (
                         <span
                           key={role}
-                          className="rounded-full bg-liquid-accent/10 px-3 py-1 text-xs font-semibold text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300"
+                          className="rounded-full bg-liquid-accent/10 px-3 py-1 text-xs font-semibold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300"
                         >
                           {label}
                         </span>
@@ -327,7 +327,7 @@ function TasksPageContent() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-liquid-accent transition hover:bg-liquid-accent/10 dark:text-sky-400 dark:hover:bg-sky-500/15"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-liquid-accent transition hover:bg-liquid-accent/10 dark:text-blue-400 dark:hover:bg-sky-500/15"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset Filter</span>

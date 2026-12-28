@@ -490,7 +490,7 @@ function ClassGroupsContent() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300">
                   <Users className="h-3.5 w-3.5" />
                   {getProdiShortLabel(response?.prodi)} · Kelas {response?.kelas || "-"} · Semester{" "}
                   {response?.semester || 1}
@@ -546,7 +546,7 @@ function ClassGroupsContent() {
                   }}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-white/10 dark:bg-[#161920] dark:text-slate-200 dark:hover:bg-slate-700"
                 >
-                  <Settings2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <Settings2 className="h-4 w-4 text-[#1D4ED8] dark:text-blue-400" />
                   <span>Atur Spreadsheet</span>
                 </button>
               )}
@@ -568,7 +568,7 @@ function ClassGroupsContent() {
                   type="button"
                   onClick={() => fetchGroups({ refresh: true })}
                   disabled={isRefreshing || isLoading}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 disabled:opacity-60"
                 >
                   <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
                   <span>{isRefreshing ? "Menyinkronkan..." : "Sinkronisasi Ulang"}</span>
@@ -656,7 +656,7 @@ function ClassGroupsContent() {
                 onClick={() => handleMainTabChange(tab.id)}
                 className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 ${
                   isSelected
-                    ? "bg-sky-600 text-white shadow-sm dark:bg-sky-600"
+                    ? "bg-[#1D4ED8] text-white shadow-sm dark:bg-sky-600"
                     : "border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-300 dark:hover:bg-[#1B1F27]"
                 }`}
               >
@@ -682,7 +682,7 @@ function ClassGroupsContent() {
         {isLoading && (
           <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-white/[0.08] dark:bg-[#111318]">
             <div className="flex items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-300">
-              <RefreshCw className="h-4 w-4 animate-spin text-sky-600" />
+              <RefreshCw className="h-4 w-4 animate-spin text-[#1D4ED8]" />
               <span>Mengambil dan mem-parse daftar kelompok dari Google Spreadsheet kelas...</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -734,7 +734,7 @@ function ClassGroupsContent() {
               </p>
               <Link
                 href="/dashboard/profile"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-700"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
               >
                 <span>Buka Pengaturan Profil</span>
               </Link>
@@ -746,7 +746,7 @@ function ClassGroupsContent() {
         {!isLoading && !errorMsg && !response?.needsProfileSetup && response?.configured === false && (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center dark:border-white/[0.08] dark:bg-[#111318] sm:p-10">
             <div className="mx-auto max-w-lg space-y-3">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-400">
                 <Users className="h-6 w-6" />
               </div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -768,7 +768,7 @@ function ClassGroupsContent() {
                   <button
                     type="button"
                     onClick={() => setShowConfigModal(true)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-700"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
                   >
                     <Settings2 className="h-4 w-4" />
                     <span>Hubungkan Google Spreadsheet Kelas</span>
@@ -786,17 +786,17 @@ function ClassGroupsContent() {
             <>
               {/* Personal Team Assignments Strip (Focal Point for Logged-in Student) */}
             {response.myAssignments && response.myAssignments.length > 0 && (
-              <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 dark:border-sky-900/60 dark:bg-sky-950/25">
+              <section className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
                       <UserCheck className="h-4 w-4" />
                     </div>
                     <div>
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-sky-900 dark:text-sky-200">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200">
                         Kelompok Saya ({response.userProfile?.username})
                       </h2>
-                      <p className="text-xs text-sky-700 dark:text-sky-300/90">
+                      <p className="text-xs text-[#1D4ED8] dark:text-blue-300/90">
                         Klik mata kuliah untuk langsung melompat ke kartu tim Anda:
                       </p>
                     </div>
@@ -814,8 +814,8 @@ function ClassGroupsContent() {
                           }}
                           className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 ${
                             isCurrent
-                              ? "border-sky-600 bg-sky-600 text-white shadow-sm"
-                              : "border-sky-200/80 bg-white text-slate-800 hover:border-sky-400 dark:border-sky-800 dark:bg-[#111318] dark:text-slate-100"
+                              ? "border-sky-600 bg-[#1D4ED8] text-white shadow-sm"
+                              : "border-blue-200/80 bg-white text-slate-800 hover:border-blue-400 dark:border-[#2563EB]/30 dark:bg-[#111318] dark:text-slate-100"
                           }`}
                         >
                           <span>{assign.tabName}:</span>
@@ -823,7 +823,7 @@ function ClassGroupsContent() {
                             className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
                               isCurrent
                                 ? "bg-white/20 text-white"
-                                : "bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200"
+                                : "bg-blue-100 text-sky-800 dark:bg-[#2563EB]/20 dark:text-blue-200"
                             }`}
                           >
                             {assign.teamName}
@@ -865,7 +865,7 @@ function ClassGroupsContent() {
                       onClick={() => setActiveTabGid(tab.gid)}
                       className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 ${
                         isSelected
-                          ? "bg-sky-600 text-white shadow-sm dark:bg-sky-600 dark:text-white"
+                          ? "bg-[#1D4ED8] text-white shadow-sm dark:bg-sky-600 dark:text-white"
                           : "bg-slate-100/80 text-slate-700 hover:bg-slate-200/70 dark:bg-[#161920] dark:text-slate-300 dark:hover:bg-slate-700"
                       }`}
                     >
@@ -914,7 +914,7 @@ function ClassGroupsContent() {
                       onClick={() => setOnlyMyTeam((prev) => !prev)}
                       className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                         onlyMyTeam
-                          ? "border-sky-600 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-300"
+                          ? "border-sky-600 bg-blue-50 text-[#1D4ED8] dark:border-[#2563EB]/40 dark:bg-[#2563EB]/15 dark:text-blue-300"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300"
                       }`}
                     >
@@ -930,7 +930,7 @@ function ClassGroupsContent() {
                         href={safeSharedLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300"
                       >
                         <FolderOpen className="h-4 w-4" />
                         <span>Buka Folder Pengumpulan Drive</span>
@@ -976,7 +976,7 @@ function ClassGroupsContent() {
                           key={team.id}
                           className={`flex flex-col justify-between rounded-2xl border bg-white p-4 transition dark:bg-[#111318] sm:p-5 ${
                             isMyTeam
-                              ? "border-sky-500 ring-2 ring-sky-500/20 dark:border-sky-500"
+                              ? "border-sky-500 ring-2 ring-[#2563EB]/20 dark:border-[#2563EB]/40"
                               : "border-slate-200/80 dark:border-white/[0.08]"
                           }`}
                         >
@@ -990,7 +990,7 @@ function ClassGroupsContent() {
                                   </h3>
 
                                   {isMyTeam && (
-                                    <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                    <span className="rounded-md bg-[#1D4ED8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                                       Kelompok Anda
                                     </span>
                                   )}
@@ -1003,7 +1003,7 @@ function ClassGroupsContent() {
                                 </div>
 
                                 {team.topic && (
-                                  <p className="text-xs font-medium text-sky-700 dark:text-sky-300">
+                                  <p className="text-xs font-medium text-[#1D4ED8] dark:text-blue-300">
                                     Topik: <span className="font-semibold">{team.topic}</span>
                                   </p>
                                 )}
@@ -1131,7 +1131,7 @@ function ClassGroupsContent() {
                                   href={safeTeamLink}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
                                 >
                                   <FolderOpen className="h-3.5 w-3.5" />
                                   <span>Folder Drive</span>
@@ -1188,7 +1188,7 @@ function ClassGroupsContent() {
                 {classOfficers.length > 0 && !searchQuery && (
                   <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
                     <div className="mb-3 flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                      <ShieldCheck className="h-4 w-4 text-[#1D4ED8] dark:text-blue-400" />
                       <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                         Daftar Pengurus & PJ Mata Kuliah Kelas {response.kelas}
                       </h2>
@@ -1212,7 +1212,7 @@ function ClassGroupsContent() {
                             className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                               officer.isPjKelas
                                 ? "bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300"
-                                : "bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300"
+                                : "bg-blue-100 text-sky-800 dark:bg-[#2563EB]/15 dark:text-blue-300"
                             }`}
                           >
                             {officer.isPjKelas
@@ -1267,7 +1267,7 @@ function ClassGroupsContent() {
                                     className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                                       student.isPjKelas
                                         ? "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
-                                        : "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                                        : "bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-300"
                                     }`}
                                   >
                                     {student.status}
@@ -1398,7 +1398,7 @@ function ClassGroupsContent() {
                 <button
                   type="submit"
                   disabled={isSavingConfig}
-                  className="min-h-[40px] rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+                  className="min-h-[40px] rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
                 >
                   {isSavingConfig ? "Menyimpan..." : "Simpan & Sinkronkan"}
                 </button>
@@ -1413,7 +1413,7 @@ function ClassGroupsContent() {
           <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <div className="text-xs">
             <p className="font-bold text-slate-900 dark:text-slate-100">{createdTaskNotice}</p>
-            <Link href="/dashboard/tasks" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+            <Link href="/dashboard/tasks" className="font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline">
               Buka Papan Tugas →
             </Link>
           </div>

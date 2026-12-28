@@ -419,7 +419,7 @@ export default function AdminSettingsPage() {
                 <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl">
                   Pengaturan Sistem &amp; Sumber Jadwal
                 </h1>
-                <span className="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">
+                <span className="rounded-full bg-[#2563EB]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-400">
                   Admin Control
                 </span>
               </div>
@@ -434,7 +434,7 @@ export default function AdminSettingsPage() {
             type="button"
             onClick={() => void handleSaveAll(false)}
             disabled={saving || loading}
-            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-sky-600 px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-sky-700 active:scale-[0.99] disabled:opacity-50 dark:bg-sky-500 dark:hover:bg-sky-400 sm:w-auto"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#1D4ED8] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E40AF] active:scale-[0.99] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] sm:w-auto"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -453,7 +453,7 @@ export default function AdminSettingsPage() {
                 ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
                 : bannerMessage.type === "error"
                   ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
-                  : "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200"
+                  : "border-blue-200 bg-blue-50 text-sky-800 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15 dark:text-blue-200"
             }`}
           >
             <div className="flex items-center gap-2.5">
@@ -746,7 +746,7 @@ export default function AdminSettingsPage() {
                 onClick={() => setActiveTab("schedule")}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                   activeTab === "schedule"
-                    ? "bg-white text-sky-600 shadow-sm dark:bg-[#111318] dark:text-sky-400"
+                    ? "bg-white text-[#1D4ED8] shadow-sm dark:bg-[#111318] dark:text-blue-400"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
@@ -945,7 +945,7 @@ export default function AdminSettingsPage() {
                     <div key={key} className="w-full max-w-full min-w-0 space-y-4 p-4 sm:p-6">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-extrabold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                          <span className="rounded-lg bg-[#2563EB]/15 px-2.5 py-1 text-xs font-extrabold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-blue-300">
                             KULIAH REGULER
                           </span>
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -994,7 +994,7 @@ export default function AdminSettingsPage() {
                           value={urlInputs[key] ?? ""}
                           onChange={(e) => handlePasteScheduleUrl(source.prodi, e.target.value)}
                           placeholder="https://docs.google.com/spreadsheets/d/1zLsq5rA_s5no2oMH.../edit?gid=418762168#gid=418762168"
-                          className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white dark:border-white/10 dark:bg-[#161920]/60 dark:text-slate-100"
+                          className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-800 outline-none transition focus:border-[#2563EB] focus:bg-white dark:border-white/10 dark:bg-[#161920]/60 dark:text-slate-100"
                         />
                       </div>
 
@@ -1016,7 +1016,7 @@ export default function AdminSettingsPage() {
                                 ),
                               )
                             }
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#111318] dark:text-slate-100"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-[#2563EB] dark:border-white/10 dark:bg-[#111318] dark:text-slate-100"
                           />
                         </div>
 
@@ -1036,7 +1036,7 @@ export default function AdminSettingsPage() {
                                 ),
                               )
                             }
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#111318] dark:text-slate-100"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-[#2563EB] dark:border-white/10 dark:bg-[#111318] dark:text-slate-100"
                           />
                         </div>
 
@@ -1067,7 +1067,7 @@ export default function AdminSettingsPage() {
                             type="button"
                             onClick={() => void handleSaveAndSyncSchedule(source)}
                             disabled={syncingKey === key || testingKey === key}
-                            className="inline-flex flex-[1.4] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-500 disabled:opacity-50"
+                            className="inline-flex flex-[1.4] items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-500 disabled:opacity-50"
                           >
                             {syncingKey === key ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1105,7 +1105,7 @@ export default function AdminSettingsPage() {
         <section className="rounded-3xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#1D4ED8] dark:bg-[#2563EB]/15 dark:text-blue-400">
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
               <div className="space-y-1">
@@ -1120,7 +1120,7 @@ export default function AdminSettingsPage() {
 
             <Link
               href="/dashboard/class"
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-500"
+              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-500"
             >
               <Settings2 className="h-4 w-4" />
               <span>Kelola di Ruang Kelas</span>

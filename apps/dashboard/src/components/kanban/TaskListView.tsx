@@ -208,7 +208,7 @@ export function TaskListView({
               onClick={() => (selectionMode ? exitSelectionMode() : setSelectionMode(true))}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 selectionMode
-                  ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:text-sky-300"
+                  ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:text-blue-300"
                   : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1B1F27]"
               }`}
             >
@@ -222,7 +222,7 @@ export function TaskListView({
 
       {/* Bulk Action Bar */}
       {selectionMode && filteredTasks.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-liquid-accent/25 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2.5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-liquid-accent/25 bg-blue-50/70 dark:bg-[#2563EB]/15 px-3 py-2.5 shadow-sm">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -328,7 +328,7 @@ export function TaskListView({
                 key={task.id}
                 className={`group flex items-center justify-between gap-3 p-3.5 sm:p-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-[#1B1F27]/50 ${
                   isSelected
-                    ? "bg-sky-50/60 dark:bg-sky-950/25"
+                    ? "bg-blue-50/60 dark:bg-[#2563EB]/15"
                     : isHighlighted
                       ? "bg-emerald-50/40 dark:bg-emerald-950/30"
                       : ""
@@ -361,7 +361,7 @@ export function TaskListView({
                   <div onClick={() => onSelect(task)} className="min-w-0 flex-1 cursor-pointer">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`text-sm font-semibold transition-colors group-hover:text-liquid-accent dark:group-hover:text-sky-400 ${isDone ? "line-through text-slate-400 dark:text-slate-500" : "text-slate-800 dark:text-slate-100"}`}
+                        className={`text-sm font-semibold transition-colors group-hover:text-liquid-accent dark:group-hover:text-blue-400 ${isDone ? "line-through text-slate-400 dark:text-slate-500" : "text-slate-800 dark:text-slate-100"}`}
                       >
                         {task.title}
                       </span>
