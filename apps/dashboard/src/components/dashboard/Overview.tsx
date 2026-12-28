@@ -1,14 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AlertCircle, BarChart3, Check, CheckCircle2, Clock3, Flame, ListTodo, Loader2, TrendingUp } from "lucide-react";
-import type { Course, Schedule, Task } from "@/types";
+import type { Course, Schedule, Task, User } from "@/types";
 import { formatWib } from "@/lib/datetime";
 import { formatCourseCode } from "@/lib/course-code";
 import { OverviewSchedule } from "./OverviewSchedule";
 import { OverviewExam } from "./OverviewExam";
 import { OverviewClassGroups } from "./OverviewClassGroups";
 import { TaskDetailModal } from "@/components/kanban/TaskDetailModal";
+import { EditTaskModal } from "@/components/tasks/EditTaskModal";
+import { DeleteTaskModal } from "@/components/tasks/DeleteTaskModal";
+import { useToast } from "@/components/providers/ToastProvider";
 
 interface OverviewProps {
   tasks: Task[];
@@ -16,6 +20,7 @@ interface OverviewProps {
   courses?: Course[];
   roles?: string[];
   userId?: string;
+  user?: User | null;
   onTaskMutate?: () => void;
   taskBoardSlot?: React.ReactNode;
 }
@@ -26,15 +31,20 @@ export function Overview({
   courses = [],
   roles = [],
   userId,
+  user,
   onTaskMutate,
   taskBoardSlot,
 }: OverviewProps) {
+  const { showToast } = useToast();
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [editTask, setEditTask] = useState<Task | null>(null);
+  const [deleteTask, setDeleteTask] = useState<Task | null>(null);
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
   async function handleQuickComplete(task: Task, e: React.MouseEvent) {
     e.stopPropagation();
     if (completingTaskId) return;
+    const prevStatus = task.status;
 
     try {
       setCompletingTaskId(task.id);
@@ -43,11 +53,33 @@ export function Overview({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "DONE" }),
       });
-      if (res.ok) {
-        onTaskMutate?.();
+      if (!res.ok) {
+        throw new Error("Status gagal diperbarui");
       }
+      onTaskMutate?.();
+      showToast({
+        variant: "success",
+        title: "Tugas ditandai selesai",
+        description: task.title,
+        action: {
+          label: "Batalkan",
+          onClick: async () => {
+            const undoRes = await fetch(`/api/tasks/${task.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: prevStatus }),
+            });
+            if (undoRes.ok) {
+              onTaskMutate?.();
+            } else {
+              showToast({ variant: "error", title: "Gagal membatalkan perubahan" });
+            }
+          },
+        },
+      });
     } catch (err) {
       console.error("Gagal menyelesaikan tugas:", err);
+      showToast({ variant: "error", title: "Gagal menyelesaikan tugas", description: "Silakan coba lagi." });
     } finally {
       setCompletingTaskId(null);
     }
@@ -64,13 +96,15 @@ export function Overview({
 
   const completionRate = tasks.length > 0 ? Math.round((done / tasks.length) * 100) : 0;
 
+  const activeTasksCount = tasks.filter((task) => task.status !== "DONE").length;
+
   // Beban tugas per mata kuliah
-  const courseWorkloadMap = new Map<string, { code: string; name: string; count: number }>();
+  const courseWorkloadMap = new Map<string, { id: string; code: string; name: string; count: number }>();
   tasks
     .filter((t) => t.status !== "DONE" && t.course)
     .forEach((t) => {
       const course = t.course!;
-      const curr = courseWorkloadMap.get(course.id) || { code: course.code, name: course.name, count: 0 };
+      const curr = courseWorkloadMap.get(course.id) || { id: course.id, code: course.code, name: course.name, count: 0 };
       curr.count += 1;
       courseWorkloadMap.set(course.id, curr);
     });
@@ -96,24 +130,28 @@ export function Overview({
     {
       label: "Total Tugas",
       value: tasks.length,
+      href: "/dashboard/tasks",
       icon: ListTodo,
       tone: "bg-blue-50 text-blue-600 dark:bg-[#2563EB]/15 dark:text-blue-400",
     },
     {
       label: "Selesai",
       value: done,
+      href: "/dashboard/tasks?status=DONE",
       icon: CheckCircle2,
       tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400",
     },
     {
       label: "Berjalan",
       value: inProgress,
+      href: "/dashboard/tasks?status=IN_PROGRESS",
       icon: Clock3,
       tone: "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400",
     },
     {
       label: "Terlambat",
       value: overdue,
+      href: "/dashboard/tasks?status=ACTIVE",
       icon: AlertCircle,
       tone: "bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400",
     },
@@ -127,9 +165,10 @@ export function Overview({
           const Icon = stat.icon;
 
           return (
-            <div
+            <Link
               key={stat.label}
-              className="min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5"
+              href={stat.href}
+              className="group min-w-0 rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass transition hover:-translate-y-0.5 hover:border-blue-300 dark:border-white/[0.08] dark:bg-[#111318] dark:hover:border-[#2563EB]/40 sm:p-5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -141,11 +180,11 @@ export function Overview({
                   </p>
                 </div>
 
-                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${stat.tone}`}>
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 sm:h-11 sm:w-11 ${stat.tone}`}>
                   <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>
@@ -348,30 +387,84 @@ export function Overview({
           task={selectedTask}
           courses={courses}
           roles={roles}
+          user={user}
           userId={userId}
           onClose={() => setSelectedTask(null)}
           onSubtasksMutated={onTaskMutate}
+          onEdit={(t) => {
+            setSelectedTask(null);
+            setEditTask(t);
+          }}
           onStatusChange={async (t, newStatus) => {
+            const prevStatus = t.status;
             try {
-              await fetch(`/api/tasks/${t.id}`, {
+              const res = await fetch(`/api/tasks/${t.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: newStatus }),
               });
+              if (!res.ok) throw new Error("Gagal mengubah status tugas");
               onTaskMutate?.();
               setSelectedTask((prev) => (prev ? { ...prev, status: newStatus } : null));
+              if (newStatus === "DONE") {
+                showToast({
+                  variant: "success",
+                  title: "Tugas ditandai selesai",
+                  description: t.title,
+                  action: {
+                    label: "Batalkan",
+                    onClick: async () => {
+                      const undoRes = await fetch(`/api/tasks/${t.id}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status: prevStatus }),
+                      });
+                      if (undoRes.ok) onTaskMutate?.();
+                    },
+                  },
+                });
+              }
             } catch (err) {
               console.error("Gagal mengubah status tugas:", err);
+              showToast({ variant: "error", title: "Gagal mengubah status tugas" });
             }
           }}
-          onDelete={async (t) => {
-            try {
-              await fetch(`/api/tasks/${t.id}`, { method: "DELETE" });
-              onTaskMutate?.();
-              setSelectedTask(null);
-            } catch (err) {
-              console.error("Gagal menghapus tugas:", err);
+          onDelete={(t) => {
+            setSelectedTask(null);
+            setDeleteTask(t);
+          }}
+        />
+      )}
+
+      {editTask && (
+        <EditTaskModal
+          open={Boolean(editTask)}
+          task={editTask}
+          courses={courses}
+          roles={roles}
+          onClose={() => setEditTask(null)}
+          onUpdated={() => {
+            setEditTask(null);
+            onTaskMutate?.();
+            showToast({ variant: "success", title: "Tugas berhasil diperbarui" });
+          }}
+        />
+      )}
+
+      {deleteTask && (
+        <DeleteTaskModal
+          open={Boolean(deleteTask)}
+          task={deleteTask}
+          onClose={() => setDeleteTask(null)}
+          onConfirm={async (t) => {
+            const res = await fetch(`/api/tasks/${t.id}`, { method: "DELETE" });
+            if (!res.ok) {
+              const errData = await res.json().catch(() => null);
+              throw new Error(errData?.error ?? "Gagal menghapus tugas");
             }
+            setDeleteTask(null);
+            onTaskMutate?.();
+            showToast({ variant: "success", title: "Tugas berhasil dihapus" });
           }}
         />
       )}
@@ -393,12 +486,16 @@ export function Overview({
               <p className="py-2 text-xs text-slate-400 dark:text-slate-500">Semua tugas mata kuliah sudah selesai.</p>
             ) : (
               topCourseWorkloads.map((cw) => {
-                const percentage = Math.min(100, Math.round((cw.count / Math.max(1, inProgress + overdue)) * 100));
+                const percentage = Math.min(100, Math.round((cw.count / Math.max(1, activeTasksCount)) * 100));
                 const shortCode = formatCourseCode(cw.code, cw.name);
                 return (
-                  <div key={cw.code} className="space-y-1">
+                  <Link
+                    key={cw.id}
+                    href={`/dashboard/tasks?courseId=${encodeURIComponent(cw.id)}`}
+                    className="group block space-y-1 rounded-lg px-1.5 py-1 -mx-1.5 transition hover:bg-slate-50 dark:hover:bg-white/[0.03]"
+                  >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="min-w-0 flex-1 truncate font-medium text-liquid-text dark:text-slate-200">
+                      <span className="min-w-0 flex-1 truncate font-medium text-liquid-text group-hover:text-liquid-accent dark:text-slate-200 dark:group-hover:text-blue-400">
                         [{shortCode}] {cw.name}
                       </span>
                       <span className="shrink-0 font-semibold text-liquid-accent dark:text-blue-400">{cw.count} tugas</span>
@@ -406,7 +503,7 @@ export function Overview({
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
                       <div className="h-full rounded-full bg-liquid-accent" style={{ width: `${percentage}%` }} />
                     </div>
-                  </div>
+                  </Link>
                 );
               })
             )}

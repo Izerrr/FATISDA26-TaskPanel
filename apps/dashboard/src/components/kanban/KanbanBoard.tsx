@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { LayoutGrid, List, CalendarDays, Sparkles, PanelRightClose, PanelRightOpen } from "lucide-react";
 import type { Task, TaskStatus } from "@/types";
@@ -52,17 +52,36 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
 
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const paramTaskId = searchParams.get("taskId");
+  const lastOpenedParamIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (paramTaskId && tasks.length > 0) {
+    if (!paramTaskId) {
+      lastOpenedParamIdRef.current = null;
+      return;
+    }
+    if (lastOpenedParamIdRef.current === paramTaskId) return;
+    if (tasks.length > 0) {
       const target = tasks.find((t) => t.id === paramTaskId);
       if (target) {
+        lastOpenedParamIdRef.current = paramTaskId;
         setDetailTask(target);
       }
     }
   }, [paramTaskId, tasks]);
+
+  function handleCloseDetailModal() {
+    setDetailTask(null);
+    if (paramTaskId) {
+      const nextParams = new URLSearchParams(searchParams.toString());
+      nextParams.delete("taskId");
+      const query = nextParams.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }
+  }
 
   useEffect(() => {
     try {
@@ -449,8 +468,9 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
               isMobileSingleView={true}
               onSelect={(task) => setDetailTask(task)}
               onMoveStatus={handleMoveTask}
-              onEdit={(task) => (canModifyTask(task) ? setEditingTask(task) : undefined)}
-              onDelete={(task) => (canModifyTask(task) ? setDeletingTask(task) : undefined)}
+              canModifyTask={canModifyTask}
+              onEdit={(task) => setEditingTask(task)}
+              onDelete={(task) => setDeletingTask(task)}
             />
           </div>
 
@@ -480,8 +500,9 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
                           onToggleCollapse={isDone ? toggleDoneCollapsed : undefined}
                           onSelect={(task) => setDetailTask(task)}
                           onMoveStatus={handleMoveTask}
-                          onEdit={(task) => (canModifyTask(task) ? setEditingTask(task) : undefined)}
-                          onDelete={(task) => (canModifyTask(task) ? setDeletingTask(task) : undefined)}
+                          canModifyTask={canModifyTask}
+                          onEdit={(task) => setEditingTask(task)}
+                          onDelete={(task) => setDeletingTask(task)}
                         />
                       </div>
                     );
@@ -500,7 +521,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
           roles={roles}
           userId={user?.id}
           user={user}
-          onClose={() => setDetailTask(null)}
+          onClose={handleCloseDetailModal}
           onEdit={(task) => {
             setDetailTask(null);
             setEditingTask(task);

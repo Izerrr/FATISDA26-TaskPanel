@@ -41,7 +41,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const StatusIcon = statusIcon[task.status];
-  const urgency = getUrgency(task.dueDate);
+  const urgency = getUrgency(task.dueDate, task.status);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -123,7 +123,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                 e.stopPropagation();
                 setMenuOpen((prev) => !prev);
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-300 transition"
+              className="flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-600 dark:hover:text-slate-200 transition"
               aria-label="Menu Opsi Tugas"
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -141,7 +141,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                       setMenuOpen(false);
                       onEdit(task);
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition"
                   >
                     <Pencil className="h-3.5 w-3.5 text-slate-400" />
                     <span>Edit</span>
@@ -173,7 +173,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
                           setMenuOpen(false);
                           onMoveStatus(task, targetStatus);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-liquid-accent dark:hover:text-blue-400 transition-colors"
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-liquid-accent dark:hover:text-blue-400 transition-colors"
                       >
                         <span>{KANBAN_META[targetStatus].label}</span>
                         <ArrowRight className="h-3 w-3 opacity-60" />
@@ -187,7 +187,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
         )}
       </div>
 
-      {task.description && <p className="mt-2.5 pl-6 line-clamp-3 text-xs leading-5 text-liquid-text-secondary dark:text-slate-400">{task.description}</p>}
+      {task.description && <p className="mt-2.5 pl-0 sm:pl-6 line-clamp-3 text-xs leading-5 text-liquid-text-secondary dark:text-slate-400">{task.description}</p>}
 
       <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2 pl-0 sm:pl-6">
         <span

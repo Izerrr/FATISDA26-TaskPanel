@@ -170,7 +170,7 @@ export default function ExamSchedulePage() {
         ? null
         : selectedKelas;
 
-  const { exams, isLoading, isOfflineCache, mutate } = useExamSchedule({
+  const { exams, isLoading, isError, isOfflineCache, mutate } = useExamSchedule({
     prodi,
     semester: querySemester,
     kelas: queryKelas,
@@ -755,8 +755,28 @@ export default function ExamSchedulePage() {
           </div>
         )}
 
+        {/* Error State */}
+        {!isLoading && isError && (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-8 text-center dark:border-rose-900/50 dark:bg-rose-950/30 sm:p-10">
+            <AlertTriangle className="mx-auto h-9 w-9 text-rose-500 dark:text-rose-400" />
+            <h3 className="mt-3 text-sm font-bold text-rose-900 dark:text-rose-200">
+              Gagal Memuat Jadwal Ujian
+            </h3>
+            <p className="mx-auto mt-1 max-w-sm text-xs text-rose-700 dark:text-rose-300">
+              Terjadi kendala saat mengambil jadwal ujian {activeType}. Periksa koneksi lalu coba kembali.
+            </p>
+            <button
+              type="button"
+              onClick={() => void mutate()}
+              className="mt-4 inline-flex items-center justify-center rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
         {/* Empty State */}
-        {!isLoading && filteredExams.length === 0 && (
+        {!isLoading && !isError && filteredExams.length === 0 && (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white/50 p-10 text-center dark:border-white/[0.08] dark:bg-[#111318]/50 sm:p-12">
             <GraduationCap className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
             <h3 className="mt-3 text-sm font-bold text-slate-800 dark:text-slate-100">

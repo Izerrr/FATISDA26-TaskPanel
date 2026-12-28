@@ -591,6 +591,7 @@ export function Sidebar({
         }`}
         role="dialog"
         aria-modal="true"
+        aria-hidden={!mobileOpen}
         aria-label="Menu navigasi"
       >
         <div

@@ -3,6 +3,7 @@
 import { AGAMA_OPTIONS } from "@/lib/schedule/constants";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { useAgamaPreference } from "@/hooks/useAgamaPreference";
+import { useGuild } from "@/components/providers/GuildProvider";
 import { useSchedule } from "@/hooks/useSchedule";
 import { useExamMode } from "@/hooks/useExamMode";
 import { useRole } from "@/hooks/useRole";
@@ -73,8 +75,11 @@ const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 export default function SchedulePage() {
   const { user } = useRole();
-  const { tasks } = useTasks();
+  const { selectedGuild } = useGuild();
+  const { tasks } = useTasks(selectedGuild);
   const { examMode } = useExamMode();
+  const searchParams = useSearchParams();
+  const highlightCourseId = searchParams.get("courseId");
 
   const [selectedSemester, setSelectedSemester] = useState<number>(user?.semester ?? 1);
   const [selectedAgama, handleAgamaChange] = useAgamaPreference();
@@ -86,13 +91,29 @@ export default function SchedulePage() {
     }
   }, [user?.semester]);
 
-  const { schedules, isLoading, isError, isOfflineCache } = useSchedule({
+  const { schedules, isLoading, isError, isOfflineCache, mutate } = useSchedule({
     semester: selectedSemester,
     agama: selectedAgama,
   });
 
   const today = getTodayDay();
   const [selectedDay, setSelectedDay] = useState(today);
+
+  useEffect(() => {
+    if (!highlightCourseId || schedules.length === 0) return;
+    const match = schedules.find((s) => s.courseId === highlightCourseId || s.course?.id === highlightCourseId);
+    if (match) {
+      setSelectedDay(match.day);
+    }
+  }, [highlightCourseId, schedules]);
+
+  const dayCounts = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const s of schedules) {
+      counts[s.day] = (counts[s.day] ?? 0) + 1;
+    }
+    return counts;
+  }, [schedules]);
 
   const selectedSchedules = useMemo(() => {
     return sortSchedules(schedules.filter((schedule) => schedule.day === selectedDay));
@@ -301,6 +322,17 @@ export default function SchedulePage() {
                   }`}
                 >
                   {day.label}
+                  {dayCounts[day.value] > 0 && (
+                    <span
+                      className={`ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                      }`}
+                    >
+                      {dayCounts[day.value]}
+                    </span>
+                  )}
                   {isToday && (
                     <span
                       className={`ml-1.5 inline-block h-1.5 w-1.5 rounded-full ${
@@ -365,8 +397,15 @@ export default function SchedulePage() {
               ))}
             </div>
           ) : isError ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400">
-              Gagal memuat jadwal untuk semester ini.
+            <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400 sm:flex-row sm:items-center sm:justify-between">
+              <span>Gagal memuat jadwal untuk semester ini.</span>
+              <button
+                type="button"
+                onClick={() => void mutate()}
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
+              >
+                Coba Lagi
+              </button>
             </div>
           ) : selectedSchedules.length === 0 ? (
             <div className="rounded-xl bg-slate-50/80 p-8 text-center dark:bg-[#161920]/40">
@@ -384,11 +423,17 @@ export default function SchedulePage() {
               {selectedSchedules.map((schedule) => {
                 const cName = schedule.courseName ?? schedule.course?.name ?? "Mata kuliah";
                 const courseTasks = findTasksForCourse(cName, schedule.courseId);
+                const resolvedCourseId = schedule.courseId ?? schedule.course?.id ?? null;
+                const isHighlighted = Boolean(highlightCourseId && resolvedCourseId === highlightCourseId);
 
                 return (
                   <div
                     key={schedule.id}
-                    className="group flex flex-col gap-3 rounded-2xl border border-slate-100 p-3.5 transition-all duration-200 hover:border-slate-200 hover:shadow-sm dark:border-white/[0.08] dark:hover:border-white/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                    className={`group flex flex-col gap-3 rounded-2xl border p-3.5 transition-all duration-200 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4 ${
+                      isHighlighted
+                        ? "border-[#2563EB] bg-blue-50/40 ring-2 ring-[#2563EB]/20 dark:border-[#2563EB] dark:bg-[#2563EB]/10"
+                        : "border-slate-100 hover:border-slate-200 dark:border-white/[0.08] dark:hover:border-white/20"
+                    }`}
                   >
                     <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
                       <div className="w-14 shrink-0 sm:w-[4.5rem]">
@@ -401,9 +446,18 @@ export default function SchedulePage() {
                       </div>
 
                       <div className="min-w-0 flex-1 border-l border-slate-100 pl-3 dark:border-white/[0.08] sm:pl-4">
-                        <p className="text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400">
-                          {cName}
-                        </p>
+                        {resolvedCourseId ? (
+                          <Link
+                            href={`/dashboard/courses/${encodeURIComponent(resolvedCourseId)}`}
+                            className="inline-block text-sm font-semibold text-liquid-text transition-colors hover:underline group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400"
+                          >
+                            {cName}
+                          </Link>
+                        ) : (
+                          <p className="text-sm font-semibold text-liquid-text transition-colors group-hover:text-liquid-accent dark:text-slate-100 dark:group-hover:text-blue-400">
+                            {cName}
+                          </p>
+                        )}
 
                         {schedule.course?.code && (
                           <p className="mt-0.5 text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400">
@@ -419,6 +473,15 @@ export default function SchedulePage() {
                               <UserRound className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
                               <span className="truncate">{schedule.lecturer}</span>
                             </span>
+                          )}
+
+                          {courseTasks.length > 0 && resolvedCourseId && (
+                            <Link
+                              href={`/dashboard/tasks?courseId=${encodeURIComponent(resolvedCourseId)}`}
+                              className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1D4ED8] transition hover:bg-blue-100 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300"
+                            >
+                              {courseTasks.length} tugas aktif
+                            </Link>
                           )}
                         </div>
                       </div>

@@ -29,9 +29,16 @@ export function ProfileMenu() {
         setOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
@@ -47,6 +54,8 @@ export function ProfileMenu() {
           className="flex h-9 w-9 items-center justify-center rounded-xl p-0.5 transition hover:bg-black/[0.04] dark:hover:bg-[#1B1F27] ring-2 ring-transparent hover:ring-liquid-accent/30"
           title="Menu Profil Saya"
           aria-label="Menu Profil Saya"
+          aria-expanded={open}
+          aria-haspopup="menu"
         >
           {displayAvatar ? (
             <img

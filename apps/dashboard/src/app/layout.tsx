@@ -4,6 +4,7 @@ import { AuthProvider } from "@/components/providers/AuthProvider";
 import { GuildProvider } from "@/components/providers/GuildProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SessionManager } from "@/components/providers/SessionManager";
+import { ToastProvider } from "@/components/providers/ToastProvider";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { NetworkStatus } from "@/components/ui/NetworkStatus";
 import "./globals.css";
@@ -128,9 +129,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <SessionManager>
               <GuildProvider>
-                {children}
-                <InstallPrompt />
-                <NetworkStatus />
+                <ToastProvider>
+                  {children}
+                  <InstallPrompt />
+                  <NetworkStatus />
+                </ToastProvider>
               </GuildProvider>
             </SessionManager>
           </AuthProvider>

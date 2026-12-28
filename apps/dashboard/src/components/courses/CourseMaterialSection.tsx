@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, CheckCircle2, Clock3, ExternalLink, FileText, FolderGit2, HardDrive, Info, Loader2, MessageCircle, Pencil, Plus, Send, Settings, Sparkles, Trash2, X } from "lucide-react";
 
@@ -53,6 +53,18 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
   const [sugError, setSugError] = useState<string | null>(null);
   const [sugSuccess, setSugSuccess] = useState<string | null>(null);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!suggestOpen && !modalOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setSuggestOpen(false);
+        setModalOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [suggestOpen, modalOpen]);
 
   async function handleSubmitSuggestion(e: React.FormEvent) {
     e.preventDefault();
@@ -330,7 +342,27 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                       <span>Atur Link Sekarang</span>
                     </button>
                   ) : (
-                    <span className="text-[11px] text-slate-400 italic">Menunggu PJ Matkul</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const mappedType =
+                          item.type === "DRIVE"
+                            ? "DRIVE"
+                            : item.type === "MODULE"
+                              ? "MODUL"
+                              : item.type === "SYLLABUS"
+                                ? "SILABUS"
+                                : "OTHER";
+                        setSugType(mappedType);
+                        setSugError(null);
+                        setSugSuccess(null);
+                        setSuggestOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-300"
+                    >
+                      <Send className="h-3 w-3" />
+                      <span>Usulkan Link</span>
+                    </button>
                   )}
                 </div>
               </div>
@@ -430,11 +462,20 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Suggest Material Modal (Crowdsourced by Students) */}
       {suggestOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setSuggestOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="suggest-vault-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Usulkan Materi: {course.name}</h3>
+                <h3 id="suggest-vault-title" className="text-sm font-bold text-slate-900 dark:text-white">Usulkan Materi: {course.name}</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Bagikan link catatan, drive, atau referensi agar ditinjau PJ Matkul.</p>
               </div>
               <button type="button" onClick={() => setSuggestOpen(false)} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]">
@@ -516,11 +557,20 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
 
       {/* Quick Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-vault-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-2xl overflow-y-auto max-h-[90vh]"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Kelola Course Vault: {course.name}</h3>
+                <h3 id="edit-vault-title" className="text-sm font-bold text-slate-900 dark:text-white">Kelola Course Vault: {course.name}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tautan yang Anda simpan akan tersimpan di database dan langsung tampil untuk seluruh mahasiswa.</p>
               </div>
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]">

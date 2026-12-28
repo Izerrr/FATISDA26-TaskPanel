@@ -74,7 +74,8 @@ export function TopNav({
             type="button"
             onClick={onNewTask}
             className="flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-liquid-accent px-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-liquid-accent-hover active:scale-95 sm:px-3"
-            title="Tambah Tugas Baru"
+            title="Tambah Tugas Baru (Alt+N)"
+            aria-label="Tambah Tugas Baru"
           >
             <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             <span className="hidden sm:inline">Tugas Baru</span>

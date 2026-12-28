@@ -139,7 +139,17 @@ export default function ProfilePage() {
                     key={String(r)}
                     className="rounded-full bg-liquid-accent/10 px-2.5 py-0.5 text-[10px] font-bold text-liquid-accent dark:bg-[#2563EB]/20 dark:text-blue-300"
                   >
-                    {r === "ADMIN" ? "Administrator" : r === "PJ_KELAS" ? "PJ Kelas" : r === "PJ_MATKUL" ? "PJ Matkul" : "Mahasiswa"}
+                    {r === "OWNER"
+                      ? "Owner"
+                      : r === "ADMIN"
+                        ? "Administrator"
+                        : r === "KETUA_ANGKATAN"
+                          ? "Ketua Angkatan"
+                          : r === "PJ_KELAS"
+                            ? "PJ Kelas"
+                            : r === "PJ_MATKUL"
+                              ? "PJ Matkul"
+                              : "Mahasiswa"}
                   </span>
                 ))}
               </div>

@@ -130,7 +130,12 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
     setDescription(parsed.description ?? "");
     setCourseId(parsed.courseId);
     setDueDate(parsed.dueDate);
-    setScope(parsed.scope);
+    // Only overwrite scope if user is still on PERSONAL or text explicitly names group/class
+    const hasExplicitGroup = /\b(kelompok|grup|group|tim)\b/i.test(aiInput);
+    const hasExplicitClass = /\b(kelas|angkatan|bersama|bareng)\b/i.test(aiInput);
+    if (scope === "PERSONAL" || hasExplicitGroup || hasExplicitClass) {
+      setScope(parsed.scope);
+    }
   }
 
   function handleApplyAiAndSwitch() {
@@ -233,13 +238,16 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-task-modal-title"
         className="relative flex w-full max-w-[460px] flex-col rounded-3xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-2xl overflow-hidden max-h-[90vh] my-auto cursor-default"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] px-5 py-3.5 bg-slate-50 dark:bg-[#111318]">
           <div>
-            <h2 className="text-base font-bold text-slate-800 dark:text-white">Tugas Baru</h2>
+            <h2 id="new-task-modal-title" className="text-base font-bold text-slate-800 dark:text-white">Tugas Baru</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">Pilih mode pengisian manual atau otomatis dengan AI.</p>
           </div>
 

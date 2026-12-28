@@ -261,6 +261,7 @@ export function AnnouncementPopover() {
   }
 
   async function handleDeleteAnnouncement(id: string) {
+    if (typeof window !== "undefined" && !window.confirm("Hapus pengumuman ini?")) return;
     try {
       const res = await fetch(`/api/announcements/${id}`, { method: "DELETE" });
       if (res.ok) {

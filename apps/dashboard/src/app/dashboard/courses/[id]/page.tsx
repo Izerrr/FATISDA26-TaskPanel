@@ -79,10 +79,10 @@ export default function CourseDetailPage() {
   }
 
   const isOwnAcademicContext = user?.prodi === course.prodi && (!course.kelas || !user.kelas || course.kelas === user.kelas);
-  const canEdit = user?.roles?.some((r) => ["ADMIN", "PJ_KELAS", "PJ_MATKUL"].includes(r)) || false;
+  const canEdit = user?.roles?.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r)) || false;
 
   return (
-    <DashboardFrame>
+    <DashboardFrame defaultTaskPreset={{ courseId: course.id, courseName: course.name }}>
       <div className="space-y-6">
         {/* Back */}
         <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm font-medium text-liquid-text-secondary transition hover:text-liquid-accent dark:text-slate-400 dark:hover:text-blue-400">

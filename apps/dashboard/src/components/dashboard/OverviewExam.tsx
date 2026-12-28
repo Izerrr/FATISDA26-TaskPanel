@@ -93,7 +93,7 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
 
   const activeExamType = examMode.activeType ?? "UTS";
 
-  const { exams, isLoading, isError } = useExamSchedule({
+  const { exams, isLoading, isError, mutate } = useExamSchedule({
     prodi: currentProdi,
     semester: currentSemester,
     kelas: currentKelas,
@@ -167,7 +167,25 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
     );
   }
 
-  if (isError || exams.length === 0) {
+  if (isError) {
+    return (
+      <section className="flex flex-col gap-2.5 rounded-2xl border border-amber-200/80 bg-white p-4 shadow-glass dark:border-amber-800/40 dark:bg-[#111318] sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Jadwal ujian belum dapat dimuat</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Periksa koneksi lalu coba muat ulang.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void mutate()}
+          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
+        >
+          Coba Lagi
+        </button>
+      </section>
+    );
+  }
+
+  if (exams.length === 0) {
     return null;
   }
 

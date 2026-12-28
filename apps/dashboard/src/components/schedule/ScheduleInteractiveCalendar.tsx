@@ -370,11 +370,11 @@ export function ScheduleInteractiveCalendar({
           let arrowHorizontalClass = "left-1/2 -translate-x-1/2";
 
           if (colIndex <= 1) {
-            horizontalPositionClass = "left-0 sm:left-1/2 sm:-translate-x-1/2";
-            arrowHorizontalClass = "left-4 sm:left-1/2 sm:-translate-x-1/2";
+            horizontalPositionClass = "left-0";
+            arrowHorizontalClass = "left-4";
           } else if (colIndex >= 5) {
-            horizontalPositionClass = "right-0 sm:left-1/2 sm:-translate-x-1/2";
-            arrowHorizontalClass = "right-4 sm:left-1/2 sm:-translate-x-1/2";
+            horizontalPositionClass = "right-0";
+            arrowHorizontalClass = "right-4";
           }
 
           return (

@@ -2,36 +2,67 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
 import { BookOpen, ChevronRight, FileText, FolderGit2, HardDrive, Search, Sparkles, ClipboardList } from "lucide-react";
 
 import { useCourses } from "@/hooks/useCourses";
+import { useAgamaPreference } from "@/hooks/useAgamaPreference";
 import { useRole } from "@/hooks/useRole";
 import { useTasks } from "@/hooks/useTasks";
 import { useGuild } from "@/components/providers/GuildProvider";
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
 import { formatCourseCode } from "@/lib/course-code";
+import { matchesAgamaFilter } from "@/lib/schedule/constants";
 import type { Course } from "@/types";
+
+interface VaultSummaryItem {
+  courseId?: string | null;
+  courseName: string;
+  driveUrl?: string | null;
+  modulUrl?: string | null;
+  silabusUrl?: string | null;
+}
+
+const vaultFetcher = (url: string) =>
+  fetch(url, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : { vaults: [] }))
+    .catch(() => ({ vaults: [] }));
 
 export default function CoursesPage() {
   const { courses, isLoading, isError } = useCourses();
+  const [prefAgama] = useAgamaPreference();
   const { user, roles } = useRole();
   const { selectedGuild } = useGuild();
   const { tasks } = useTasks(selectedGuild);
+  const { data: vaultData } = useSWR<{ vaults?: VaultSummaryItem[] }>("/api/vault", vaultFetcher);
   const [search, setSearch] = useState("");
 
   const canManageVault = useMemo(() => {
     return roles.some((r) => ["ADMIN", "OWNER", "PJ_KELAS", "PJ_MATKUL", "KETUA_ANGKATAN"].includes(r));
   }, [roles]);
 
+  const vaultMap = useMemo(() => {
+    const map = new Map<string, VaultSummaryItem>();
+    for (const v of vaultData?.vaults ?? []) {
+      if (v.courseId) map.set(v.courseId, v);
+      map.set(v.courseName.trim().toLowerCase(), v);
+    }
+    return map;
+  }, [vaultData?.vaults]);
+
   const filteredCourses = useMemo(() => {
+    const agamaFiltered =
+      prefAgama === "all" || prefAgama === "semua"
+        ? courses
+        : courses.filter((course: Course) => matchesAgamaFilter(course.name, prefAgama));
     const query = search.trim().toLowerCase();
 
     if (!query) {
-      return courses;
+      return agamaFiltered;
     }
 
-    return courses.filter((course: Course) => course.name.toLowerCase().includes(query) || course.code.toLowerCase().includes(query));
-  }, [courses, search]);
+    return agamaFiltered.filter((course: Course) => course.name.toLowerCase().includes(query) || course.code.toLowerCase().includes(query));
+  }, [courses, search, prefAgama]);
 
   return (
     <DashboardFrame>
@@ -202,21 +233,31 @@ export default function CoursesPage() {
                       </div>
                     </div>
 
-                  {/* Bottom Vault Resources Footer */}
-                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.08] pt-3 text-[11px] gap-2 flex-wrap">
-                    <span className="text-[11px] font-medium text-slate-400 shrink-0">Vault:</span>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-blue-200/50 dark:border-[#2563EB]/25 bg-blue-50/80 dark:bg-[#2563EB]/15 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-                        <HardDrive className="h-3 w-3" /> Drive
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-purple-200/50 dark:border-purple-900/40 bg-purple-50/80 dark:bg-purple-950/40 px-2.5 py-1 text-[11px] font-semibold text-purple-600 dark:text-purple-400">
-                        <FolderGit2 className="h-3 w-3" /> Modul
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200/50 dark:border-emerald-900/40 bg-emerald-50/80 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                        <FileText className="h-3 w-3" /> RPS
-                      </span>
-                    </div>
-                  </div>
+                  {/* Bottom Vault Resources Footer (real availability) */}
+                  {(() => {
+                    const v = vaultMap.get(course.id) ?? vaultMap.get(course.name.trim().toLowerCase());
+                    const hasDrive = Boolean(v?.driveUrl);
+                    const hasModul = Boolean(v?.modulUrl);
+                    const hasRps = Boolean(v?.silabusUrl);
+                    const badgeBase = "inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold";
+                    const emptyBadge = "border-dashed border-slate-200 bg-transparent text-slate-400 dark:border-white/10 dark:text-slate-500";
+                    return (
+                      <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.08] pt-3 text-[11px] gap-2 flex-wrap">
+                        <span className="text-[11px] font-medium text-slate-400 shrink-0">Vault:</span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={`${badgeBase} ${hasDrive ? "border-blue-200/50 dark:border-[#2563EB]/25 bg-blue-50/80 dark:bg-[#2563EB]/15 text-blue-600 dark:text-blue-400" : emptyBadge}`}>
+                            <HardDrive className="h-3 w-3" /> Drive
+                          </span>
+                          <span className={`${badgeBase} ${hasModul ? "border-purple-200/50 dark:border-purple-900/40 bg-purple-50/80 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" : emptyBadge}`}>
+                            <FolderGit2 className="h-3 w-3" /> Modul
+                          </span>
+                          <span className={`${badgeBase} ${hasRps ? "border-emerald-200/50 dark:border-emerald-900/40 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" : emptyBadge}`}>
+                            <FileText className="h-3 w-3" /> RPS
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </Link>
               );
             })}

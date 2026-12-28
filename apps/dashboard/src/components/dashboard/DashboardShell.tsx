@@ -42,7 +42,7 @@ export function DashboardShell() {
 
   const { tasks, isLoading: tasksLoading, isError: tasksError, mutate } = useTasks(selectedGuild);
 
-  const { schedules, isLoading: schedulesLoading, isError: schedulesError } = useSchedule();
+  const { schedules, isLoading: schedulesLoading, isError: schedulesError, mutate: mutateSchedules } = useSchedule();
 
   const [search, setSearch] = useState("");
 
@@ -184,16 +184,34 @@ export function DashboardShell() {
           </div>
         </div>
       ) : tasksError ? (
-        <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#111318] p-6 shadow-glass">
-          <h2 className="font-bold text-liquid-text dark:text-slate-100">Gagal memuat tugas</h2>
-
-          <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Periksa koneksi dan endpoint task.</p>
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#111318] p-6 shadow-glass sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-bold text-liquid-text dark:text-slate-100">Gagal memuat tugas</h2>
+            <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Periksa koneksi internet lalu coba muat ulang.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void mutate()}
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+          >
+            Coba Lagi
+          </button>
         </div>
       ) : schedulesError ? (
-        <div className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-[#111318] p-6 shadow-glass">
-          <h2 className="font-bold text-liquid-text dark:text-slate-100">Jadwal belum tersedia</h2>
-
-          <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Data tugas tetap tersedia, tetapi jadwal belum dapat dimuat.</p>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-[#111318] p-4 shadow-glass sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <h2 className="text-sm font-bold text-liquid-text dark:text-slate-100">Jadwal belum tersedia</h2>
+              <p className="mt-0.5 text-xs text-liquid-text-secondary dark:text-slate-400">Data tugas tetap tersedia, tetapi jadwal belum dapat dimuat.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void mutateSchedules()}
+              className="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70"
+            >
+              Muat Ulang Jadwal
+            </button>
+          </div>
 
           <Overview
             tasks={tasks}
@@ -201,7 +219,29 @@ export function DashboardShell() {
             courses={courses}
             roles={roles.map((r) => String(r))}
             userId={user?.id}
+            user={user}
             onTaskMutate={() => void mutate()}
+            taskBoardSlot={
+              <section
+                id="tasks"
+                className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-white/[0.08] dark:bg-[#111318]/90 sm:p-5"
+              >
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-bold text-liquid-text dark:text-slate-100">Papan Tugas</h2>
+                    <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">
+                      Seret tugas untuk memperbarui status pengerjaan.
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300">
+                    {visibleTasks.length} tugas
+                  </span>
+                </div>
+
+                <KanbanBoard tasks={visibleTasks} onMutated={() => void mutate()} />
+              </section>
+            }
           />
         </div>
       ) : (
@@ -211,6 +251,7 @@ export function DashboardShell() {
           courses={courses}
           roles={roles.map((r) => String(r))}
           userId={user?.id}
+          user={user}
           onTaskMutate={() => void mutate()}
           taskBoardSlot={
             <section

@@ -106,13 +106,16 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
   const selectedDateKey = useMemo(() => getCalendarDateKey(selectedDate), [selectedDate]);
 
   const examsOnSelectedDate = useMemo(() => {
+    if (!isCustomDateSelected && !result.isToday) {
+      return [];
+    }
     return activeExams
       .filter((exam) => {
         const d = new Date(exam.date);
         return !Number.isNaN(d.getTime()) && getCalendarDateKey(d) === selectedDateKey;
       })
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [activeExams, selectedDateKey]);
+  }, [activeExams, selectedDateKey, isCustomDateSelected, result.isToday]);
 
   const dayLabel = isCustomDateSelected
     ? selectedDate.toLocaleDateString("id-ID", {

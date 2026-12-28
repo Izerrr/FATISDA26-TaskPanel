@@ -51,7 +51,7 @@ export function TaskListView({
   justMovedTaskId,
 }: TaskListViewProps) {
   const [filterTab, setFilterTab] = useState<"ALL" | "ACTIVE" | "DONE">("ALL");
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);

@@ -1,37 +1,70 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { mutate as globalMutate } from "swr";
 
 import { useGuild } from "@/components/providers/GuildProvider";
 import { useGuilds } from "@/hooks/useGuilds";
 import { useRole } from "@/hooks/useRole";
 import { useCourses } from "@/hooks/useCourses";
 import { useBrowserNotifications } from "@/hooks/useBrowserNotifications";
+import { useToast } from "@/components/providers/ToastProvider";
+import type { TaskInitialPreset } from "@/components/kanban/NewTaskModal";
 
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopNav } from "@/components/layout/TopNav";
 import { MobileNav } from "@/components/layout/MobileNav";
+
+const NewTaskModal = dynamic(
+  () => import("@/components/kanban/NewTaskModal").then((m) => m.NewTaskModal),
+  { ssr: false }
+);
 
 const SIDEBAR_COLLAPSE_KEY = "taskpanel_sidebar_collapsed";
 
 interface DashboardFrameProps {
   children: React.ReactNode;
   onNewTask?: () => void;
+  defaultTaskPreset?: TaskInitialPreset | null;
 }
 
-export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
+export function DashboardFrame({ children, onNewTask, defaultTaskPreset = null }: DashboardFrameProps) {
   const { guilds, isLoading: guildsLoading } = useGuilds();
   const { selectedGuild, setSelectedGuild } = useGuild();
-  const { user } = useRole();
+  const { user, roles } = useRole();
   const { courses, isLoading: coursesLoading } = useCourses();
+  const { showToast } = useToast();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [internalCreateOpen, setInternalCreateOpen] = useState(false);
 
   const defaultFallbackGuild = "1547427568599302287";
   const effectiveGuild = selectedGuild ?? guilds[0]?.id ?? defaultFallbackGuild;
 
+  const triggerNewTask = useCallback(() => {
+    if (onNewTask) {
+      onNewTask();
+    } else {
+      setInternalCreateOpen(true);
+    }
+  }, [onNewTask]);
+
   useBrowserNotifications(Boolean(user), effectiveGuild);
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== "n") return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) return;
+      event.preventDefault();
+      triggerNewTask();
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [triggerNewTask]);
 
   useEffect(() => {
     try {
@@ -118,7 +151,7 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopNav
           onToggleMobileMenu={() => setMobileMenuOpen(true)}
-          onNewTask={onNewTask}
+          onNewTask={triggerNewTask}
           desktopCollapsed={desktopCollapsed}
           onToggleDesktopCollapse={handleToggleDesktopCollapse}
         />
@@ -131,6 +164,23 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
       </div>
 
       <MobileNav />
+
+      {!onNewTask && internalCreateOpen && (
+        <NewTaskModal
+          open={internalCreateOpen}
+          guildId={effectiveGuild}
+          courses={courses}
+          roles={roles.map((r) => String(r))}
+          user={user}
+          userId={user?.id}
+          initialPreset={defaultTaskPreset}
+          onClose={() => setInternalCreateOpen(false)}
+          onCreated={() => {
+            void globalMutate((key) => typeof key === "string" && key.startsWith("/api/tasks"));
+            showToast({ variant: "success", title: "Tugas baru berhasil dibuat" });
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -15,11 +15,12 @@ interface Props {
   onToggleCollapse?: () => void;
   onSelect?: (task: Task) => void;
   onMoveStatus?: (task: Task, newStatus: TaskStatus) => void;
+  canModifyTask?: (task: Task) => boolean;
   onEdit?: (task: Task) => void;
   onDelete?: (task: Task) => void;
 }
 
-export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTaskId, isMobileSingleView = false, isCollapsed = false, onToggleCollapse, onSelect, onMoveStatus, onEdit, onDelete }: Props) {
+export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTaskId, isMobileSingleView = false, isCollapsed = false, onToggleCollapse, onSelect, onMoveStatus, canModifyTask, onEdit, onDelete }: Props) {
   const meta = KANBAN_META[status];
   const [isExpanded, setIsExpanded] = useState(status !== "DONE");
 
@@ -45,8 +46,8 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
               isJustMoved={task.id === justMovedTaskId}
               onSelect={onSelect}
               onMoveStatus={onMoveStatus}
-              onEdit={onEdit}
-              onDelete={onDelete}
+              onEdit={onEdit && (!canModifyTask || canModifyTask(task)) ? onEdit : undefined}
+              onDelete={onDelete && (!canModifyTask || canModifyTask(task)) ? onDelete : undefined}
             />
           </div>
         ))}
@@ -177,7 +178,16 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
                       dragSnapshot.isDragging ? "z-50 rotate-1 scale-[1.03] shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-[#2563EB]/30 rounded-2xl" : "transition-transform duration-150"
                     }`}
                   >
-                    <KanbanTaskCard task={task} index={index} isDragging={dragSnapshot.isDragging} isJustMoved={task.id === justMovedTaskId} onSelect={onSelect} onMoveStatus={onMoveStatus} onEdit={onEdit} onDelete={onDelete} />
+                    <KanbanTaskCard
+                      task={task}
+                      index={index}
+                      isDragging={dragSnapshot.isDragging}
+                      isJustMoved={task.id === justMovedTaskId}
+                      onSelect={onSelect}
+                      onMoveStatus={onMoveStatus}
+                      onEdit={onEdit && (!canModifyTask || canModifyTask(task)) ? onEdit : undefined}
+                      onDelete={onDelete && (!canModifyTask || canModifyTask(task)) ? onDelete : undefined}
+                    />
                   </div>
                 )}
               </Draggable>

@@ -26,7 +26,29 @@ import { formatDueDate, getUrgency } from "@/lib/due-date";
 import { canManageTargetScope, canManageTaskSubtasks, type TaskViewerContext } from "@/lib/task-access";
 import { formatWib } from "@/lib/datetime";
 import { TaskCommentSection } from "./TaskCommentSection";
+import { useToast } from "@/components/providers/ToastProvider";
 import useSWR from "swr";
+
+function renderLinkifiedText(text: string): React.ReactNode {
+  const urlRe = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/gi;
+  const parts = text.split(urlRe);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//i.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all font-medium text-[#1D4ED8] underline underline-offset-2 hover:opacity-80 dark:text-blue-400"
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
 
 interface TaskDetailModalProps {
   task: Task | null;
@@ -96,12 +118,19 @@ export function TaskDetailModal({
     setNewSubtaskAssignee("");
   }, [task?.id, task?.subtasks]);
 
-  function handleCopyLink() {
+  const { showToast } = useToast();
+
+  async function handleCopyLink() {
     if (!task || typeof window === "undefined") return;
     const url = `${window.location.origin}/dashboard/tasks?taskId=${task.id}`;
-    navigator.clipboard.writeText(url);
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      showToast({ variant: "success", title: "Tautan tugas disalin" });
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      showToast({ variant: "error", title: "Gagal menyalin tautan", description: "Salin URL secara manual dari address bar." });
+    }
   }
 
   // Activity logs
@@ -122,7 +151,7 @@ export function TaskDetailModal({
 
   if (!task) return null;
 
-  const urgency = getUrgency(task.dueDate);
+  const urgency = getUrgency(task.dueDate, task.status);
   const viewerCtx: TaskViewerContext = user ?? { roles: roles.map(String) };
   const isOwner = task.createdById === userId;
   const isGroupMember = task.scope === "GROUP" && (isOwner || Boolean(task.members?.some((m) => m.userId === userId)));
@@ -416,7 +445,7 @@ export function TaskDetailModal({
                 Catatan / Petunjuk Tugas
               </label>
               <div className="rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
-                {task.description}
+                {renderLinkifiedText(task.description)}
               </div>
             </div>
           )}
