@@ -211,9 +211,51 @@ html.theme-transitioning *::after {
   will-change: transform;
 }
 
+/* Low-RAM GPU-only greeting card animation (transform + opacity only, zero JS timers) */
+@keyframes greetingSheen {
+  0%,
+  72% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  96% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes greetingGlowPulse {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08) translate3d(-6px, 4px, 0);
+    opacity: 0.85;
+  }
+}
+
+.greeting-sheen {
+  animation: greetingSheen 10s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.greeting-glow {
+  animation: greetingGlowPulse 14s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ambient-slow,
-  .animate-ambient-reverse {
+  .animate-ambient-reverse,
+  .greeting-sheen,
+  .greeting-glow {
     animation: none !important;
   }
 

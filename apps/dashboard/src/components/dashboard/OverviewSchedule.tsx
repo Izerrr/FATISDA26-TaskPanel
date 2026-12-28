@@ -81,6 +81,7 @@ export function OverviewSchedule({ schedules }: OverviewScheduleProps) {
 
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       setTick((t) => t + 1);
     }, 30000);
     return () => clearInterval(timer);

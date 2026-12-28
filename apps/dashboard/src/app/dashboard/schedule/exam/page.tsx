@@ -136,7 +136,10 @@ export default function ExamSchedulePage() {
 
   // Refresh live countdown every 30s
   useEffect(() => {
-    const timer = setInterval(() => setTick((t) => t + 1), 30000);
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      setTick((t) => t + 1);
+    }, 30000);
     return () => clearInterval(timer);
   }, []);
 

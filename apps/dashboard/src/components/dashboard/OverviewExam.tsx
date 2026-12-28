@@ -77,7 +77,10 @@ export function OverviewExam({ semester, kelas, prodi }: OverviewExamProps) {
         setExpanded(true);
       }
     } catch {}
-    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      setNowMs(Date.now());
+    }, 60000);
     return () => clearInterval(timer);
   }, []);
 

@@ -70,6 +70,14 @@ export function DashboardShell() {
       <section>
         <div className="relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
           <div className="bg-dot-matrix-subtle pointer-events-none absolute inset-0 opacity-75 dark:opacity-55" />
+          <div
+            aria-hidden="true"
+            className="greeting-glow pointer-events-none absolute -top-12 -right-10 h-40 w-40 rounded-full bg-[#2563EB]/12 blur-2xl dark:bg-[#2563EB]/20"
+          />
+          <div
+            aria-hidden="true"
+            className="greeting-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-blue-400/10 to-transparent dark:via-blue-400/[0.07]"
+          />
           <div className="relative z-10">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>

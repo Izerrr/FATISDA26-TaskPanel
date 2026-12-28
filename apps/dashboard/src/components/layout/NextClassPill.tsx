@@ -10,9 +10,10 @@ export function NextClassPill() {
   const { schedules } = useSchedule();
   const [, setTick] = useState(0);
 
-  // Update status setiap 30 detik
+  // Update status setiap 30 detik (hanya saat tab aktif agar hemat RAM/CPU)
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       setTick((t) => t + 1);
     }, 30000);
     return () => clearInterval(timer);
