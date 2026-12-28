@@ -17,6 +17,7 @@ jobs:
     env:
       # Safe build-time placeholders (never use production secrets in CI)
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
       NEXTAUTH_SECRET: ci-build-time-placeholder-secret-0123456789abcdef
       NEXTAUTH_URL: http://localhost:3000
       NEXT_PUBLIC_APP_URL: http://localhost:3000
@@ -59,6 +60,9 @@ jobs:
   bot:
     name: Discord Bot (Build & Test)
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
