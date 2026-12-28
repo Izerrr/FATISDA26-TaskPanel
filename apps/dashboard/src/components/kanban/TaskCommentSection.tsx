@@ -62,7 +62,7 @@ export function TaskCommentSection({ taskId }: { taskId: string }) {
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <div className="flex flex-col bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 p-2.5 sm:p-3 rounded-2xl rounded-tl-sm w-full min-w-0">
+                <div className="flex flex-col bg-slate-100/90 dark:bg-[#161920]/90 border border-slate-200/70 dark:border-white/10 p-2.5 sm:p-3 rounded-2xl rounded-tl-sm w-full min-w-0">
                   <div className="flex flex-wrap justify-between items-center gap-1.5 mb-1">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
@@ -94,7 +94,7 @@ export function TaskCommentSection({ taskId }: { taskId: string }) {
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
           placeholder="Tulis komentar..."
-          className="flex-1 min-w-0 rounded-2xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-liquid-accent/30 focus:border-liquid-accent dark:focus:border-sky-500"
+          className="flex-1 min-w-0 rounded-2xl bg-slate-50 dark:bg-[#161920]/90 border border-slate-200 dark:border-white/10 px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-liquid-accent/30 focus:border-liquid-accent dark:focus:border-sky-500"
           disabled={isSubmitting}
         />
         <button

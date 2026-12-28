@@ -27,14 +27,14 @@ export default function CourseDetailPage() {
     return (
       <DashboardFrame>
         <div className="space-y-6">
-          <div className="h-5 w-24 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-glass">
-            <div className="h-6 w-2/3 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-            <div className="mt-3 h-4 w-1/3 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+          <div className="h-5 w-24 animate-pulse rounded bg-slate-100 dark:bg-[#161920]" />
+          <div className="rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-glass">
+            <div className="h-6 w-2/3 animate-pulse rounded bg-slate-100 dark:bg-[#161920]" />
+            <div className="mt-3 h-4 w-1/3 animate-pulse rounded bg-slate-100 dark:bg-[#161920]" />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div className="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-[#161920]" />
+            <div className="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-[#161920]" />
           </div>
         </div>
       </DashboardFrame>
@@ -68,7 +68,7 @@ export default function CourseDetailPage() {
             Kembali ke Mata Kuliah
           </Link>
 
-          <section className="rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center shadow-glass">
+          <section className="rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-10 text-center shadow-glass">
             <BookOpen className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
             <p className="mt-3 text-sm font-semibold text-liquid-text dark:text-slate-100">Mata kuliah tidak ditemukan</p>
             <p className="mt-1 text-xs text-liquid-text-secondary dark:text-slate-400">Mata kuliah mungkin sudah dihapus atau tidak tersedia untuk akun kamu.</p>
@@ -91,7 +91,7 @@ export default function CourseDetailPage() {
         </Link>
 
         {/* Header */}
-        <section className="rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-glass">
+        <section className="rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-glass">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-950/50 dark:text-sky-400">
@@ -100,9 +100,9 @@ export default function CourseDetailPage() {
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-liquid-accent/10 px-2.5 py-1 text-[11px] font-bold text-liquid-accent dark:bg-blue-950/60 dark:text-blue-400">{formatCourseCode(course.code, course.name)}</span>
+                  <span className="rounded-lg bg-liquid-accent/10 px-2.5 py-1 text-[11px] font-bold text-liquid-accent dark:bg-[#2563EB]/15 dark:text-blue-400">{formatCourseCode(course.code, course.name)}</span>
 
-                  {course.kelas && <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kelas {course.kelas}</span>}
+                  {course.kelas && <span className="rounded-lg bg-slate-100 dark:bg-[#161920] px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kelas {course.kelas}</span>}
                 </div>
 
                 <h1 className="mt-3 text-xl font-bold text-liquid-text dark:text-slate-100 sm:text-2xl">{course.name}</h1>
@@ -132,7 +132,7 @@ export default function CourseDetailPage() {
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
               href={`/dashboard/tasks?courseId=${course.id}`}
-              className="group rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-sky-500/30 hover:shadow-md"
+              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-sky-500/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-950/50 dark:text-sky-400 transition group-hover:bg-liquid-accent group-hover:text-white dark:group-hover:bg-sky-600">
@@ -148,10 +148,10 @@ export default function CourseDetailPage() {
 
             <Link
               href={`/dashboard/schedule?courseId=${course.id}`}
-              className="group rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-sky-500/30 hover:shadow-md"
+              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-liquid-accent/20 dark:hover:border-sky-500/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400 transition group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-[#2563EB]/15 dark:text-blue-400 transition group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-600">
                   <CalendarDays className="h-5 w-5" />
                 </div>
 
@@ -164,7 +164,7 @@ export default function CourseDetailPage() {
 
             <Link
               href={`/dashboard/class?tab=discussions&courseId=${course.id}`}
-              className="group rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-violet-500/30 hover:shadow-md"
+              className="group rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-glass transition hover:-translate-y-0.5 hover:border-violet-500/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400 transition group-hover:bg-violet-600 group-hover:text-white dark:group-hover:bg-violet-600">

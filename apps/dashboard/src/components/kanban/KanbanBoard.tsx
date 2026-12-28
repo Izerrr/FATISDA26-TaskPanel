@@ -320,7 +320,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
     <div className="space-y-4">
       {/* View Mode Toggle: Kanban vs List vs Calendar (fits cleanly on 360px mobile) */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 p-1 shadow-sm sm:inline-flex sm:w-auto">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-100/80 dark:bg-[#161920]/80 p-1 shadow-sm sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => handleToggleView("kanban")}
@@ -366,7 +366,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
             <button
               type="button"
               onClick={toggleDoneCollapsed}
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
+              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition shadow-sm"
             >
               {isDoneCollapsed ? <PanelRightOpen className="h-3.5 w-3.5 text-emerald-500" /> : <PanelRightClose className="h-3.5 w-3.5 text-slate-400" />}
               <span>{isDoneCollapsed ? "Buka Kolom Selesai" : "Lipat Kolom Selesai"}</span>
@@ -407,7 +407,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
       ) : (
         <>
           {/* Mobile Status Switcher Tabs (Segmented 5-Column Bar on < md) */}
-          <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 md:hidden shadow-sm">
+          <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-[#161920]/90 border border-slate-200/80 dark:border-white/10 md:hidden shadow-sm">
             {KANBAN_COLUMNS.map((status) => {
               const meta = KANBAN_META[status];
               const count = items.filter((task) => task.status === status).length;
@@ -420,7 +420,7 @@ export function KanbanBoard({ tasks, isLoading = false, onMutated }: Props) {
                   onClick={() => setActiveMobileTab(status)}
                   className={`flex flex-col items-center justify-center py-2 px-0.5 rounded-xl transition-all cursor-pointer min-w-0 ${
                     isActive
-                      ? "bg-white dark:bg-slate-900 text-liquid-accent dark:text-sky-400 shadow-sm font-bold"
+                      ? "bg-white dark:bg-[#111318] text-liquid-accent dark:text-sky-400 shadow-sm font-bold"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium"
                   }`}
                 >

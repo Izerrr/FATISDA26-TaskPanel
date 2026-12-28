@@ -29,7 +29,7 @@ export function Preloader({ visible, message = "Menyelaraskan Sesi...", subtext 
       className={`fixed inset-0 z-[120] flex items-center justify-center bg-slate-900/20 dark:bg-black/60 backdrop-blur-md transition-opacity duration-300 ${visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
     >
       <div
-        className={`relative flex flex-col items-center justify-center rounded-3xl border border-slate-200/80 dark:border-sky-500/20 bg-white/95 dark:bg-slate-950/95 px-8 py-6 shadow-2xl shadow-slate-900/10 dark:shadow-sky-500/10 transition-all duration-300 ${
+        className={`relative flex flex-col items-center justify-center rounded-3xl border border-slate-200/80 dark:border-sky-500/20 bg-white/95 dark:bg-[#0A0B0E]/95 px-8 py-6 shadow-2xl shadow-slate-900/10 dark:shadow-sky-500/10 transition-all duration-300 ${
           visible ? "scale-100 translate-y-0" : "scale-95 translate-y-2"
         }`}
       >
@@ -39,7 +39,7 @@ export function Preloader({ visible, message = "Menyelaraskan Sesi...", subtext 
           <div className="absolute inset-0 rounded-full bg-sky-500/20 blur-lg animate-pulse" />
 
           {/* Outer Track Ring */}
-          <div className="absolute inset-0 rounded-full border-2 border-slate-200 dark:border-slate-800" />
+          <div className="absolute inset-0 rounded-full border-2 border-slate-200 dark:border-white/[0.08]" />
 
           {/* Spinning Gradient Arc */}
           <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-sky-500 border-r-indigo-500 animate-spin" />

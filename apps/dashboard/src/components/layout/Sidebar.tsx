@@ -213,7 +213,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleDesktopCollapse}
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="hidden md:flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
               aria-label="Kecilkan sidebar"
               title="Kecilkan sidebar"
             >
@@ -225,7 +225,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-liquid-text-secondary hover:bg-slate-100 hover:text-liquid-text dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-liquid-text-secondary hover:bg-slate-100 hover:text-liquid-text dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100 md:hidden"
               aria-label="Tutup menu navigasi"
             >
               <X className="h-5 w-5" />
@@ -239,7 +239,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleDesktopCollapse}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 text-slate-500 transition hover:bg-blue-50 hover:text-liquid-accent dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-400"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 text-slate-500 transition hover:bg-blue-50 hover:text-liquid-accent dark:border-white/[0.08] dark:bg-[#161920]/60 dark:text-slate-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-400"
               aria-label="Perluas sidebar"
               title="Perluas sidebar"
             >
@@ -313,7 +313,7 @@ export function Sidebar({
                 )}
 
                 {!user?.kelas && (
-                  <div className="mt-3 rounded-xl border border-blue-200/80 bg-white/80 p-2.5 dark:border-blue-900/50 dark:bg-slate-900/60">
+                  <div className="mt-3 rounded-xl border border-blue-200/80 bg-white/80 p-2.5 dark:border-[#2563EB]/25 dark:bg-[#111318]/60">
                     <p className="text-[11px] font-semibold text-blue-900 dark:text-blue-300">Pilih Kelas Kamu:</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {(["A", "B", "C", "D", "E"] as const).map((k) => (
@@ -322,7 +322,7 @@ export function Sidebar({
                           type="button"
                           disabled={updatingKelas}
                           onClick={() => handleSelectKelas(k)}
-                          className="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-[10px] font-bold text-liquid-accent shadow-sm transition hover:bg-liquid-accent hover:text-white active:scale-95 disabled:opacity-50 dark:border-blue-800 dark:bg-slate-800 dark:text-blue-200 dark:hover:bg-blue-600"
+                          className="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-[10px] font-bold text-liquid-accent shadow-sm transition hover:bg-liquid-accent hover:text-white active:scale-95 disabled:opacity-50 dark:border-[#2563EB]/30 dark:bg-[#161920] dark:text-blue-200 dark:hover:bg-blue-600"
                         >
                           Kls {k}
                         </button>
@@ -364,7 +364,7 @@ export function Sidebar({
                     } ${
                       isActive
                         ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
-                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B1F27]/70 dark:hover:text-slate-100"
                     }`}
                   >
                     <span className={`flex items-center min-w-0 ${isCollapsedRail ? "justify-center" : "gap-3"}`}>
@@ -402,7 +402,7 @@ export function Sidebar({
                   } ${
                     pathname.startsWith("/dashboard/vault-cms")
                       ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B1F27]/70 dark:hover:text-slate-100"
                   }`}
                 >
                   <FolderGit2 className="h-4 w-4 shrink-0 text-liquid-accent dark:text-blue-400" />
@@ -419,7 +419,7 @@ export function Sidebar({
                   } ${
                     pathname.startsWith("/dashboard/analytics")
                       ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B1F27]/70 dark:hover:text-slate-100"
                   }`}
                 >
                   <BarChart3 className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
@@ -436,7 +436,7 @@ export function Sidebar({
                   } ${
                     pathname.startsWith("/dashboard/admin/settings")
                       ? "bg-liquid-accent/10 text-liquid-accent font-semibold dark:bg-blue-500/15 dark:text-blue-400"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B1F27]/70 dark:hover:text-slate-100"
                   }`}
                 >
                   <Settings2 className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -468,7 +468,7 @@ export function Sidebar({
                     key={course.id}
                     href={`/dashboard/courses/${course.id}`}
                     onClick={onClose}
-                    className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-liquid-accent dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-blue-400"
+                    className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-liquid-accent dark:text-slate-400 dark:hover:bg-[#1B1F27]/70 dark:hover:text-blue-400"
                   >
                     <BookOpen className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-liquid-accent dark:text-slate-500 dark:group-hover:text-blue-400" />
                     <div className="min-w-0 flex-1">
@@ -504,7 +504,7 @@ export function Sidebar({
                 onClick={() => signOutAndCleanup("/login")}
                 title="Keluar"
                 aria-label="Keluar"
-                className="flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-800 dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                className="flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-white/[0.08] dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -515,7 +515,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="mb-2 flex min-h-[40px] w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800 md:hidden"
+                className="mb-2 flex min-h-[40px] w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/[0.08] dark:bg-[#161920]/60 dark:text-slate-200 dark:hover:bg-[#1B1F27] md:hidden"
               >
                 <span className="flex items-center gap-2">
                   {theme === "dark" ? (
@@ -547,7 +547,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={() => signOutAndCleanup("/login")}
-                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-800 dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-white/[0.08] dark:text-slate-400 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
               >
                 <LogOut className="h-4 w-4" />
                 Keluar
@@ -562,7 +562,9 @@ export function Sidebar({
                   Privasi
                 </Link>
                 <span>•</span>
-                <span>v4.1</span>
+                <Link href="/dashboard/changelog" onClick={onClose} className="font-semibold text-[#1D4ED8] hover:opacity-80 dark:text-blue-400 transition underline underline-offset-2">
+                  Changelog v4.2
+                </Link>
               </div>
             </>
           )}

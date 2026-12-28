@@ -275,7 +275,7 @@ export function ScheduleInteractiveCalendar({
   return (
     <div
       ref={containerRef}
-      className="relative rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-3 sm:p-3.5 space-y-3"
+      className="relative rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/60 dark:bg-[#161920]/40 p-3 sm:p-3.5 space-y-3"
     >
       {/* Mobile Backdrop for light dismiss */}
       {activePopup?.isClick && (
@@ -292,7 +292,7 @@ export function ScheduleInteractiveCalendar({
           <button
             type="button"
             onClick={handlePrevMonth}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100 transition"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-[#1B1F27] hover:text-slate-800 dark:hover:text-slate-100 transition"
             aria-label="Bulan sebelumnya"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -303,7 +303,7 @@ export function ScheduleInteractiveCalendar({
           <button
             type="button"
             onClick={handleNextMonth}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100 transition"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-[#1B1F27] hover:text-slate-800 dark:hover:text-slate-100 transition"
             aria-label="Bulan berikutnya"
           >
             <ChevronRight className="h-4 w-4" />
@@ -314,7 +314,7 @@ export function ScheduleInteractiveCalendar({
           <button
             type="button"
             onClick={handleJumpToday}
-            className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-[10px] font-bold text-liquid-accent dark:text-sky-400 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+            className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#161920] border border-slate-200 dark:border-white/10 px-2 py-1 text-[10px] font-bold text-liquid-accent dark:text-sky-400 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition"
           >
             <RotateCcw className="h-2.5 w-2.5" />
             <span>Hari Ini</span>
@@ -394,8 +394,8 @@ export function ScheduleInteractiveCalendar({
                     : hasExams
                       ? "bg-amber-50/90 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 ring-1 ring-amber-300/70 dark:ring-amber-700/60 font-bold"
                       : isToday
-                        ? "bg-blue-50 dark:bg-blue-950/60 text-liquid-accent dark:text-blue-300 ring-1 ring-liquid-accent/40 dark:ring-blue-500/40 font-bold"
-                        : "text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+                        ? "bg-blue-50 dark:bg-[#2563EB]/15 text-liquid-accent dark:text-blue-300 ring-1 ring-liquid-accent/40 dark:ring-blue-500/40 font-bold"
+                        : "text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#1B1F27]"
                 }`}
               >
                 <span className="leading-none">{cell.dayNum}</span>
@@ -428,17 +428,17 @@ export function ScheduleInteractiveCalendar({
                 <div
                   onMouseEnter={handlePopupMouseEnter}
                   onMouseLeave={handlePopupMouseLeave}
-                  className={`absolute z-40 w-64 sm:w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 shadow-2xl backdrop-blur-md animate-in fade-in-0 zoom-in-95 duration-150 ${verticalPositionClass} ${horizontalPositionClass}`}
+                  className={`absolute z-40 w-64 sm:w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111318] p-3 shadow-2xl backdrop-blur-md animate-in fade-in-0 zoom-in-95 duration-150 ${verticalPositionClass} ${horizontalPositionClass}`}
                   role="tooltip"
                 >
                   {/* Arrow Indicator */}
                   <div
-                    className={`absolute h-2.5 w-2.5 rotate-45 border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 ${arrowVerticalClass} ${arrowHorizontalClass}`}
+                    className={`absolute h-2.5 w-2.5 rotate-45 border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111318] ${arrowVerticalClass} ${arrowHorizontalClass}`}
                     aria-hidden="true"
                   />
 
                   {/* Popover Header */}
-                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-white/[0.08] pb-2">
                     <div className="min-w-0">
                       <p className="truncate text-[11px] font-bold text-slate-800 dark:text-slate-100">
                         {cell.date.toLocaleDateString("id-ID", {
@@ -464,18 +464,18 @@ export function ScheduleInteractiveCalendar({
                           {popupExams[0].type}
                         </span>
                       ) : popupSchedules.length > 0 ? (
-                        <span className="rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200/60 dark:border-blue-800/60 px-1.5 py-0.5 text-[9px] font-bold text-blue-600 dark:text-blue-400">
+                        <span className="rounded-full bg-blue-50 dark:bg-[#2563EB]/15 border border-blue-200/60 dark:border-[#2563EB]/30 px-1.5 py-0.5 text-[9px] font-bold text-blue-600 dark:text-blue-400">
                           Kuliah
                         </span>
                       ) : (
-                        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[9px] font-medium text-slate-500">
+                        <span className="rounded-full bg-slate-100 dark:bg-[#161920] px-1.5 py-0.5 text-[9px] font-medium text-slate-500">
                           Libur
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={handleClosePopup}
-                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition"
                         title="Tutup"
                         aria-label="Tutup preview"
                       >
@@ -525,7 +525,7 @@ export function ScheduleInteractiveCalendar({
                           return (
                             <div
                               key={s.id}
-                              className="rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-800/40 p-2 text-left transition hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
+                              className="rounded-xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40 p-2 text-left transition hover:bg-slate-100/80 dark:hover:bg-[#1B1F27]/80"
                             >
                               <div className="flex items-start justify-between gap-1.5">
                                 <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100 flex-1">
@@ -568,7 +568,7 @@ export function ScheduleInteractiveCalendar({
       </div>
       {/* Compact Legend when exams are present */}
       {exams.length > 0 && (
-        <div className="flex items-center justify-end gap-3 border-t border-slate-200/60 pt-2 text-[10px] font-medium text-slate-500 dark:border-slate-700/50 dark:text-slate-400">
+        <div className="flex items-center justify-end gap-3 border-t border-slate-200/60 pt-2 text-[10px] font-medium text-slate-500 dark:border-white/10 dark:text-slate-400">
           <span className="inline-flex items-center gap-1">
             <span className="h-1.5 w-1.5 rounded-full bg-liquid-accent dark:bg-blue-400" />
             Kuliah

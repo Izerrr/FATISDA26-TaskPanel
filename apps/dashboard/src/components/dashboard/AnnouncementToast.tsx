@@ -55,7 +55,7 @@ export function AnnouncementToast({ user }: AnnouncementToastProps) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded-lg px-2 py-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:bg-sky-100/60 dark:hover:bg-slate-800 transition"
+            className="rounded-lg px-2 py-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:bg-sky-100/60 dark:hover:bg-[#1B1F27] transition"
           >
             {expanded ? "Ringkas" : "Baca"}
           </button>
@@ -63,7 +63,7 @@ export function AnnouncementToast({ user }: AnnouncementToastProps) {
           <button
             type="button"
             onClick={() => setDismissedId(activeAnnouncement.id)}
-            className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition"
             title="Tutup pemberitahuan ini"
           >
             <X className="h-3.5 w-3.5" />

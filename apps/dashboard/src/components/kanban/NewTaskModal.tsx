@@ -233,23 +233,23 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
       }}
     >
       <div
-        className="relative flex w-full max-w-[460px] flex-col rounded-3xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden max-h-[90vh] my-auto cursor-default"
+        className="relative flex w-full max-w-[460px] flex-col rounded-3xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-2xl overflow-hidden max-h-[90vh] my-auto cursor-default"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 py-3.5 bg-slate-50 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] px-5 py-3.5 bg-slate-50 dark:bg-[#111318]">
           <div>
             <h2 className="text-base font-bold text-slate-800 dark:text-white">Tugas Baru</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">Pilih mode pengisian manual atau otomatis dengan AI.</p>
           </div>
 
-          <button type="button" onClick={onClose} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition" aria-label="Tutup">
+          <button type="button" onClick={onClose} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-700 dark:hover:text-slate-200 transition" aria-label="Tutup">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Mode Switcher Tabs */}
-        <div className="flex border-b border-slate-100 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-800/50 p-1.5 gap-1.5 px-5">
+        <div className="flex border-b border-slate-100 dark:border-white/[0.08] bg-slate-100/60 dark:bg-[#161920]/50 p-1.5 gap-1.5 px-5">
           <button
             type="button"
             onClick={() => setMode("MANUAL")}
@@ -284,7 +284,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
               {/* Scope Selector in Mode AI */}
               <div>
                 <label className="label mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">Lingkup Tugas AI</label>
-                <div className="grid grid-cols-3 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                <div className="grid grid-cols-3 p-1 rounded-2xl bg-slate-100 dark:bg-[#161920]/80 border border-slate-200/70 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => setScope("PERSONAL")}
@@ -339,12 +339,12 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                 )}
 
                 {scope === "CLASS" && (
-                  <div className="mt-2 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/30 p-2.5 space-y-1.5 animate-in fade-in duration-150">
+                  <div className="mt-2 rounded-2xl border border-blue-200/70 dark:border-[#2563EB]/25 bg-blue-50/60 dark:bg-[#2563EB]/15 p-2.5 space-y-1.5 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-blue-900 dark:text-blue-200">Target Kelas:</span>
                       <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300">{targetKelas === "ALL" ? "Semua Kelas di Prodi" : `Khusus Kelas ${targetKelas}`}</span>
                     </div>
-                    <div className="grid grid-cols-6 gap-1 p-1 rounded-xl bg-white/80 dark:bg-slate-800 border border-blue-100 dark:border-blue-900/40">
+                    <div className="grid grid-cols-6 gap-1 p-1 rounded-xl bg-white/80 dark:bg-[#161920] border border-blue-100 dark:border-[#2563EB]/25">
                       {["ALL", "A", "B", "C", "D", "E"].map((k) => (
                         <button
                           key={k}
@@ -386,7 +386,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                   onChange={(e) => setAiInput(e.target.value)}
                   rows={3}
                   placeholder="Contoh: fisika krakatau besok senin jam 2 siang"
-                  className="w-full resize-none rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-3 text-xs outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800/90 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full resize-none rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] p-3 text-xs outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800/90 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -399,7 +399,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                       key={example}
                       type="button"
                       onClick={() => setAiInput(example)}
-                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] text-slate-600 dark:text-slate-300 hover:border-sky-400 dark:hover:border-sky-500 hover:text-sky-600 dark:hover:text-sky-300 transition"
+                      className="rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-2.5 py-1 text-[11px] text-slate-600 dark:text-slate-300 hover:border-sky-400 dark:hover:border-sky-500 hover:text-sky-600 dark:hover:text-sky-300 transition"
                     >
                       {example}
                     </button>
@@ -473,7 +473,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     <button
                       type="button"
                       onClick={handleApplyAiAndSwitch}
-                      className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+                      className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
                     >
                       Edit di Mode Manual
                     </button>
@@ -491,7 +491,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
               {/* Sleek Segmented Scope Selector */}
               <div>
                 <label className="label mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">Lingkup Tugas</label>
-                <div className="grid grid-cols-3 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                <div className="grid grid-cols-3 p-1 rounded-2xl bg-slate-100 dark:bg-[#161920]/80 border border-slate-200/70 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => setScope("PERSONAL")}
@@ -546,12 +546,12 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                 )}
 
                 {scope === "CLASS" && (
-                  <div className="mt-2 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/30 p-2.5 space-y-1.5 animate-in fade-in duration-150">
+                  <div className="mt-2 rounded-2xl border border-blue-200/70 dark:border-[#2563EB]/25 bg-blue-50/60 dark:bg-[#2563EB]/15 p-2.5 space-y-1.5 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-blue-900 dark:text-blue-200">Target Kelas:</span>
                       <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300">{targetKelas === "ALL" ? "Semua Kelas di Prodi" : `Khusus Kelas ${targetKelas}`}</span>
                     </div>
-                    <div className="grid grid-cols-6 gap-1 p-1 rounded-xl bg-white/80 dark:bg-slate-800 border border-blue-100 dark:border-blue-900/40">
+                    <div className="grid grid-cols-6 gap-1 p-1 rounded-xl bg-white/80 dark:bg-[#161920] border border-blue-100 dark:border-[#2563EB]/25">
                       {["ALL", "A", "B", "C", "D", "E"].map((k) => (
                         <button
                           key={k}
@@ -582,7 +582,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                   onChange={(e) => setTitle(e.target.value)}
                   required
                   placeholder="Contoh: Laporan Fisika Krakatau"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-2.5 text-xs outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800/90 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] p-2.5 text-xs outline-none transition focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800/90 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -593,18 +593,18 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                   <select
                     value={courseId}
                     onChange={(e) => setCourseId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100"
                   >
-                    <option value="" className="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                    <option value="" className="bg-white dark:bg-[#161920] text-slate-800 dark:text-slate-100">
                       Tanpa mata kuliah
                     </option>
                     {courseId && !courses.some((c) => c.id === courseId) && (
-                      <option value={courseId} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                      <option value={courseId} className="bg-white dark:bg-[#161920] text-slate-800 dark:text-slate-100">
                         {courseId.startsWith("sched-") ? decodeURIComponent(courseId.replace(/^sched-/, "")) : courseId}
                       </option>
                     )}
                     {courses.map((course) => (
-                      <option key={course.id} value={course.id} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                      <option key={course.id} value={course.id} className="bg-white dark:bg-[#161920] text-slate-800 dark:text-slate-100">
                         {formatCourseCode(course.code, course.name)} — {course.name}
                       </option>
                     ))}
@@ -617,35 +617,35 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                     type="datetime-local"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100"
                   />
                   {/* Smart Due Date Quick Presets */}
                   <div className="mt-2 flex flex-wrap gap-1">
                     <button
                       type="button"
                       onClick={() => setQuickDueDate(0)}
-                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
+                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
                     >
                       Malam ini 23:59
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickDueDate(1)}
-                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
+                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
                     >
                       Besok 23:59
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickDueDate(3)}
-                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
+                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
                     >
                       3 Hari Lagi
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickDueDate(7)}
-                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
+                      className="rounded-lg border border-slate-200/90 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300 dark:hover:border-sky-500 dark:hover:bg-slate-700"
                     >
                       1 Minggu Lagi
                     </button>
@@ -670,7 +670,7 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
                   placeholder="Detail tugas atau instruksi pengerjaan..."
-                  className="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full resize-none rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920] p-2.5 text-xs outline-none transition focus:border-sky-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
             </form>
@@ -679,8 +679,8 @@ export function NewTaskModal({ open, guildId, courses, roles, user, userId, init
 
         {/* Footer */}
         {mode === "MANUAL" && (
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 px-5 py-3">
-            <button type="button" onClick={onClose} className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#111318] px-5 py-3">
+            <button type="button" onClick={onClose} className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-[#1B1F27] transition">
               Batal
             </button>
 

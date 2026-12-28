@@ -57,7 +57,7 @@ export function NextClassPill() {
     return (
       <Link
         href="/dashboard/schedule"
-        className="flex items-center gap-1.5 rounded-xl border border-blue-200/90 bg-blue-50/90 px-2.5 py-1 text-[11px] font-semibold text-blue-900 transition hover:bg-blue-100 hover:shadow-sm dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-200 max-w-[140px] sm:max-w-[360px] lg:max-w-full"
+        className="flex items-center gap-1.5 rounded-xl border border-blue-200/90 bg-blue-50/90 px-2.5 py-1 text-[11px] font-semibold text-blue-900 transition hover:bg-blue-100 hover:shadow-sm dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-200 max-w-[140px] sm:max-w-[360px] lg:max-w-full"
         title={`Kuliah berikutnya: ${courseName} (${timeLabel})${room ? ` di ${room}` : ""}`}
       >
         <Clock3 className="h-3 w-3 shrink-0 text-liquid-accent dark:text-blue-400" />

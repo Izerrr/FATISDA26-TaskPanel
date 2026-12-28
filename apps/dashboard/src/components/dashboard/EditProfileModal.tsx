@@ -89,11 +89,11 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
       }}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-lg rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-liquid-accent/10 text-liquid-accent dark:bg-sky-500/20 dark:text-sky-300">
               <UserRound className="h-5 w-5" />
@@ -112,7 +112,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:text-slate-300 disabled:opacity-50"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:text-slate-300 disabled:opacity-50"
             aria-label="Tutup modal"
           >
             <X className="h-5 w-5" />
@@ -142,7 +142,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                 placeholder="Contoh: Muhammad Raihan"
                 maxLength={60}
                 required
-                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 pl-10 pr-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-liquid-accent dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-liquid-accent/20"
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#161920]/80 pl-10 pr-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-liquid-accent dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-liquid-accent/20"
               />
             </div>
             <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
@@ -165,7 +165,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                 placeholder="username"
                 maxLength={30}
                 required
-                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 pl-10 pr-4 py-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-liquid-accent dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-liquid-accent/20"
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#161920]/80 pl-10 pr-4 py-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-liquid-accent dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-liquid-accent/20"
               />
             </div>
 
@@ -180,7 +180,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-semibold transition ${
                       username === discordHandleCandidate
                         ? "bg-indigo-600 text-white shadow-sm"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        : "bg-slate-100 dark:bg-[#161920] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }`}
                   >
                     Discord: @{discordHandleCandidate}
@@ -193,7 +193,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-semibold transition ${
                       username === emailHandleCandidate
                         ? "bg-sky-600 text-white shadow-sm"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        : "bg-slate-100 dark:bg-[#161920] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }`}
                   >
                     Email UNS: @{emailHandleCandidate}
@@ -217,7 +217,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                 onChange={(e) => setNim(e.target.value.toUpperCase())}
                 placeholder="Contoh: M0524001"
                 maxLength={25}
-                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 pl-10 pr-4 py-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-liquid-accent dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-liquid-accent/20"
+                className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#161920]/80 pl-10 pr-4 py-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-liquid-accent dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-liquid-accent/20"
               />
             </div>
           </div>
@@ -235,7 +235,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                   className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                     avatarSource === "discord"
                       ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-2 ring-indigo-500/20"
-                      : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      : "border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/40 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                   }`}
                 >
                   {user.discordAvatar ? (
@@ -258,7 +258,7 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
                   className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                     avatarSource === "google"
                       ? "border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 ring-2 ring-sky-500/20"
-                      : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      : "border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161920]/40 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                   }`}
                 >
                   {user.googleAvatar ? (
@@ -279,12 +279,12 @@ export function EditProfileModal({ open, user, onClose, onSaved }: EditProfileMo
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
             >
               Batal
             </button>

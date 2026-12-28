@@ -49,7 +49,7 @@ export function RoomLocationBadge({
       ? "bg-amber-50 text-amber-800 border-amber-200/70 hover:bg-amber-100/80 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/50"
       : variant === "indigo"
         ? "bg-indigo-50 text-indigo-700 border-indigo-200/70 hover:bg-indigo-100/80 dark:bg-indigo-950/40 dark:text-indigo-200 dark:border-indigo-800/50"
-        : "bg-slate-100 text-slate-700 border-slate-200/80 hover:bg-slate-200/70 dark:bg-slate-800/90 dark:text-slate-200 dark:border-slate-700";
+        : "bg-slate-100 text-slate-700 border-slate-200/80 hover:bg-slate-200/70 dark:bg-[#161920]/90 dark:text-slate-200 dark:border-white/10";
 
   return (
     <div ref={containerRef} className="relative inline-flex max-w-full min-w-0">
@@ -71,7 +71,7 @@ export function RoomLocationBadge({
 
       {open && building && (
         <div
-          className={`absolute bottom-full z-40 mb-2 w-60 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900 sm:w-72 ${
+          className={`absolute bottom-full z-40 mb-2 w-60 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-xl dark:border-white/10 dark:bg-[#111318] sm:w-72 ${
             alignRight ? "right-0" : "left-0"
           }`}
           onClick={(e) => e.stopPropagation()}

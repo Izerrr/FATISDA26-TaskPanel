@@ -22,17 +22,17 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-liquid-bg dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-screen bg-liquid-bg dark:bg-[#0A0B0E] text-slate-800 dark:text-slate-200 transition-colors">
       {/* Glow background accent */}
       <div className="pointer-events-none fixed -top-40 -left-40 h-96 w-96 rounded-full bg-liquid-accent/10 blur-[120px]" />
       <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-liquid-teal/10 blur-[120px]" />
 
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-liquid-border dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-4 sm:px-8 py-3.5">
+      <header className="sticky top-0 z-30 border-b border-liquid-border dark:border-white/[0.08] bg-white/80 dark:bg-[#111318]/80 backdrop-blur-md px-4 sm:px-8 py-3.5">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#161920]/60 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition active:scale-95"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Kembali ke Halaman Masuk</span>
@@ -69,7 +69,7 @@ export default function TermsPage() {
         {/* Content Cards */}
         <div className="space-y-8 text-sm leading-relaxed">
           {/* Bagian 1: Ketentuan Umum */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
                 <FileText className="h-5 w-5" />
@@ -89,7 +89,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 2: Akun Mahasiswa & Autentikasi */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                 <KeyRound className="h-5 w-5" />
@@ -103,7 +103,7 @@ export default function TermsPage() {
                 FTSDUAENAM TaskPanel menyediakan 2 (dua) metode autentikasi resmi dengan pembagian wewenang yang jelas:
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+                <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40 p-4">
                   <div className="font-semibold text-slate-900 dark:text-white text-xs mb-1.5 flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-blue-500" />
                     Google Workspace UNS (@student.uns.ac.id)
@@ -112,7 +112,7 @@ export default function TermsPage() {
                     Ditujukan untuk seluruh mahasiswa aktif FTSDUAENAM. Memberikan akses personal untuk memantau jadwal kuliah, melihat tugas kelas, mengakses materi Course Vault, dan mencatat tugas pribadi (personal scope).
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+                <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/40 p-4">
                   <div className="font-semibold text-slate-900 dark:text-white text-xs mb-1.5 flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-indigo-500" />
                     Discord Server FTSDUAENAM
@@ -129,7 +129,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 3: Penautan Akun */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
                 <Users className="h-5 w-5" />
@@ -155,7 +155,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 4: Kode Etik & Acceptable Use Policy */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
                 <Sparkles className="h-5 w-5" />
@@ -184,7 +184,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 5: Privasi & Kerahasiaan Data */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
                 <Lock className="h-5 w-5" />
@@ -210,7 +210,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 6: Materi Perkuliahan & Course Vault */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
                 <BookOpen className="h-5 w-5" />
@@ -230,7 +230,7 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 7: Batasan Tanggung Jawab */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
                 <AlertTriangle className="h-5 w-5" />
@@ -250,9 +250,9 @@ export default function TermsPage() {
           </section>
 
           {/* Bagian 8: Kontak & Dukungan */}
-          <section className="rounded-3xl border border-liquid-border dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm">
+          <section className="rounded-3xl border border-liquid-border dark:border-white/[0.08] bg-white/90 dark:bg-[#111318]/90 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 dark:bg-[#2563EB]/15 text-blue-600 dark:text-blue-400">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
@@ -268,7 +268,7 @@ export default function TermsPage() {
         </div>
 
         {/* Footer Navigation */}
-        <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-liquid-border dark:border-slate-800 pt-6 text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-liquid-border dark:border-white/[0.08] pt-6 text-xs text-slate-500 dark:text-slate-400">
           <div>
             &copy; 2026 FTSDUAENAM TaskPanel • Fakultas Teknologi Informasi dan Sains Data UNS
           </div>

@@ -24,7 +24,7 @@ function DiscussionsRedirect() {
 
 export default function DiscussionsPage() {
   return (
-    <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-2xl bg-white/50 dark:bg-slate-900/50" />}>
+    <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-2xl bg-white/50 dark:bg-[#111318]/50" />}>
       <DiscussionsRedirect />
     </Suspense>
   );

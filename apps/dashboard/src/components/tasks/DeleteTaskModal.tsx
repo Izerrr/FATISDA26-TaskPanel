@@ -63,11 +63,11 @@ export function DeleteTaskModal({ open, task, onClose, onConfirm }: DeleteTaskMo
       }}
     >
       <div
-        className="relative flex w-full max-w-md flex-col rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden cursor-default animate-in zoom-in-95 duration-150"
+        className="relative flex w-full max-w-md flex-col rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-2xl overflow-hidden cursor-default animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 py-3.5 bg-slate-50/80 dark:bg-slate-900/90">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] px-5 py-3.5 bg-slate-50/80 dark:bg-[#111318]/90">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
               <AlertTriangle className="h-4 w-4" />
@@ -82,7 +82,7 @@ export function DeleteTaskModal({ open, task, onClose, onConfirm }: DeleteTaskMo
             type="button"
             disabled={loading}
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition disabled:opacity-40"
+            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition disabled:opacity-40"
             aria-label="Tutup"
           >
             <X className="h-4 w-4" />
@@ -93,7 +93,7 @@ export function DeleteTaskModal({ open, task, onClose, onConfirm }: DeleteTaskMo
         <div className="p-5 space-y-3.5">
           {error && <div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 p-3 text-xs font-medium text-red-600 dark:text-red-400">{error}</div>}
 
-          <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5">
+          <div className="rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/50 p-3.5 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Tugas yang dipilih</span>
               <span
@@ -118,8 +118,8 @@ export function DeleteTaskModal({ open, task, onClose, onConfirm }: DeleteTaskMo
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/80 px-5 py-3">
-          <button type="button" disabled={loading} onClick={onClose} className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition disabled:opacity-50">
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/60 dark:bg-[#111318]/80 px-5 py-3">
+          <button type="button" disabled={loading} onClick={onClose} className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-[#1B1F27] transition disabled:opacity-50">
             Batal
           </button>
 

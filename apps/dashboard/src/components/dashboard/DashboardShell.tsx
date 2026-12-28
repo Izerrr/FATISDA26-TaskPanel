@@ -95,7 +95,7 @@ export function DashboardShell() {
           <button
             type="button"
             onClick={() => setClassModalOpen(true)}
-            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
+            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
           >
             <SlidersHorizontal className="h-2.5 w-2.5 text-liquid-accent dark:text-blue-400" />
             <span>{user?.kelas ? "Ubah Kelas" : "Pilih Kelas"}</span>
@@ -105,7 +105,7 @@ export function DashboardShell() {
           <button
             type="button"
             onClick={() => setLinkingModalOpen(true)}
-            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
+            className="inline-flex min-h-[32px] sm:min-h-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent hover:bg-blue-100 hover:border-blue-300 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
             title="Kelola sambungan akun Discord dan Google UNS"
           >
             <Link2 className="h-2.5 w-2.5 text-liquid-accent dark:text-blue-400" />
@@ -175,22 +175,22 @@ export function DashboardShell() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm" />
+              <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm" />
             ))}
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm lg:col-span-2" />
-            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm" />
+            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-sm lg:col-span-2" />
+            <div className="h-72 animate-pulse rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-6 shadow-sm" />
           </div>
         </div>
       ) : tasksError ? (
-        <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-slate-900 p-6 shadow-glass">
+        <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#111318] p-6 shadow-glass">
           <h2 className="font-bold text-liquid-text dark:text-slate-100">Gagal memuat tugas</h2>
 
           <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Periksa koneksi dan endpoint task.</p>
         </div>
       ) : schedulesError ? (
-        <div className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-slate-900 p-6 shadow-glass">
+        <div className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-[#111318] p-6 shadow-glass">
           <h2 className="font-bold text-liquid-text dark:text-slate-100">Jadwal belum tersedia</h2>
 
           <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Data tugas tetap tersedia, tetapi jadwal belum dapat dimuat.</p>
@@ -225,7 +225,7 @@ export function DashboardShell() {
                   </p>
                 </div>
 
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300">
                   {visibleTasks.length} tugas
                 </span>
               </div>

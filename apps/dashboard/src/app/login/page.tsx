@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, AlertTriangle, CheckCircle2, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, Bell, CalendarDays, CheckCircle2, FolderOpen, Kanban, X } from "lucide-react";
 import { TaskPanelLogo } from "@/components/ui/TaskPanelLogo";
 import { PixelTaskPanelMark } from "@/components/ui/PixelTaskPanelMark";
 
@@ -92,8 +92,8 @@ function LoginContent() {
         </div>
       </section>
 
-      {/* Right Inset Auth Card */}
-      <section className="relative z-10 flex flex-col justify-between rounded-[24px] border border-white/80 bg-[#F8FAFC] p-6 text-[#0A0B0E] shadow-[0_24px_60px_rgba(0,0,0,0.42)] dark:border-white/10 dark:bg-[#111318] dark:text-slate-100 sm:p-7">
+      {/* Right Inset Auth Card (compact, vertically centered, 1+2+3 content) */}
+      <section className="relative z-10 flex flex-col justify-between rounded-[24px] border border-white/80 bg-[#F8FAFC] p-6 text-[#0A0B0E] shadow-[0_24px_60px_rgba(0,0,0,0.42)] dark:border-white/10 dark:bg-[#111318] dark:text-slate-100 sm:p-7 lg:self-center">
         <div className="flex items-center justify-end">
           <button
             ref={compareTriggerRef}
@@ -101,11 +101,11 @@ function LoginContent() {
             onClick={() => setShowComparison(true)}
             className="rounded-lg px-2 py-1 text-xs font-medium text-[#1D4ED8] transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-white/5"
           >
-            Bedanya Discord &amp; Google?
+            Lihat detail perbandingan
           </button>
         </div>
 
-        <div className="my-auto py-5">
+        <div className="py-3">
           <div className="flex flex-col items-center text-center">
             <TaskPanelLogo className="h-12 w-12 rounded-2xl shadow-lg" />
             <h2 className="mt-4 text-2xl font-bold tracking-tight">Masuk ke TaskPanel</h2>
@@ -232,8 +232,45 @@ function LoginContent() {
             </button>
           </div>
 
-          <p className="mt-5 text-center text-xs leading-relaxed text-[#525C6B] dark:text-slate-400">
+          <p className="mt-4 text-center text-xs leading-relaxed text-[#525C6B] dark:text-slate-400">
             Pengurus via Discord · Mahasiswa via email UNS.
+          </p>
+
+          {/* 1. Feature highlights */}
+          <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-xs text-slate-700 dark:border-white/[0.08] dark:text-slate-300">
+            <div className="flex items-center gap-2.5">
+              <Kanban className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
+              <span>Kanban tugas kelas &amp; catatan pribadi</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
+              <span>Jadwal kuliah, UTS/UAS &amp; kalender</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
+              <span>Vault materi &amp; pengingat tenggat</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Bell className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
+              <span>Notifikasi browser &amp; server Discord</span>
+            </div>
+          </div>
+
+          {/* 2. Mini comparison */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 text-[11px]">
+            <div className="rounded-xl border border-blue-200/70 bg-blue-50/50 p-2.5 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/10">
+              <p className="font-bold text-[#0A0B0E] dark:text-slate-100">Discord</p>
+              <p className="mt-1 leading-snug text-[#525C6B] dark:text-slate-300">Sync role pengurus, buat tugas kelas &amp; kelola vault.</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-2.5 dark:border-white/[0.08] dark:bg-[#161920]">
+              <p className="font-bold text-[#0A0B0E] dark:text-slate-100">Google UNS</p>
+              <p className="mt-1 leading-snug text-[#525C6B] dark:text-slate-300">Lihat jadwal &amp; tugas kelas, plus catatan pribadi.</p>
+            </div>
+          </div>
+
+          {/* 3. Program studi coverage */}
+          <p className="mt-4 text-center text-[11px] font-medium text-[#525C6B] dark:text-slate-400">
+            Informatika · Sains Data · PSDKU Kebumen
           </p>
         </div>
 

@@ -130,10 +130,10 @@ function InstallInstructionsModal({
       aria-labelledby="pwa-install-instructions-title"
     >
       <div
-        className="w-full max-w-sm rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="w-full max-w-sm rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl dark:border-white/[0.08] dark:bg-[#111318]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
             {mode === "ios" ? (
               <Share2 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
@@ -150,7 +150,7 @@ function InstallInstructionsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
             aria-label="Tutup panduan instalasi"
           >
             <X className="h-4 w-4" />
@@ -179,7 +179,7 @@ function InstallInstructionsModal({
           </div>
         ) : (
           <div className="mt-4 space-y-3 text-xs text-slate-600 dark:text-slate-300">
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-white/[0.08] dark:bg-[#161920]/50">
               <p className="font-semibold text-slate-800 dark:text-slate-100">Chrome / Edge</p>
               <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                 Klik ikon <strong>Pasang (Install)</strong> di sisi kanan bilah alamat browser, atau buka menu browser lalu pilih{" "}
@@ -187,7 +187,7 @@ function InstallInstructionsModal({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-white/[0.08] dark:bg-[#161920]/50">
               <p className="font-semibold text-slate-800 dark:text-slate-100">Safari iPhone / iPad</p>
               <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                 Ketuk tombol <strong>Bagikan / Share</strong> (ikon ⎋), lalu pilih{" "}
@@ -276,7 +276,7 @@ export function InstallPrompt() {
     <>
       {/* Strictly Mobile-Only Floating Install Banner (Hidden on desktop md:) */}
       <div className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300 md:hidden">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-sky-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md ring-1 ring-black/5 dark:border-slate-700 dark:bg-slate-900/95">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-sky-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md ring-1 ring-black/5 dark:border-white/10 dark:bg-[#111318]/95">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-md">
             <Smartphone className="h-5 w-5" />
           </div>
@@ -301,7 +301,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={handleDismiss}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27]"
               aria-label="Tutup rekomendasi instalasi"
             >
               <X className="h-4 w-4" />

@@ -62,7 +62,7 @@ export const EXAM_NATURE_OPTIONS: readonly ExamNatureOption[] = [
     label: "📝 Ketentuan Khusus",
     shortLabel: "Ketentuan Khusus",
     badgeClass:
-      "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
+      "border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300",
     defaultFormatText: "",
   },
 ];

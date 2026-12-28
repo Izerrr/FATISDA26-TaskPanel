@@ -167,13 +167,13 @@ export function GlobalSearch() {
         {results.tasks.length > 0 && (
           <div className="mb-2">
             <h3 className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tugas</h3>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-slate-100 dark:divide-white/[0.08]">
               {results.tasks.map((task) => (
                 <li key={task.id}>
                   <button
                     type="button"
                     onClick={() => handleSelectTask(task)}
-                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-[#1B1F27]/60"
                   >
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-liquid-accent" />
                     <div className="min-w-0 flex-1">
@@ -200,13 +200,13 @@ export function GlobalSearch() {
         {results.courses.length > 0 && (
           <div>
             <h3 className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Mata Kuliah</h3>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-slate-100 dark:divide-white/[0.08]">
               {results.courses.map((course) => (
                 <li key={course.id}>
                   <button
                     type="button"
                     onClick={() => handleSelectCourse(course)}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-[#1B1F27]/60"
                   >
                     <BookOpen className="h-4 w-4 shrink-0 text-emerald-500" />
                     <div className="min-w-0 flex-1">
@@ -229,7 +229,7 @@ export function GlobalSearch() {
       <button
         type="button"
         onClick={() => setMobileModalOpen(true)}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.03] text-liquid-text-secondary transition hover:bg-black/[0.06] hover:text-liquid-text active:scale-95 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 md:hidden"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.03] text-liquid-text-secondary transition hover:bg-black/[0.06] hover:text-liquid-text active:scale-95 dark:bg-[#161920]/60 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100 md:hidden"
         aria-label="Cari tugas atau mata kuliah"
         title="Cari tugas atau mata kuliah"
       >
@@ -257,7 +257,7 @@ export function GlobalSearch() {
               if (query.trim().length >= 2) setIsOpen(true);
             }}
             placeholder="Cari tugas, mata kuliah..."
-            className="block w-full rounded-2xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-14 leading-5 text-slate-900 placeholder-slate-400 transition-colors focus:border-liquid-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-liquid-accent dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-100 dark:focus:bg-slate-800 sm:text-xs"
+            className="block w-full rounded-2xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-14 leading-5 text-slate-900 placeholder-slate-400 transition-colors focus:border-liquid-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-liquid-accent dark:border-white/10 dark:bg-[#161920]/50 dark:text-slate-100 dark:focus:bg-slate-800 sm:text-xs"
           />
           {query ? (
             <button
@@ -275,7 +275,7 @@ export function GlobalSearch() {
             </button>
           ) : (
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5">
-              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
+              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shadow-sm dark:border-white/10 dark:bg-[#161920] dark:text-slate-500">
                 {isMac ? "⌘K" : "Ctrl K"}
               </kbd>
             </div>
@@ -283,7 +283,7 @@ export function GlobalSearch() {
         </div>
 
         {isOpen && query.trim().length >= 2 && (
-          <div className="absolute z-50 mt-1 max-h-96 w-full min-w-[280px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute z-50 mt-1 max-h-96 w-full min-w-[280px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#111318]">
             {renderResultsBody()}
           </div>
         )}
@@ -300,10 +300,10 @@ export function GlobalSearch() {
             }}
           >
             <div
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#111318]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-2 border-b border-slate-100 px-3.5 py-3 dark:border-slate-800">
+              <div className="flex items-center gap-2 border-b border-slate-100 px-3.5 py-3 dark:border-white/[0.08]">
                 <SearchIcon className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
                   ref={mobileInputRef}
@@ -324,7 +324,7 @@ export function GlobalSearch() {
                       setResults(null);
                       mobileInputRef.current?.focus();
                     }}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                     aria-label="Hapus kata kunci"
                   >
                     <X className="h-4 w-4" />
@@ -333,7 +333,7 @@ export function GlobalSearch() {
                 <button
                   type="button"
                   onClick={() => setMobileModalOpen(false)}
-                  className="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  className="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-[#161920] dark:text-slate-300"
                 >
                   Tutup
                 </button>

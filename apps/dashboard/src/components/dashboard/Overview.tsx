@@ -97,7 +97,7 @@ export function Overview({
       label: "Total Tugas",
       value: tasks.length,
       icon: ListTodo,
-      tone: "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400",
+      tone: "bg-blue-50 text-blue-600 dark:bg-[#2563EB]/15 dark:text-blue-400",
     },
     {
       label: "Selesai",
@@ -238,7 +238,7 @@ export function Overview({
                   {overdueList.length} terlewat
                 </span>
               )}
-              <span className="whitespace-nowrap rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-liquid-accent dark:bg-blue-950/60 dark:text-blue-300">
+              <span className="whitespace-nowrap rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-liquid-accent dark:bg-[#2563EB]/15 dark:text-blue-300">
                 {urgentDeadlines.length} tugas
               </span>
             </div>
@@ -254,7 +254,7 @@ export function Overview({
                 const isOverdue = Boolean(task.dueDate && new Date(task.dueDate) < now);
                 const scopeBadge =
                   task.scope === "CLASS"
-                    ? { label: "Kelas", cls: "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" }
+                    ? { label: "Kelas", cls: "bg-blue-50 text-blue-700 dark:bg-[#2563EB]/15 dark:text-blue-300" }
                     : task.scope === "GROUP"
                       ? { label: "Kelompok", cls: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300" }
                       : { label: "Personal", cls: "bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300" };
@@ -266,7 +266,7 @@ export function Overview({
                     className={`group flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition sm:p-4 ${
                       isOverdue
                         ? "border-rose-200/80 bg-rose-50/40 hover:border-rose-300 hover:bg-rose-50/70 dark:border-rose-900/50 dark:bg-rose-950/20 dark:hover:bg-rose-950/35"
-                        : "border-slate-100 hover:border-liquid-accent/40 hover:bg-slate-50/80 dark:border-white/[0.08] dark:hover:border-blue-500/40 dark:hover:bg-slate-800/60"
+                        : "border-slate-100 hover:border-liquid-accent/40 hover:bg-slate-50/80 dark:border-white/[0.08] dark:hover:border-blue-500/40 dark:hover:bg-[#1B1F27]/60"
                     }`}
                   >
                     {/* Quick Complete Checkbox */}
@@ -275,7 +275,7 @@ export function Overview({
                       onClick={(e) => handleQuickComplete(task, e)}
                       disabled={completingTaskId === task.id}
                       title="Tandai Selesai"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-300 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-700 dark:bg-white/[0.08] dark:text-slate-600 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-300 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 dark:border-white/10 dark:bg-white/[0.08] dark:text-slate-600 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
                     >
                       {completingTaskId === task.id ? (
                         <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />

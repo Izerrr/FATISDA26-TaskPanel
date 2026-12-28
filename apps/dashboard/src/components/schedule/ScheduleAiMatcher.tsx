@@ -48,7 +48,7 @@ function MarkdownBlock({ text }: { text: string }) {
     if (line.startsWith("### ")) {
       const headingText = line.replace(/^###\s+/, "");
       renderedElements.push(
-        <div key={`h3-${idx}`} className="flex items-center gap-2 pt-2 pb-1 text-sm font-bold text-slate-800 dark:text-slate-100 border-b border-slate-200/60 dark:border-slate-700/60 mb-1.5">
+        <div key={`h3-${idx}`} className="flex items-center gap-2 pt-2 pb-1 text-sm font-bold text-slate-800 dark:text-slate-100 border-b border-slate-200/60 dark:border-white/10 mb-1.5">
           <span>{renderInline(headingText)}</span>
         </div>,
       );
@@ -144,7 +144,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sky-400/10 blur-3xl dark:bg-sky-500/10" />
 
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-sky-100 dark:border-slate-800">
+      <div className="flex items-center justify-between pb-3 border-b border-sky-100 dark:border-white/[0.08]">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/20">
             <Sparkles className="h-4 w-4" />
@@ -159,7 +159,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
         </div>
 
         {onClose && (
-          <button type="button" onClick={onClose} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition">
+          <button type="button" onClick={onClose} className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200 transition">
             <X className="h-4 w-4" />
           </button>
         )}
@@ -174,7 +174,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
             type="button"
             onClick={() => handleSearch(prompt)}
             disabled={loading}
-            className="rounded-full border border-sky-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-700"
+            className="rounded-full border border-sky-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 active:scale-95 disabled:opacity-50 dark:border-white/10 dark:bg-[#161920]/80 dark:text-sky-300 dark:hover:bg-slate-700"
           >
             ⚡ {prompt}
           </button>
@@ -195,7 +195,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik pertanyaan (cth: 'Kelas B infor sama kelas A sadat freenya kapan?', 'kelas b smt 1 free kapan aja?')..."
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-white/10 dark:bg-[#161920]/80 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
         </div>
         <button
@@ -239,14 +239,14 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
             <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Daftar Jam Kosong Bersama Terdeteksi ({result.freeSlots.length} slot)</h4>
 
             {result.freeSlots.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">Tidak ada slot jam kosong bersama pada hari yang dipilih.</div>
+              <div className="rounded-2xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-white/[0.08] dark:text-slate-400">Tidak ada slot jam kosong bersama pada hari yang dipilih.</div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {result.freeSlots.map((slot, idx) => {
                   const classesDisplay = slot.classesFree.every((c) => c.length === 1) ? slot.classesFree.map((c) => `Kls ${c}`).join(" & ") : slot.classesFree.join(" ✕ ");
 
                   return (
-                    <div key={idx} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm hover:border-sky-200 dark:border-slate-800 dark:bg-slate-800/90 transition">
+                    <div key={idx} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm hover:border-sky-200 dark:border-white/[0.08] dark:bg-[#161920]/90 transition">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
                         <Clock className="h-4 w-4" />
                       </div>
@@ -270,7 +270,7 @@ export function ScheduleAiMatcher({ defaultProdi = "INFORMATIKA", defaultSemeste
           </div>
 
           {/* Detailed Natural Answer Box */}
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
+          <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5 dark:border-white/[0.08] dark:bg-[#161920]/50">
             <div className="flex items-center gap-2 mb-2 text-slate-700 dark:text-slate-300">
               <Bot className="h-4 w-4 text-sky-500" />
               <span className="text-xs font-bold">Analisis Detail AI:</span>

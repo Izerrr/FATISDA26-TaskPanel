@@ -135,7 +135,7 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
               type="button"
               onClick={() => setIsExpanded((prev) => !prev)}
               title={isExpanded ? "Lipat tugas lebih dari 5" : `Tampilkan ${tasks.length - 5} tugas lainnya`}
-              className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B1F27] transition cursor-pointer"
               aria-label={isExpanded ? "Lipat tugas" : "Buka semua tugas"}
             >
               {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -160,7 +160,7 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
           <div
             ref={provided.innerRef}
             {...provided.droppableProps}
-            className={`min-h-[220px] flex-1 space-y-3 rounded-b-3xl p-3 transition-all duration-200 ${snapshot.isDraggingOver ? `${meta.dropBg} ring-2 ${meta.activeRing} shadow-inner` : isDraggingAny ? "bg-slate-50/40 dark:bg-slate-800/30" : ""}`}
+            className={`min-h-[220px] flex-1 space-y-3 rounded-b-3xl p-3 transition-all duration-200 ${snapshot.isDraggingOver ? `${meta.dropBg} ring-2 ${meta.activeRing} shadow-inner` : isDraggingAny ? "bg-slate-50/40 dark:bg-[#161920]/30" : ""}`}
           >
             {visibleTasks.map((task, index) => (
               <Draggable key={task.id} draggableId={task.id} index={index}>
@@ -211,8 +211,8 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
                   snapshot.isDraggingOver
                     ? "border-liquid-accent dark:border-sky-500 bg-liquid-accent/10 dark:bg-sky-500/15 text-liquid-accent dark:text-sky-400 scale-[1.02] shadow-sm"
                     : isDraggingAny
-                      ? "border-slate-300/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400"
-                      : "border-slate-200/60 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/20 text-slate-400 dark:text-slate-500"
+                      ? "border-slate-300/80 dark:border-white/10 bg-slate-50/70 dark:bg-[#161920]/40 text-slate-500 dark:text-slate-400"
+                      : "border-slate-200/60 dark:border-white/[0.08] bg-slate-50/30 dark:bg-[#161920]/20 text-slate-400 dark:text-slate-500"
                 }`}
               >
                 {snapshot.isDraggingOver ? (

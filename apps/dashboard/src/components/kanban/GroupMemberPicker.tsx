@@ -213,7 +213,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
             return (
               <div
                 key={member.id}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-white dark:bg-[#161920] px-2.5 py-1 text-xs shadow-sm"
               >
                 {member.avatar ? (
                   <img src={member.avatar} alt={displayName} className="h-4 w-4 rounded-full object-cover" />
@@ -241,7 +241,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
       )}
 
       {/* Mode Switcher Tabs: Auto from Class vs Manual */}
-      <div className="flex rounded-xl bg-indigo-100/70 dark:bg-slate-800/80 p-1 border border-indigo-200/60 dark:border-slate-700/60">
+      <div className="flex rounded-xl bg-indigo-100/70 dark:bg-[#161920]/80 p-1 border border-indigo-200/60 dark:border-white/10">
         <button
           type="button"
           onClick={() => setPickerMode("auto")}
@@ -285,7 +285,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
                     type="button"
                     onClick={() => handleQuickImportAssignment(assign)}
                     disabled={importing}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition active:scale-95 disabled:opacity-50 shadow-sm"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-[#161920] px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition active:scale-95 disabled:opacity-50 shadow-sm"
                   >
                     <Users className="h-3 w-3 text-indigo-500" />
                     <span>
@@ -302,7 +302,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
 
           {/* Dropdown Selector for Any Course & Team */}
           {availableGroupTabs.length > 0 ? (
-            <div className="rounded-xl border border-indigo-200/70 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 p-2.5 space-y-2">
+            <div className="rounded-xl border border-indigo-200/70 dark:border-white/10 bg-white/90 dark:bg-[#161920]/90 p-2.5 space-y-2">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Pilih Kelompok Lain di Ruang Kelas
               </span>
@@ -320,10 +320,10 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
                         setSelectedTeamId(targetTab.teams[0].id);
                       }
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 outline-none"
+                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111318] px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 outline-none"
                   >
                     {availableGroupTabs.map((t) => (
-                      <option key={t.gid} value={t.gid} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+                      <option key={t.gid} value={t.gid} className="bg-white dark:bg-[#111318] text-slate-800 dark:text-slate-100">
                         {t.name} ({t.teams.length} kelompok)
                       </option>
                     ))}
@@ -336,10 +336,10 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
                   <select
                     value={activeTeam?.id}
                     onChange={(e) => setSelectedTeamId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 outline-none"
+                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111318] px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 outline-none"
                   >
                     {activeTab?.teams?.map((team) => (
-                      <option key={team.id} value={team.id} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+                      <option key={team.id} value={team.id} className="bg-white dark:bg-[#111318] text-slate-800 dark:text-slate-100">
                         {team.name} ({team.members.length} anggota)
                       </option>
                     ))}
@@ -372,7 +372,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
               <span>Memuat data kelompok kelas...</span>
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-800/40 p-3 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#161920]/40 p-3 text-center text-xs text-slate-500 dark:text-slate-400">
               <p>Belum ada data pembagian kelompok di Ruang Kelas kamu.</p>
               <button
                 type="button"
@@ -386,7 +386,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
 
           {/* Import Result Feedback Alert */}
           {importFeedback && (
-            <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-white dark:bg-slate-800 p-2.5 space-y-1.5 text-xs animate-in fade-in duration-200">
+            <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-white dark:bg-[#161920] p-2.5 space-y-1.5 text-xs animate-in fade-in duration-200">
               <div className="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-200">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>
@@ -397,7 +397,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
               </div>
 
               {importFeedback.unmatched.length > 0 && (
-                <div className="pt-1 border-t border-slate-100 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-300">
+                <div className="pt-1 border-t border-slate-100 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-300">
                   <span className="font-semibold text-amber-700 dark:text-amber-400 block mb-1">
                     ⚠️ {importFeedback.unmatched.length} anggota belum terdeteksi akunnya secara otomatis:
                   </span>
@@ -435,7 +435,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari @username, nama lengkap, atau NIM..."
-              className="w-full rounded-xl border border-indigo-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 pl-8 pr-8 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-indigo-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full rounded-xl border border-indigo-200/80 dark:border-white/10 bg-white dark:bg-[#161920] py-2 pl-8 pr-8 text-xs text-slate-800 dark:text-slate-100 outline-none transition focus:border-indigo-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
             {searching && (
               <Loader2 className="absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-indigo-500" />
@@ -444,7 +444,7 @@ export function GroupMemberPicker({ selectedMembers, onChange, currentUserId }: 
 
           {/* Live Search Dropdown Results */}
           {query.trim().length > 0 && (
-            <div className="max-h-40 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700/60 shadow-sm">
+            <div className="max-h-40 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161920] divide-y divide-slate-100 dark:divide-slate-700/60 shadow-sm">
               {filteredResults.length === 0 && !searching ? (
                 <p className="p-2.5 text-center text-[11px] text-slate-400">
                   Tidak ditemukan mahasiswa dengan kata kunci tersebut.

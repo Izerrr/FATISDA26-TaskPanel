@@ -103,7 +103,7 @@ export function LiveCalendarFeedCard({ compact = false }: { compact?: boolean })
               value={isLoading ? "Membuat URL kalender live..." : feedUrl || "URL belum tersedia"}
               onFocus={(e) => e.currentTarget.select()}
               aria-label="URL Langganan Kalender Live ICS"
-              className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-[11px] font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] px-3 py-2 text-[11px] font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
             <button
               type="button"
@@ -120,7 +120,7 @@ export function LiveCalendarFeedCard({ compact = false }: { compact?: boolean })
               disabled={rotating || isLoading}
               title="Buat token URL baru (link lama akan nonaktif)"
               aria-label="Reset token URL kalender"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] text-slate-600 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-[#1B1F27] disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${rotating ? "animate-spin" : ""}`} />
             </button>

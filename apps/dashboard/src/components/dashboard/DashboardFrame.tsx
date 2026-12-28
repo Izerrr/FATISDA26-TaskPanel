@@ -66,29 +66,29 @@ export function DashboardFrame({ children, onNewTask }: DashboardFrameProps) {
         {/* Skeleton Sidebar (Desktop) */}
         <aside className="hidden h-full w-72 shrink-0 flex-col border-r border-liquid-border bg-white p-6 dark:border-white/[0.08] dark:bg-[#111318] md:flex">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+            <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-[#161920]" />
             <div className="space-y-1.5">
-              <div className="h-4 w-24 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+              <div className="h-4 w-24 animate-pulse rounded-md bg-slate-200 dark:bg-[#161920]" />
               <div className="h-3 w-16 animate-pulse rounded-md bg-slate-100 dark:bg-slate-700" />
             </div>
           </div>
           <div className="mt-8 space-y-2">
-            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-[#161920]" />
+            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-[#161920]" />
+            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-[#161920]" />
+            <div className="h-9 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-[#161920]" />
           </div>
         </aside>
 
         {/* Skeleton Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <header className="flex h-14 shrink-0 items-center justify-between border-b border-liquid-border bg-white px-4 dark:border-white/[0.08] dark:bg-[#111318] sm:h-16 md:px-6">
-            <div className="h-4 w-32 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
-            <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+            <div className="h-4 w-32 animate-pulse rounded-md bg-slate-200 dark:bg-[#161920]" />
+            <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200 dark:bg-[#161920]" />
           </header>
           <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 pb-20 sm:p-5 md:p-6 md:pb-6">
             <div className="mx-auto w-full max-w-[1500px] min-w-0 space-y-5">
-              <div className="h-8 w-48 max-w-full animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+              <div className="h-8 w-48 max-w-full animate-pulse rounded-xl bg-slate-200 dark:bg-[#161920]" />
               <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />
                 <div className="h-24 animate-pulse rounded-2xl bg-white shadow-sm dark:bg-[#111318]" />

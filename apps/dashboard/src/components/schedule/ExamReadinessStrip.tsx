@@ -39,7 +39,7 @@ export function ExamReadinessStrip({
 
   return (
     <div
-      className={`rounded-xl border border-slate-200/70 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40 ${
+      className={`rounded-xl border border-slate-200/70 bg-slate-50/70 dark:border-white/[0.08] dark:bg-[#161920]/40 ${
         compact ? "p-2.5 space-y-2" : "p-3 space-y-2.5"
       }`}
     >
@@ -71,7 +71,7 @@ export function ExamReadinessStrip({
               className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
                 checked
                   ? "border-emerald-300 bg-emerald-500/15 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-[#111318] dark:text-slate-300"
               }`}
             >
               <span
@@ -88,7 +88,7 @@ export function ExamReadinessStrip({
       </div>
 
       {/* Vault links & Quick Study Task */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200/60 pt-2 dark:border-slate-700/60">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200/60 pt-2 dark:border-white/10">
         <div className="flex flex-wrap items-center gap-1">
           {normalizeSafeHttpUrl(material.driveUrl) && (
             <a

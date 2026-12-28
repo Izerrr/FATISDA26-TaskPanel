@@ -276,7 +276,7 @@ export function AnnouncementPopover() {
       <button
         type="button"
         onClick={handleTogglePopover}
-        className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-black/[0.03] text-liquid-text-secondary transition hover:bg-black/[0.06] hover:text-liquid-text dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-black/[0.03] text-liquid-text-secondary transition hover:bg-black/[0.06] hover:text-liquid-text dark:bg-[#161920]/60 dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-100"
         aria-label="Notifikasi & Pengumuman"
         title="Notifikasi & Pengumuman"
       >
@@ -289,15 +289,15 @@ export function AnnouncementPopover() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* 2-Tab Switcher */}
-          <div className="grid grid-cols-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 p-1.5 gap-1">
+          <div className="grid grid-cols-2 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#111318]/70 p-1.5 gap-1">
             <button
               type="button"
               onClick={() => handleSwitchTab("notifications")}
               className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
                 activeTab === "notifications"
-                  ? "bg-white dark:bg-slate-800 text-liquid-text dark:text-slate-100 shadow-sm"
+                  ? "bg-white dark:bg-[#161920] text-liquid-text dark:text-slate-100 shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
             >
@@ -315,7 +315,7 @@ export function AnnouncementPopover() {
               onClick={() => handleSwitchTab("announcements")}
               className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
                 activeTab === "announcements"
-                  ? "bg-white dark:bg-slate-800 text-liquid-text dark:text-slate-100 shadow-sm"
+                  ? "bg-white dark:bg-[#161920] text-liquid-text dark:text-slate-100 shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
             >
@@ -332,7 +332,7 @@ export function AnnouncementPopover() {
           {activeTab === "notifications" ? (
             <div>
               {browserSupported && (
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-blue-50/50 px-3.5 py-2 dark:border-slate-800 dark:bg-blue-950/20">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-blue-50/50 px-3.5 py-2 dark:border-white/[0.08] dark:bg-[#2563EB]/15">
                   <div className="flex min-w-0 items-center gap-2">
                     {browserPerm === "granted" && browserEnabled ? (
                       <BellRing className="h-3.5 w-3.5 shrink-0 text-liquid-accent dark:text-blue-400" />
@@ -374,7 +374,7 @@ export function AnnouncementPopover() {
                             true,
                           )
                         }
-                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300"
                       >
                         Tes
                       </button>
@@ -394,7 +394,7 @@ export function AnnouncementPopover() {
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-2.5">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] px-4 py-2.5">
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {personalUnread > 0 ? `${personalUnread} belum dibaca` : "Semua sudah terbaca"}
                 </span>
@@ -410,7 +410,7 @@ export function AnnouncementPopover() {
                 )}
               </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.08]">
                 {loadingNotifications && notifications.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-400">Memuat notifikasi...</div>
                 ) : notifications.length === 0 ? (
@@ -429,7 +429,7 @@ export function AnnouncementPopover() {
                         key={notif.id}
                         type="button"
                         onClick={() => void handleNotificationClick(notif)}
-                        className={`w-full text-left flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                        className={`w-full text-left flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50 dark:hover:bg-[#1B1F27]/60 ${
                           notif.isRead ? "opacity-80" : "bg-liquid-accent/[0.04] dark:bg-liquid-accent/[0.07]"
                         }`}
                       >
@@ -461,7 +461,7 @@ export function AnnouncementPopover() {
             </div>
           ) : (
             <div>
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-2.5">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] px-4 py-2.5">
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   Info Pengurus Kelas
                 </span>
@@ -480,7 +480,7 @@ export function AnnouncementPopover() {
                 )}
               </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.08]">
                 {loadingAnnouncements && announcements.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-400">Memuat pengumuman...</div>
                 ) : announcements.length === 0 ? (
@@ -493,7 +493,7 @@ export function AnnouncementPopover() {
                   announcements.map((item) => {
                     const canDelete = isAdmin || (user?.id && item.authorId === user.id);
                     return (
-                      <div key={item.id} className="px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                      <div key={item.id} className="px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-[#1B1F27]/40 transition">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
                             {item.isPinned && (
@@ -538,8 +538,8 @@ export function AnnouncementPopover() {
         typeof document !== "undefined" &&
         createPortal(
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-2xl border border-liquid-border dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between border-b border-liquid-border dark:border-slate-800 px-5 py-3.5">
+            <div className="w-full max-w-md rounded-2xl border border-liquid-border dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between border-b border-liquid-border dark:border-white/[0.08] px-5 py-3.5">
                 <div className="flex items-center gap-2">
                   <Megaphone className="h-4 w-4 text-liquid-accent" />
                   <h3 className="text-sm font-bold text-liquid-text dark:text-slate-100">Buat Pengumuman Kelas</h3>
@@ -547,7 +547,7 @@ export function AnnouncementPopover() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                   aria-label="Tutup modal pengumuman"
                 >
                   <X className="h-4 w-4" />
@@ -565,7 +565,7 @@ export function AnnouncementPopover() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Misal: Info Perkuliahan Pengganti..."
-                    className="w-full rounded-xl border border-liquid-border dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-liquid-text dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-liquid-accent"
+                    className="w-full rounded-xl border border-liquid-border dark:border-white/[0.08] bg-slate-50 dark:bg-[#161920] px-3 py-2 text-xs text-liquid-text dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-liquid-accent"
                   />
                 </div>
 
@@ -579,7 +579,7 @@ export function AnnouncementPopover() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="Tuliskan informasi lengkap untuk rekan sekelas..."
-                    className="w-full rounded-xl border border-liquid-border dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-liquid-text dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-liquid-accent"
+                    className="w-full rounded-xl border border-liquid-border dark:border-white/[0.08] bg-slate-50 dark:bg-[#161920] px-3 py-2 text-xs text-liquid-text dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-liquid-accent"
                   />
                 </div>
 
@@ -596,11 +596,11 @@ export function AnnouncementPopover() {
                   </label>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-liquid-border dark:border-slate-800">
+                <div className="flex justify-end gap-2 pt-2 border-t border-liquid-border dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27]"
                   >
                     Batal
                   </button>

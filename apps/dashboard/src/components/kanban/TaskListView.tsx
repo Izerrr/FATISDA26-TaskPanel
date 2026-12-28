@@ -32,9 +32,9 @@ interface TaskListViewProps {
 }
 
 const statusOptions: { value: TaskStatus; label: string; bg: string; text: string }[] = [
-  { value: "TODO", label: "Todo", bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-700 dark:text-slate-300" },
+  { value: "TODO", label: "Todo", bg: "bg-slate-100 dark:bg-[#161920]", text: "text-slate-700 dark:text-slate-300" },
   { value: "WAITING", label: "Waiting List", bg: "bg-purple-50 dark:bg-purple-950/60", text: "text-purple-700 dark:text-purple-300" },
-  { value: "IN_PROGRESS", label: "In Progress", bg: "bg-blue-50 dark:bg-blue-950/60", text: "text-blue-700 dark:text-blue-300" },
+  { value: "IN_PROGRESS", label: "In Progress", bg: "bg-blue-50 dark:bg-[#2563EB]/15", text: "text-blue-700 dark:text-blue-300" },
   { value: "NEED_REVIEW", label: "Need Review", bg: "bg-amber-50 dark:bg-amber-950/60", text: "text-amber-700 dark:text-amber-300" },
   { value: "DONE", label: "Done", bg: "bg-emerald-50 dark:bg-emerald-950/60", text: "text-emerald-700 dark:text-emerald-300" },
 ];
@@ -176,7 +176,7 @@ export function TaskListView({
     <div className="space-y-4">
       {/* List Sub-filter Tabs + Multi-select toggle */}
       <div className="flex items-center justify-between gap-2 flex-wrap pb-1">
-        <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-1 backdrop-blur-sm overflow-x-auto max-w-full no-scrollbar">
+        <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#111318]/70 p-1 backdrop-blur-sm overflow-x-auto max-w-full no-scrollbar">
           <button
             type="button"
             onClick={() => handleTabChange("ALL")}
@@ -209,7 +209,7 @@ export function TaskListView({
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 selectionMode
                   ? "border-liquid-accent bg-liquid-accent/10 text-liquid-accent dark:text-sky-300"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1B1F27]"
               }`}
             >
               <ListChecks className="h-3.5 w-3.5" />
@@ -227,7 +227,7 @@ export function TaskListView({
             <button
               type="button"
               onClick={toggleSelectVisible}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition cursor-pointer"
             >
               {allVisibleSelected ? "Batal Pilih Semua" : "Pilih Semua Tampil"}
             </button>
@@ -256,7 +256,7 @@ export function TaskListView({
                     if (val) void handleBulkStatus(val);
                   }}
                   aria-label="Pindah status tugas terpilih"
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 outline-none disabled:opacity-45 cursor-pointer"
+                  className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 outline-none disabled:opacity-45 cursor-pointer"
                 >
                   <option value="">Pindah status...</option>
                   {statusOptions.map((opt) => (
@@ -296,7 +296,7 @@ export function TaskListView({
               type="button"
               onClick={exitSelectionMode}
               title="Batal pilih banyak"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-600 transition cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 dark:hover:bg-[#1B1F27] hover:text-slate-600 transition cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -305,7 +305,7 @@ export function TaskListView({
       )}
 
       {filteredTasks.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-10 text-center">
+        <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#111318]/70 p-10 text-center">
           <ClipboardList className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
           <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
             {filterTab === "DONE" ? "Belum ada tugas yang selesai." : filterTab === "ACTIVE" ? "Semua tugas aktif sudah diselesaikan!" : "Tidak ada tugas yang sesuai."}
@@ -313,7 +313,7 @@ export function TaskListView({
           <p className="mt-1 text-xs text-slate-400">{filterTab === "ACTIVE" ? "Kerja bagus! Waktunya istirahat." : "Tugas akan muncul di sini setelah dibuat."}</p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+        <div className="divide-y divide-slate-100 dark:divide-white/[0.08] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] shadow-sm overflow-hidden">
           {visibleTasks.map((task) => {
             const isDone = task.status === "DONE";
             const urgency = getUrgency(task.dueDate, task.status);
@@ -326,7 +326,7 @@ export function TaskListView({
             return (
               <div
                 key={task.id}
-                className={`group flex items-center justify-between gap-3 p-3.5 sm:p-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/50 ${
+                className={`group flex items-center justify-between gap-3 p-3.5 sm:p-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-[#1B1F27]/50 ${
                   isSelected
                     ? "bg-sky-50/60 dark:bg-sky-950/25"
                     : isHighlighted
@@ -367,13 +367,13 @@ export function TaskListView({
                       </span>
 
                       {/* Course badge */}
-                      {task.course && <span className="inline-flex shrink-0 items-center rounded-lg border border-slate-200/60 dark:border-slate-700/60 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(task.course.code, task.course.name)}</span>}
+                      {task.course && <span className="inline-flex shrink-0 items-center rounded-lg border border-slate-200/60 dark:border-white/10 bg-slate-100 dark:bg-[#161920] px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(task.course.code, task.course.name)}</span>}
 
                       {/* Scope tag */}
                       <span
                         className={`inline-flex shrink-0 items-center rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                           task.scope === "CLASS"
-                            ? "border-blue-200/60 dark:border-blue-800/50 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
+                            ? "border-blue-200/60 dark:border-[#2563EB]/30 bg-blue-50 dark:bg-[#2563EB]/15 text-blue-700 dark:text-blue-300"
                             : task.scope === "GROUP"
                               ? "border-indigo-200/60 dark:border-indigo-800/50 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"
                               : "border-violet-200/60 dark:border-violet-800/50 bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300"
@@ -406,7 +406,7 @@ export function TaskListView({
                           className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
                             doneSubtasks === subtasks.length
                               ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
-                              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                              : "bg-slate-100 dark:bg-[#161920] text-slate-600 dark:text-slate-300"
                           }`}
                         >
                           <CheckSquare className="h-3 w-3" />
@@ -430,7 +430,7 @@ export function TaskListView({
                     className={`rounded-xl border-none px-2 py-1 sm:px-2.5 sm:py-1 text-[11px] sm:text-xs font-bold outline-none cursor-pointer shrink-0 ${statusOptions.find((o) => o.value === task.status)?.bg} ${statusOptions.find((o) => o.value === task.status)?.text}`}
                   >
                     {statusOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+                      <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#111318] text-slate-800 dark:text-slate-100">
                         {opt.label}
                       </option>
                     ))}
@@ -442,7 +442,7 @@ export function TaskListView({
                       type="button"
                       onClick={() => onEdit(task)}
                       title="Edit tugas"
-                      className="hidden sm:inline-flex rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                      className="hidden sm:inline-flex rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -461,7 +461,7 @@ export function TaskListView({
                   )}
 
                   {/* Chevron to view detail */}
-                  <button type="button" onClick={() => onSelect(task)} title="Buka detail tugas" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition">
+                  <button type="button" onClick={() => onSelect(task)} title="Buka detail tugas" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 transition">
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
@@ -476,7 +476,7 @@ export function TaskListView({
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95 cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1B1F27] transition active:scale-95 cursor-pointer shadow-sm"
           >
             {isExpanded ? (
               <>

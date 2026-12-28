@@ -220,24 +220,24 @@ function TasksPageContent() {
 
         {/* Statistics */}
         <section className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-4">
+          <div className="rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-4">
             <p className="text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400 sm:text-xs">Total Tugas</p>
             <p className="mt-1.5 text-xl font-bold text-liquid-text dark:text-slate-100 sm:mt-2 sm:text-2xl">{tasks.length}</p>
           </div>
 
-          <div className="rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-4">
+          <div className="rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-4">
             <p className="text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400 sm:text-xs">Belum Selesai</p>
             <p className="mt-1.5 text-xl font-bold text-liquid-text dark:text-slate-100 sm:mt-2 sm:text-2xl">{activeCount}</p>
           </div>
 
-          <div className="rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-slate-800 dark:bg-slate-900 sm:p-4">
+          <div className="rounded-2xl border border-liquid-border bg-white p-3.5 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-4">
             <p className="text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400 sm:text-xs">Selesai</p>
             <p className="mt-1.5 text-xl font-bold text-liquid-text dark:text-slate-100 sm:mt-2 sm:text-2xl">{doneCount}</p>
           </div>
         </section>
 
         {/* Filters */}
-        <section className="rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318]">
           <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative min-w-0 flex-1">
               <label htmlFor="tasks-search" className="sr-only">
@@ -251,7 +251,7 @@ function TasksPageContent() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari tugas..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-liquid-accent focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800/90"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-liquid-accent focus:bg-white dark:border-white/10 dark:bg-[#161920] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800/90"
               />
             </div>
 
@@ -262,7 +262,7 @@ function TasksPageContent() {
                 aria-label="Filter scope tugas"
                 value={scopeFilter}
                 onChange={(event) => setScopeFilter(event.target.value as ScopeFilter)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 lg:w-auto"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-white/10 dark:bg-[#161920] dark:text-slate-100 lg:w-auto"
               >
                 <option value="ALL">Semua Scope</option>
                 <option value="PERSONAL">Personal</option>
@@ -276,7 +276,7 @@ function TasksPageContent() {
                 aria-label="Filter status tugas"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 lg:w-auto"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-white/10 dark:bg-[#161920] dark:text-slate-100 lg:w-auto"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="TODO">Todo</option>
@@ -293,7 +293,7 @@ function TasksPageContent() {
                 value={courseFilter}
                 onChange={(event) => setCourseFilter(event.target.value)}
                 disabled={coursesLoading}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 lg:w-auto"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent disabled:opacity-50 dark:border-white/10 dark:bg-[#161920] dark:text-slate-100 lg:w-auto"
               >
                 <option value="ALL">Semua Mata Kuliah</option>
                 {courses.map((course) => (
@@ -309,7 +309,7 @@ function TasksPageContent() {
                 className={`inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-bold transition lg:w-auto ${
                   onlyMyTasks
                     ? "bg-blue-600 text-white shadow-sm dark:bg-sky-600"
-                    : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                    : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300 dark:hover:bg-slate-700"
                 }`}
               >
                 <UserRound className="h-3.5 w-3.5" />
@@ -338,7 +338,7 @@ function TasksPageContent() {
 
         {/* Kanban / List / Calendar */}
         {tasksError ? (
-          <section className="rounded-2xl border border-red-200 bg-white p-6 shadow-glass dark:border-red-900/50 dark:bg-slate-900">
+          <section className="rounded-2xl border border-red-200 bg-white p-6 shadow-glass dark:border-red-900/50 dark:bg-[#111318]">
             <h2 className="font-bold text-liquid-text dark:text-slate-100">Gagal memuat tugas</h2>
             <p className="mt-1 text-sm text-liquid-text-secondary dark:text-slate-400">Terjadi masalah saat mengambil data tugas.</p>
             <button type="button" onClick={() => void mutate()} className="mt-4 rounded-xl bg-liquid-accent px-4 py-2.5 text-sm font-semibold text-white">
@@ -346,7 +346,7 @@ function TasksPageContent() {
             </button>
           </section>
         ) : (
-          <section className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 md:p-6">
+          <section className="rounded-2xl border border-liquid-border bg-white/80 p-4 shadow-glass backdrop-blur-md dark:border-white/[0.08] dark:bg-[#111318]/80 md:p-6">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="font-bold text-liquid-text dark:text-slate-100">Papan Tugas</h2>
@@ -388,8 +388,8 @@ export default function TasksPage() {
       fallback={
         <DashboardFrame>
           <div className="space-y-4 py-4">
-            <div className="h-8 w-44 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-40 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div className="h-8 w-44 animate-pulse rounded-xl bg-slate-100 dark:bg-[#161920]" />
+            <div className="h-40 animate-pulse rounded-2xl bg-slate-100 dark:bg-[#161920]" />
           </div>
         </DashboardFrame>
       }

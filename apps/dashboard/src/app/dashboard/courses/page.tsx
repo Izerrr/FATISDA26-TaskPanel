@@ -76,7 +76,7 @@ export default function CoursesPage() {
         )}
 
         {/* Vault Feature Banner */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/50 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-slate-800 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-indigo-50/50 to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:border-white/[0.08] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-sm">
               <FolderGit2 className="h-5 w-5" />
@@ -87,13 +87,13 @@ export default function CoursesPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-sm border border-sky-100 dark:border-slate-700 text-blue-600 dark:text-blue-400">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-[#161920] px-2.5 py-1 shadow-sm border border-sky-100 dark:border-white/10 text-blue-600 dark:text-blue-400">
               <HardDrive className="h-3.5 w-3.5" /> Drive
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-sm border border-purple-100 dark:border-slate-700 text-purple-600 dark:text-purple-400">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-[#161920] px-2.5 py-1 shadow-sm border border-purple-100 dark:border-white/10 text-purple-600 dark:text-purple-400">
               <FolderGit2 className="h-3.5 w-3.5" /> Modul
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-slate-800 px-2.5 py-1 shadow-sm border border-emerald-100 dark:border-slate-700 text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/95 dark:bg-[#161920] px-2.5 py-1 shadow-sm border border-emerald-100 dark:border-white/10 text-emerald-600 dark:text-emerald-400">
               <FileText className="h-3.5 w-3.5" /> RPS
             </span>
           </div>
@@ -111,7 +111,7 @@ export default function CoursesPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari mata kuliah atau kode matkul..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-3 pl-10 pr-4 text-sm text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-sm placeholder:text-slate-400"
+            className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] py-3 pl-10 pr-4 text-sm text-slate-800 dark:text-slate-100 outline-none transition focus:border-sky-500 shadow-sm placeholder:text-slate-400"
           />
         </div>
 
@@ -120,13 +120,13 @@ export default function CoursesPage() {
           {isLoading ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-44 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+                <div key={i} className="h-44 animate-pulse rounded-2xl bg-slate-100 dark:bg-[#161920]" />
               ))}
             </div>
           ) : isError ? (
             <div className="rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 p-6 text-sm text-red-600 dark:text-red-400 text-center">Gagal memuat mata kuliah.</div>
           ) : filteredCourses.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center">
+            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-10 text-center">
               <BookOpen className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
               <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">Mata kuliah tidak ditemukan</p>
               <p className="mt-1 text-xs text-slate-400">Belum ada data mata kuliah yang sesuai dengan kata kunci pencarian.</p>
@@ -142,7 +142,7 @@ export default function CoursesPage() {
                   <Link
                     key={course.id}
                     href={`/dashboard/courses/${course.id}`}
-                    className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-md hover:ring-2 hover:ring-sky-500/10"
+                    className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111318] p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-md hover:ring-2 hover:ring-sky-500/10"
                   >
                     <div>
                       {/* Top Row */}
@@ -152,9 +152,9 @@ export default function CoursesPage() {
                             <BookOpen className="h-4 w-4" />
                           </div>
 
-                          <span className="rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(course.code, course.name)}</span>
+                          <span className="rounded-lg border border-slate-200/60 dark:border-white/[0.08] bg-slate-100 dark:bg-[#161920] px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatCourseCode(course.code, course.name)}</span>
 
-                          {course.kelas && <span className="rounded-lg border border-blue-200/50 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">Kelas {course.kelas}</span>}
+                          {course.kelas && <span className="rounded-lg border border-blue-200/50 dark:border-[#2563EB]/25 bg-blue-50 dark:bg-[#2563EB]/15 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">Kelas {course.kelas}</span>}
                         </div>
 
                         <div className="flex items-center gap-0.5 text-[11px] font-semibold text-sky-600 dark:text-sky-400 opacity-80 group-hover:opacity-100 transition-opacity">
@@ -180,7 +180,7 @@ export default function CoursesPage() {
                                 {doneTasks.length}/{courseTasks.length} ({progressPercent}%)
                               </span>
                             </div>
-                            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-[#161920] overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all duration-300 ${
                                   progressPercent === 100
@@ -203,10 +203,10 @@ export default function CoursesPage() {
                     </div>
 
                   {/* Bottom Vault Resources Footer */}
-                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 pt-3 text-[11px] gap-2 flex-wrap">
+                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.08] pt-3 text-[11px] gap-2 flex-wrap">
                     <span className="text-[11px] font-medium text-slate-400 shrink-0">Vault:</span>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-blue-200/50 dark:border-blue-900/40 bg-blue-50/80 dark:bg-blue-950/40 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-blue-200/50 dark:border-[#2563EB]/25 bg-blue-50/80 dark:bg-[#2563EB]/15 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                         <HardDrive className="h-3 w-3" /> Drive
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-purple-200/50 dark:border-purple-900/40 bg-purple-50/80 dark:bg-purple-950/40 px-2.5 py-1 text-[11px] font-semibold text-purple-600 dark:text-purple-400">
