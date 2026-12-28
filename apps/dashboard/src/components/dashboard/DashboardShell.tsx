@@ -69,15 +69,32 @@ export function DashboardShell() {
     <DashboardFrame onNewTask={() => setCreateOpen(true)}>
       <section>
         <div className="relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
-          <div className="bg-dot-matrix-subtle pointer-events-none absolute inset-0 opacity-75 dark:opacity-55" />
-          <div
-            aria-hidden="true"
-            className="greeting-glow pointer-events-none absolute -top-12 -right-10 h-40 w-40 rounded-full bg-[#2563EB]/12 blur-2xl dark:bg-[#2563EB]/20"
-          />
-          <div
-            aria-hidden="true"
-            className="greeting-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-blue-400/10 to-transparent dark:via-blue-400/[0.07]"
-          />
+          <div className="bg-dot-matrix-subtle pointer-events-none absolute inset-0 opacity-65 dark:opacity-45" />
+          {/* Fluid hand-drawn cobalt vector ribbons matching ftsduaenam.web.id */}
+          <div aria-hidden="true" className="greeting-ribbon-group pointer-events-none absolute inset-0">
+            <svg
+              viewBox="0 0 1200 180"
+              fill="none"
+              preserveAspectRatio="none"
+              className="h-full w-full"
+            >
+              <path
+                d="M -40 155 C 180 185 320 25 580 78 C 820 128 960 22 1240 64"
+                pathLength="1"
+                stroke="#2563EB"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                className="greeting-ribbon-draw opacity-35 dark:opacity-45"
+              />
+              <path
+                d="M -20 42 C 260 -12 480 178 820 112 C 980 80 1100 148 1240 122"
+                stroke="currentColor"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+                className="text-slate-900/[0.06] dark:text-white/[0.07]"
+              />
+            </svg>
+          </div>
           <div className="relative z-10">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
