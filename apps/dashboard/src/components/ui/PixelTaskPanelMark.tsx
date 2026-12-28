@@ -37,7 +37,7 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
         const isHalo = !inCard && !inClip && c >= 1 && c <= 29 && r >= 2 && r <= 25 && (c * 3 + r * 5) % 4 === 0;
 
         if (onCheck) {
-          const delay = -(((c - r * 0.4) * 0.22) % 8).toFixed(2);
+          const delay = -(((c - r * 0.45) * 0.18) % 5.6).toFixed(2);
           out.push({
             x: c * STEP,
             y: r * STEP,
@@ -53,12 +53,12 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             y: r * STEP,
             size: 7.4,
             fill: "#3B82F6",
-            opacity: 0.9,
+            opacity: 0.92,
             className: "pixel-cell-edge",
             style: {
-              animationDelay: `${-(c * 0.25).toFixed(2)}s`,
+              animationDelay: `${-(c * 0.2).toFixed(2)}s`,
               "--p-min": 0.72,
-              "--p-max": 0.96,
+              "--p-max": 0.98,
             } as CSSProperties,
           });
         } else if (onEdge) {
@@ -70,14 +70,14 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             opacity: 0.72,
             className: "pixel-cell-edge",
             style: {
-              animationDelay: `${-((c * 0.16 + r * 0.14) % 7.4).toFixed(2)}s`,
-              "--p-min": 0.52,
-              "--p-max": 0.84,
+              animationDelay: `${-((c * 0.14 + r * 0.12) % 5.2).toFixed(2)}s`,
+              "--p-min": 0.5,
+              "--p-max": 0.88,
             } as CSSProperties,
           });
         } else if (inCard) {
           const wave = Math.sin(c * 0.36 + r * 0.25);
-          const baseOp = wave > 0.35 ? 0.58 : wave > -0.2 ? 0.32 : 0.15;
+          const baseOp = wave > 0.35 ? 0.62 : wave > -0.2 ? 0.34 : 0.16;
           out.push({
             x: c * STEP,
             y: r * STEP,
@@ -86,9 +86,9 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             opacity: baseOp,
             className: "pixel-cell-card",
             style: {
-              animationDelay: `${-((c * 0.21 + r * 0.18) % 6.8).toFixed(2)}s`,
-              "--p-min": Math.max(0.1, baseOp - 0.12),
-              "--p-max": Math.min(0.72, baseOp + 0.14),
+              animationDelay: `${-((c * 0.18 + r * 0.15) % 4.6).toFixed(2)}s`,
+              "--p-min": Math.max(0.08, baseOp - 0.14),
+              "--p-max": Math.min(0.76, baseOp + 0.18),
             } as CSSProperties,
           });
         } else if (isHalo) {
@@ -100,7 +100,7 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             opacity: 0.22,
             className: "pixel-cell-halo",
             style: {
-              animationDelay: `${-(((c * 3 + r * 7) % 90) / 10).toFixed(2)}s`,
+              animationDelay: `${-(((c * 3 + r * 7) % 62) / 10).toFixed(2)}s`,
             },
           });
         }

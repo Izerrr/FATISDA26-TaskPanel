@@ -283,7 +283,7 @@ html.theme-transitioning *::after {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(6px, 5px, 0);
+    transform: translate3d(8px, 6px, 0);
   }
 }
 
@@ -294,7 +294,7 @@ html.theme-transitioning *::after {
     opacity: 0.82;
   }
   50% {
-    transform: scale(1.045);
+    transform: scale(1.06);
     opacity: 1;
   }
 }
@@ -314,25 +314,25 @@ html.theme-transitioning *::after {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -3.5px, 0);
+    transform: translate3d(0, -4.5px, 0);
   }
 }
 
 @keyframes pixelCardWave {
   0%,
   100% {
-    opacity: var(--p-min, 0.2);
+    opacity: var(--p-min, 0.16);
   }
   50% {
-    opacity: var(--p-max, 0.62);
+    opacity: var(--p-max, 0.68);
   }
 }
 
 @keyframes pixelCheckGlint {
   0%,
-  30%,
+  25%,
   100% {
-    opacity: 0.94;
+    opacity: 0.9;
   }
   50% {
     opacity: 1;
@@ -342,67 +342,124 @@ html.theme-transitioning *::after {
 @keyframes pixelHaloTwinkle {
   0%,
   100% {
-    opacity: 0.14;
+    opacity: 0.1;
   }
   50% {
-    opacity: 0.34;
+    opacity: 0.36;
+  }
+}
+
+@keyframes greetingMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .login-dot-drift {
-  animation: loginDotDrift 48s ease-in-out infinite;
+  animation: loginDotDrift 16s ease-in-out infinite;
   will-change: transform;
 }
 
 .login-glow-breathe {
-  animation: loginGlowPulse 36s ease-in-out infinite;
+  animation: loginGlowPulse 14s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .login-curve-pulse {
-  stroke-dasharray: 85 915;
-  animation: loginCurvePulse 32s linear infinite;
+  stroke-dasharray: 110 890;
+  animation: loginCurvePulse 10s linear infinite;
 }
 
 .pixel-mark-float {
-  animation: pixelMarkFloat 16s ease-in-out infinite;
+  animation: pixelMarkFloat 6.5s ease-in-out infinite;
   will-change: transform;
 }
 
 .pixel-cell-card {
-  animation: pixelCardWave 11s ease-in-out infinite;
+  animation: pixelCardWave 4.6s ease-in-out infinite;
 }
 
 .pixel-cell-edge {
-  animation: pixelCardWave 12s ease-in-out infinite;
+  animation: pixelCardWave 5.2s ease-in-out infinite;
 }
 
 .pixel-cell-check {
-  animation: pixelCheckGlint 14s ease-in-out infinite;
+  animation: pixelCheckGlint 5.6s ease-in-out infinite;
 }
 
 .pixel-cell-halo {
-  animation: pixelHaloTwinkle 14s ease-in-out infinite;
+  animation: pixelHaloTwinkle 6.2s ease-in-out infinite;
 }
 
-.greeting-dot-matrix {
-  background-image: radial-gradient(circle, rgba(37, 99, 235, 0.26) 1px, transparent 1px);
-  background-size: 13px 13px;
-  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.22) 72%, transparent 90%);
-  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.22) 72%, transparent 90%);
+/* Greeting Card: GitHub Copilot-style dual-tone Cobalt Bayer halftone */
+.greeting-halftone-layer {
+  mask-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.68) 24%,
+    rgba(0, 0, 0, 0.24) 48%,
+    rgba(0, 0, 0, 0.05) 66%,
+    transparent 76%
+  );
+  -webkit-mask-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.68) 24%,
+    rgba(0, 0, 0, 0.24) 48%,
+    rgba(0, 0, 0, 0.05) 66%,
+    transparent 76%
+  );
 }
 
-html.dark .greeting-dot-matrix {
-  background-image: radial-gradient(circle, rgba(96, 165, 250, 0.24) 1px, transparent 1px);
+.gr-pix-dark {
+  fill: rgba(37, 99, 235, 0.14);
 }
 
-.greeting-curve-pulse {
-  stroke-dasharray: 65 935;
-  animation: loginCurvePulse 30s linear infinite;
+.gr-pix-light {
+  fill: rgba(96, 165, 250, 0.22);
 }
 
-.greeting-pixel-cell {
-  animation: pixelCardWave 11s ease-in-out infinite;
+html.dark .gr-pix-dark {
+  fill: rgba(30, 58, 138, 0.42);
+}
+
+html.dark .gr-pix-light {
+  fill: rgba(59, 130, 246, 0.28);
+}
+
+.greeting-marquee-mask {
+  mask-image: linear-gradient(
+    to left,
+    transparent 0%,
+    rgba(0, 0, 0, 0.95) 8%,
+    rgba(0, 0, 0, 0.92) 30%,
+    rgba(0, 0, 0, 0.35) 52%,
+    transparent 68%
+  );
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent 0%,
+    rgba(0, 0, 0, 0.95) 8%,
+    rgba(0, 0, 0, 0.92) 30%,
+    rgba(0, 0, 0, 0.35) 52%,
+    transparent 68%
+  );
+}
+
+.greeting-marquee-track {
+  animation: greetingMarqueeScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.gr-marquee-svg {
+  fill: rgba(29, 78, 216, 0.46);
+}
+
+html.dark .gr-marquee-svg {
+  fill: rgba(96, 165, 250, 0.56);
 }
 
 .greeting-silk-a {
@@ -450,8 +507,7 @@ html.dark .greeting-spotlight {
   .greeting-silk-b,
   .greeting-bokeh,
   .greeting-dust,
-  .greeting-curve-pulse,
-  .greeting-pixel-cell,
+  .greeting-marquee-track,
   .login-dot-drift,
   .login-glow-breathe,
   .login-curve-pulse,

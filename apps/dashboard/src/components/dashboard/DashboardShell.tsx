@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { useGuild } from "@/components/providers/GuildProvider";
@@ -11,6 +11,7 @@ import { useCourses } from "@/hooks/useCourses";
 import { useSchedule } from "@/hooks/useSchedule";
 
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
+import { GreetingHalftoneMarquee } from "@/components/dashboard/GreetingHalftoneMarquee";
 import { Overview } from "@/components/dashboard/Overview";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import { AnnouncementToast } from "@/components/dashboard/AnnouncementToast";
@@ -94,26 +95,6 @@ export function DashboardShell() {
     el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
   }
 
-  const greetingPixels = useMemo(() => {
-    const out: Array<{ x: number; y: number; delay: string; minOp: number; maxOp: number }> = [];
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 13; c++) {
-        const score = c * 0.85 + (4 - Math.abs(r - 3.5)) * 0.65;
-        if (score < 6.0) continue;
-        if ((c * 3 + r * 5) % 3 === 0 && score < 9.8) continue;
-        const intensity = Math.min(1, (score - 5.5) / 6.0);
-        out.push({
-          x: 6 + c * 11,
-          y: 8 + r * 11,
-          delay: `${-((c * 0.35 + r * 0.28) % 7.6).toFixed(2)}s`,
-          minOp: Number((0.05 + 0.08 * intensity).toFixed(2)),
-          maxOp: Number((0.12 + 0.2 * intensity).toFixed(2)),
-        });
-      }
-    }
-    return out;
-  }, []);
-
   const visibleTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -132,67 +113,7 @@ export function DashboardShell() {
           onPointerMove={handleGreetingPointerMove}
           className="greeting-card relative overflow-hidden rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5"
         >
-          {/* Calm Ambient: Dot Matrix Fade + Halftone Pixel Cluster + Login Curve Echo + Pointer Spotlight */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            {/* Soft dot matrix fading away behind the greeting title */}
-            <div className="greeting-dot-matrix absolute inset-0 opacity-85 dark:opacity-75" />
-
-            {/* Subtle flowing curve echoing the login page */}
-            <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-              <defs>
-                <linearGradient id="gr-curve-fade" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="28%" stopColor="#2563EB" stopOpacity="0" />
-                  <stop offset="68%" stopColor="#2563EB" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.28" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M 320 176 C 540 132, 760 152, 980 76 C 1075 44, 1148 56, 1220 34"
-                fill="none"
-                stroke="url(#gr-curve-fade)"
-                strokeWidth="1.25"
-              />
-              <path
-                d="M 320 176 C 540 132, 760 152, 980 76 C 1075 44, 1148 56, 1220 34"
-                fill="none"
-                stroke="#60A5FA"
-                strokeOpacity="0.42"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                pathLength="1000"
-                className="greeting-curve-pulse"
-              />
-            </svg>
-
-            {/* Right-edge halftone pixel cluster (echoing PixelTaskPanelMark) */}
-            <svg
-              viewBox="0 0 154 98"
-              className="absolute right-1 top-1/2 hidden h-[92%] w-auto -translate-y-1/2 text-[#2563EB] dark:text-[#60A5FA] sm:block"
-              fill="currentColor"
-            >
-              {greetingPixels.map((p, idx) => (
-                <rect
-                  key={idx}
-                  x={p.x}
-                  y={p.y}
-                  width="6"
-                  height="6"
-                  rx="1.4"
-                  className="greeting-pixel-cell"
-                  style={
-                    {
-                      animationDelay: p.delay,
-                      "--p-min": p.minOp,
-                      "--p-max": p.maxOp,
-                    } as CSSProperties
-                  }
-                />
-              ))}
-            </svg>
-
-            {/* Interactive desktop pointer spotlight (zero React re-renders) */}
-            <div className="greeting-spotlight pointer-events-none absolute inset-0" />
-          </div>
+          <GreetingHalftoneMarquee user={user} tasks={tasks} />
           <div className="relative z-10">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
