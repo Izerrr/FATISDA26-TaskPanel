@@ -210,7 +210,7 @@ export function Overview({
         </div>
 
         {/* Visual Progress Bar */}
-        <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
           <div
             className="h-full rounded-full bg-gradient-to-r from-liquid-accent to-emerald-500 transition-all duration-500"
             style={{ width: `${completionRate}%` }}
@@ -246,7 +246,7 @@ export function Overview({
 
           <div className="mt-4 space-y-2.5 sm:space-y-3">
             {urgentDeadlines.length === 0 ? (
-              <div className="rounded-xl bg-slate-50 p-5 text-sm text-liquid-text-secondary dark:bg-slate-800/50 dark:text-slate-400">
+              <div className="rounded-xl bg-slate-50 p-5 text-sm text-liquid-text-secondary dark:bg-white/[0.08]/50 dark:text-slate-400">
                 🎉 Belum ada deadline yang mendekat. Waktunya santai!
               </div>
             ) : (
@@ -266,7 +266,7 @@ export function Overview({
                     className={`group flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition sm:p-4 ${
                       isOverdue
                         ? "border-rose-200/80 bg-rose-50/40 hover:border-rose-300 hover:bg-rose-50/70 dark:border-rose-900/50 dark:bg-rose-950/20 dark:hover:bg-rose-950/35"
-                        : "border-slate-100 hover:border-liquid-accent/40 hover:bg-slate-50/80 dark:border-slate-800 dark:hover:border-blue-500/40 dark:hover:bg-slate-800/60"
+                        : "border-slate-100 hover:border-liquid-accent/40 hover:bg-slate-50/80 dark:border-white/[0.08] dark:hover:border-blue-500/40 dark:hover:bg-slate-800/60"
                     }`}
                   >
                     {/* Quick Complete Checkbox */}
@@ -275,7 +275,7 @@ export function Overview({
                       onClick={(e) => handleQuickComplete(task, e)}
                       disabled={completingTaskId === task.id}
                       title="Tandai Selesai"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-300 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-600 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-300 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-700 dark:bg-white/[0.08] dark:text-slate-600 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
                     >
                       {completingTaskId === task.id ? (
                         <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
@@ -380,7 +380,7 @@ export function Overview({
       <div className="grid w-full max-w-full min-w-0 gap-4 sm:gap-5 md:grid-cols-2">
         {/* Distribusi Beban per Matkul */}
         <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-white/[0.08]">
             <div className="flex min-w-0 items-center gap-2">
               <BarChart3 className="h-4 w-4 shrink-0 text-liquid-accent" />
               <h2 className="truncate text-sm font-bold text-liquid-text dark:text-slate-100">Beban Tugas per Mata Kuliah</h2>
@@ -403,7 +403,7 @@ export function Overview({
                       </span>
                       <span className="shrink-0 font-semibold text-liquid-accent dark:text-blue-400">{cw.count} tugas</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
                       <div className="h-full rounded-full bg-liquid-accent" style={{ width: `${percentage}%` }} />
                     </div>
                   </div>
@@ -415,7 +415,7 @@ export function Overview({
 
         {/* Komposisi Tugas (Personal vs Kelas) */}
         <section className="min-w-0 rounded-2xl border border-liquid-border bg-white p-4 shadow-glass dark:border-white/[0.08] dark:bg-[#111318] sm:p-5">
-          <h2 className="border-b border-slate-100 pb-3 text-sm font-bold text-liquid-text dark:border-slate-800 dark:text-slate-100">Komposisi &amp; Cakupan Tugas</h2>
+          <h2 className="border-b border-slate-100 pb-3 text-sm font-bold text-liquid-text dark:border-white/[0.08] dark:text-slate-100">Komposisi &amp; Cakupan Tugas</h2>
 
           <div className="mt-4 space-y-4">
             <div>
@@ -423,7 +423,7 @@ export function Overview({
                 <span className="text-liquid-text-secondary dark:text-slate-400 font-medium">Tugas Kelas</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">{classTasks} Tugas</span>
               </div>
-              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.08] overflow-hidden">
                 <div className="h-full rounded-full bg-blue-500" style={{ width: `${tasks.length > 0 ? (classTasks / tasks.length) * 100 : 0}%` }} />
               </div>
             </div>
@@ -433,7 +433,7 @@ export function Overview({
                 <span className="text-liquid-text-secondary dark:text-slate-400 font-medium">Tugas Kelompok (Linked)</span>
                 <span className="font-bold text-indigo-600 dark:text-indigo-400">{groupTasks} Tugas</span>
               </div>
-              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.08] overflow-hidden">
                 <div className="h-full rounded-full bg-indigo-500" style={{ width: `${tasks.length > 0 ? (groupTasks / tasks.length) * 100 : 0}%` }} />
               </div>
             </div>
@@ -443,7 +443,7 @@ export function Overview({
                 <span className="text-liquid-text-secondary dark:text-slate-400 font-medium">Tugas Personal (Privat)</span>
                 <span className="font-bold text-violet-600 dark:text-violet-400">{personal} Tugas</span>
               </div>
-              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.08] overflow-hidden">
                 <div className="h-full rounded-full bg-violet-500" style={{ width: `${tasks.length > 0 ? (personal / tasks.length) * 100 : 0}%` }} />
               </div>
             </div>

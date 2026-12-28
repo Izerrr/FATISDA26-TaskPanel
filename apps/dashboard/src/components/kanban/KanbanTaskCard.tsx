@@ -92,10 +92,10 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
       onClick={() => onSelect?.(task)}
       className={`group relative rounded-2xl border p-4 transition-all duration-200 cursor-pointer ${menuOpen ? "z-40" : ""} ${
         isDragging
-          ? "border-liquid-accent/40 dark:border-sky-500/40 bg-white/95 dark:bg-slate-900/95 shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-sky-500/30 backdrop-blur-md"
+          ? "border-liquid-accent/40 dark:border-[#2563EB]/40 bg-white/95 dark:bg-[#1B1F27] shadow-2xl ring-2 ring-liquid-accent/30 dark:ring-[#2563EB]/30 backdrop-blur-md"
           : isJustMoved
             ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/20 dark:bg-emerald-950/20 ring-2 ring-emerald-400/80 shadow-md"
-            : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md hover:-translate-y-0.5"
+            : "border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#161920] shadow-sm hover:border-slate-300 dark:hover:border-white/15 hover:shadow-md hover:-translate-y-0.5"
       }`}
     >
       <div className="flex items-start justify-between gap-2.5">
@@ -131,7 +131,7 @@ export function KanbanTaskCard({ task, index, isDragging = false, isJustMoved = 
 
             {menuOpen && (
               <div
-                className="absolute right-0 top-8 z-50 w-44 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 top-8 z-50 w-44 overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1F27] p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
                 onClick={(e) => e.stopPropagation()}
               >
                 {onEdit && (

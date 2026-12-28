@@ -37,10 +37,10 @@ function LoginContent() {
 
   return (
     <div
-      className="relative z-10 grid w-full max-w-[1200px] grid-cols-1 items-stretch gap-5 overflow-hidden rounded-[28px] border border-white/10 p-4 shadow-[0_28px_80px_rgba(0,0,0,0.45)] sm:p-5 lg:min-h-[600px] lg:grid-cols-[1.42fr_minmax(360px,410px)]"
+      className="relative z-10 grid min-h-[100dvh] w-full grid-cols-1 items-stretch gap-6 overflow-hidden p-4 sm:p-6 lg:grid-cols-[1.42fr_minmax(380px,440px)] lg:gap-8 lg:p-8"
       style={{
         background:
-          "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.3), transparent 46%), radial-gradient(circle at 82% 82%, rgba(29, 78, 216, 0.24), transparent 52%), linear-gradient(155deg, #0b0d13 0%, #0a0b0e 56%, #0c1630 100%)",
+          "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28), transparent 46%), radial-gradient(circle at 82% 82%, rgba(29, 78, 216, 0.22), transparent 52%), linear-gradient(155deg, #0b0d13 0%, #0a0b0e 56%, #0c1630 100%)",
       }}
     >
       {/* Dot matrix overlay */}
@@ -87,7 +87,7 @@ function LoginContent() {
             dalam satu ruang.
           </h1>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
-            Workspace resmi FTSDUAENAM untuk memantau tugas kelas, jadwal kuliah, ujian, dan materi tanpa bolak-balik grup chat.
+            Workspace FTSDUAENAM untuk memantau tugas kelas, jadwal kuliah, ujian, dan materi tanpa bolak-balik grup chat.
           </p>
         </div>
       </section>
@@ -233,12 +233,11 @@ function LoginContent() {
           </div>
 
           <p className="mt-5 text-center text-xs leading-relaxed text-[#525C6B] dark:text-slate-400">
-            Pengurus masuk via Discord. Mahasiswa cukup pakai email UNS.
+            Pengurus via Discord · Mahasiswa via email UNS.
           </p>
         </div>
 
-        <footer className="space-y-1 border-t border-slate-200 pt-4 text-center text-[11px] leading-relaxed text-[#525C6B] dark:border-white/10 dark:text-slate-400">
-          <p>Vikolvere &amp; Verivela</p>
+        <footer className="border-t border-slate-200 pt-4 text-center text-[11px] leading-relaxed text-[#525C6B] dark:border-white/10 dark:text-slate-400">
           <p>
             Dengan masuk, Anda menyetujui{" "}
             <Link href="/terms" className="font-medium text-[#1D4ED8] underline underline-offset-2 transition hover:opacity-80 dark:text-blue-400">
@@ -381,8 +380,8 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <main className="relative flex min-h-[100dvh] items-center justify-center overflow-x-hidden bg-[#F6F7FA] p-3 sm:p-5 dark:bg-[#0A0B0E]">
-      <Suspense fallback={<div className="h-[520px] w-full max-w-[1200px] animate-pulse rounded-[28px] bg-slate-200/70 dark:bg-[#111318]" />}>
+    <main className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#0A0B0E]">
+      <Suspense fallback={<div className="min-h-[100dvh] w-full animate-pulse bg-[#0A0B0E]" />}>
         <LoginContent />
       </Suspense>
     </main>

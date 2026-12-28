@@ -193,7 +193,7 @@ export function Sidebar({
       <div className="flex h-full w-full flex-col overflow-y-auto overflow-x-hidden bg-transparent">
         {/* Brand Header */}
         <div
-          className={`flex items-center border-b border-liquid-border dark:border-slate-800/80 transition-all duration-200 ${
+          className={`flex items-center border-b border-liquid-border dark:border-white/[0.08] transition-all duration-200 ${
             isCollapsedRail ? "justify-center px-3 py-4" : "justify-between px-5 py-4"
           }`}
         >
@@ -251,7 +251,7 @@ export function Sidebar({
         {/* Profile Summary Card (expanded only) */}
         {!isCollapsedRail && (
           <div className="px-4 pt-4">
-            <div className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/60 p-3.5 shadow-sm dark:border-blue-900/40 dark:bg-slate-800/70">
+            <div className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/60 p-3.5 shadow-sm dark:border-white/[0.08] dark:bg-[#161920]">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-100/50 via-transparent to-indigo-100/30 opacity-100 dark:opacity-0" />
 
               <div className="relative z-10">
@@ -289,7 +289,7 @@ export function Sidebar({
                   {roleLabels.map((role) => (
                     <span
                       key={role}
-                      className="rounded-full border border-blue-200/80 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-liquid-accent shadow-sm dark:border-blue-800/60 dark:bg-slate-900 dark:text-blue-300"
+                      className="rounded-full border border-blue-200/80 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-liquid-accent shadow-sm dark:border-[#2563EB]/25 dark:bg-[#2563EB]/10 dark:text-blue-300"
                     >
                       {role}
                     </span>
@@ -300,7 +300,7 @@ export function Sidebar({
                   type="button"
                   onClick={handleSync}
                   disabled={syncing}
-                  className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-blue-200/90 bg-white py-2 text-xs font-bold text-liquid-accent shadow-sm transition hover:bg-blue-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-blue-900/60 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
+                  className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-blue-200/90 bg-white py-2 text-xs font-bold text-liquid-accent shadow-sm transition hover:bg-blue-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-[#111318] dark:text-blue-300 dark:hover:bg-[#1B1F27]"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
                   <span>{syncing ? "Menyelaraskan..." : "Sync Discord"}</span>
@@ -383,7 +383,7 @@ export function Sidebar({
           </div>
 
           {(canManageVault || canAccessAnalytics || canAccessSettings) && (
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.08] space-y-1">
               {!isCollapsedRail && (
                 <div className="flex items-center justify-between px-2 mb-1">
                   <p className="label">Pengelola</p>
@@ -487,7 +487,7 @@ export function Sidebar({
         )}
 
         {/* Bottom Actions */}
-        <div className={`mt-auto border-t border-liquid-border dark:border-slate-800/80 ${isCollapsedRail ? "p-2.5 space-y-2" : "p-4"}`}>
+        <div className={`mt-auto border-t border-liquid-border dark:border-white/[0.08] ${isCollapsedRail ? "p-2.5 space-y-2" : "p-4"}`}>
           {isCollapsedRail ? (
             <>
               <button
