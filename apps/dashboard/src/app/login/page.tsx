@@ -55,27 +55,27 @@ function LoginContent() {
       />
 
       {/* Slowly drifting dot matrix overlay */}
-      <div className="bg-dot-matrix login-dot-drift pointer-events-none absolute -inset-4 opacity-40" />
+      <div className="bg-dot-matrix login-dot-drift pointer-events-none absolute -inset-4 opacity-45" />
 
-      {/* Subtle cobalt curves matching ftsduaenam.web.id with a whisper-soft moving pulse */}
+      {/* Subtle cobalt curves matching ftsduaenam.web.id with a very slow pulse */}
       <svg
         viewBox="0 0 800 500"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-50"
         fill="none"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90" stroke="#2563EB" strokeOpacity="0.65" strokeWidth="1.4" />
+        <path d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90" stroke="#2563EB" strokeWidth="1.5" />
         <path
           d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90"
           stroke="#93C5FD"
-          strokeOpacity="0.65"
-          strokeWidth="1.8"
+          strokeOpacity="0.45"
+          strokeWidth="1.6"
           strokeLinecap="round"
           pathLength="1000"
           className="login-curve-pulse"
         />
-        <path d="M-20 140 C 200 70, 340 430, 590 360 C 700 330, 770 280, 840 240" stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
+        <path d="M-20 140 C 200 70, 340 430, 590 360 C 700 330, 770 280, 840 240" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
       </svg>
 
       {/* Left Brand Hero */}

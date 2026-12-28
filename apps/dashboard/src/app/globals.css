@@ -350,46 +350,46 @@ html.theme-transitioning *::after {
 }
 
 .login-dot-drift {
-  animation: loginDotDrift 28s ease-in-out infinite;
+  animation: loginDotDrift 48s ease-in-out infinite;
   will-change: transform;
 }
 
 .login-glow-breathe {
-  animation: loginGlowPulse 20s ease-in-out infinite;
+  animation: loginGlowPulse 36s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .login-curve-pulse {
-  stroke-dasharray: 90 910;
-  animation: loginCurvePulse 16s linear infinite;
+  stroke-dasharray: 85 915;
+  animation: loginCurvePulse 32s linear infinite;
 }
 
 .pixel-mark-float {
-  animation: pixelMarkFloat 10s ease-in-out infinite;
+  animation: pixelMarkFloat 16s ease-in-out infinite;
   will-change: transform;
 }
 
 .pixel-cell-card {
-  animation: pixelCardWave 6.8s ease-in-out infinite;
+  animation: pixelCardWave 11s ease-in-out infinite;
 }
 
 .pixel-cell-edge {
-  animation: pixelCardWave 7.4s ease-in-out infinite;
+  animation: pixelCardWave 12s ease-in-out infinite;
 }
 
 .pixel-cell-check {
-  animation: pixelCheckGlint 8s ease-in-out infinite;
+  animation: pixelCheckGlint 14s ease-in-out infinite;
 }
 
 .pixel-cell-halo {
-  animation: pixelHaloTwinkle 9s ease-in-out infinite;
+  animation: pixelHaloTwinkle 14s ease-in-out infinite;
 }
 
 .greeting-dot-matrix {
-  background-image: radial-gradient(circle, rgba(37, 99, 235, 0.28) 1px, transparent 1px);
-  background-size: 14px 14px;
-  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 45%, transparent 72%);
-  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 45%, transparent 72%);
+  background-image: radial-gradient(circle, rgba(37, 99, 235, 0.26) 1px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.22) 72%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.22) 72%, transparent 90%);
 }
 
 html.dark .greeting-dot-matrix {
@@ -397,12 +397,12 @@ html.dark .greeting-dot-matrix {
 }
 
 .greeting-curve-pulse {
-  stroke-dasharray: 70 930;
-  animation: loginCurvePulse 18s linear infinite;
+  stroke-dasharray: 65 935;
+  animation: loginCurvePulse 30s linear infinite;
 }
 
 .greeting-pixel-cell {
-  animation: pixelCardWave 7.6s ease-in-out infinite;
+  animation: pixelCardWave 11s ease-in-out infinite;
 }
 
 .greeting-silk-a {
