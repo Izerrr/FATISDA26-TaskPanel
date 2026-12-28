@@ -111,6 +111,7 @@ model User {
 
   @@index([username])
   @@index([nim])
+  @@index([prodi, kelas])
   @@index([hasAccessedApp, lastActiveAt])
 }
 
@@ -210,7 +211,7 @@ model CourseVault {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
 
-  course      Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   @@unique([courseName, prodi, kelas])
   @@index([prodi, kelas])
@@ -255,6 +256,7 @@ model Task {
   @@index([createdById])
   @@index([assignedTo])
   @@index([courseId])
+  @@index([dueDate])
   @@index([status])
   @@index([scope])
   @@index([prodi, kelas])
@@ -373,7 +375,7 @@ model Announcement {
 model CourseDiscussion {
   id         String   @id @default(cuid())
   courseId   String?
-  course     Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course     Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
   courseName String?
   prodi      Prodi?
   kelas      Kelas?
@@ -420,6 +422,7 @@ model Feedback {
 
   @@index([category])
   @@index([status])
+  @@index([authorId])
 }
 
 model SystemSetting {
@@ -433,7 +436,7 @@ model SystemSetting {
 model VaultSuggestion {
   id           String    @id @default(cuid())
   courseId     String?
-  course       Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course       Course?   @relation(fields: [courseId], references: [id], onDelete: SetNull)
   courseName   String
   prodi        Prodi
   kelas        Kelas?
@@ -451,6 +454,7 @@ model VaultSuggestion {
 
   @@index([prodi, status])
   @@index([courseName, prodi, status])
+  @@index([courseId])
   @@index([authorId])
 }
 
