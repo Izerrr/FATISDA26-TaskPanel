@@ -3,7 +3,6 @@ import { Command, Kelas, Prodi, TaskScope } from "../../types.js";
 import { deferReply, getAuthor, isSlash, reply } from "../../lib/context.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
-import { getActiveSemester } from "../../lib/settings.js";
 import { parseWibDeadline } from "../../lib/dateParser.js";
 import {
   ensureBotUser,
@@ -179,8 +178,6 @@ const command: Command = {
             ]
           : [];
 
-      const taskSemester = await getActiveSemester(dbUser.semester);
-
       const newTask = await prisma.task.create({
         data: {
           guildId: targetGuildId,
@@ -190,7 +187,6 @@ const command: Command = {
           scope,
           prodi: targetProdi,
           kelas: targetKelas,
-          semester: taskSemester,
           courseId: matchedCourse?.id || null,
           createdById: dbUser.id,
           dueDate: parsedDueDate,

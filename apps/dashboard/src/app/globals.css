@@ -455,11 +455,11 @@ html.dark .gr-pix-light {
 }
 
 .gr-marquee-svg {
-  fill: rgba(29, 78, 216, 0.46);
+  fill: rgba(29, 78, 216, 0.36);
 }
 
 html.dark .gr-marquee-svg {
-  fill: rgba(96, 165, 250, 0.56);
+  fill: rgba(96, 165, 250, 0.44);
 }
 
 .greeting-silk-a {

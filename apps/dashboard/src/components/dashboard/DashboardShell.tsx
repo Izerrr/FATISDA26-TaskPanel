@@ -115,26 +115,8 @@ export function DashboardShell() {
         >
           <GreetingHalftoneMarquee user={user} tasks={tasks} />
           <div className="relative z-10">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-liquid-text dark:text-slate-100">Halo, {user?.name || user?.username || "Mahasiswa"}!</h1>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <label htmlFor="greeting-semester-select" className="text-[11px] font-medium text-liquid-text-secondary dark:text-slate-400">
-                  Semester:
-                </label>
-                <select
-                  id="greeting-semester-select"
-                  value={viewingSemester}
-                  onChange={(e) => setViewingSemester(Number(e.target.value))}
-                  className="rounded-xl border border-slate-200/90 bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-sm outline-none transition hover:border-[#2563EB]/50 focus:border-[#2563EB] dark:border-white/10 dark:bg-[#161920] dark:text-slate-100"
-                >
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                    <option key={s} value={s} className="bg-white text-slate-800 dark:bg-[#161920] dark:text-slate-100">
-                      Smt {s}
-                      {s === defaultSemester ? " (Default)" : s === activeSemester ? " (Aktif)" : s < defaultSemester ? " (Arsip)" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -152,6 +134,25 @@ export function DashboardShell() {
               </span>
             </>
           )}
+
+          {/* Semester Switcher Pill — duduk rapi bersama chip profil agar area kanan marquee bersih */}
+          <label htmlFor="greeting-semester-select" className="sr-only">
+            Pilih semester
+          </label>
+          <select
+            id="greeting-semester-select"
+            value={viewingSemester}
+            onChange={(e) => setViewingSemester(Number(e.target.value))}
+            title="Pilih konteks atau arsip semester"
+            className="inline-flex min-h-[32px] sm:min-h-0 cursor-pointer items-center rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 sm:py-0.5 text-[10px] font-semibold text-liquid-accent outline-none transition-colors hover:border-blue-300 hover:bg-blue-100 dark:border-[#2563EB]/30 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-blue-900/50"
+          >
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+              <option key={s} value={s} className="bg-white text-slate-800 dark:bg-[#161920] dark:text-slate-100">
+                Smt {s}
+                {s === defaultSemester ? "" : s === activeSemester ? " · Aktif" : s < defaultSemester ? " · Arsip" : ""}
+              </option>
+            ))}
+          </select>
 
           <button
             type="button"

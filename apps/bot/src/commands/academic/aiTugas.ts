@@ -10,7 +10,6 @@ import { Command, TaskScope } from "../../types.js";
 import { deferReply, getAuthor, getStringArg, isSlash, reply } from "../../lib/context.js";
 import { APP_URL, AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 import { prisma } from "../../lib/prisma.js";
-import { getActiveSemester } from "../../lib/settings.js";
 import { ensureBotUser, hasTaskPanelPrivilege, memberHasDiscordAdminPerm } from "../../lib/academic.js";
 import { smartParseTaskWithGemini } from "../../lib/aiTaskParser.js";
 import { getAuthorizedGuildIds, isAuthorizedGuild } from "../../lib/roles.js";
@@ -86,7 +85,6 @@ const command: Command = {
           },
           update: {},
         });
-        const taskSemester = await getActiveSemester(dbUser.semester);
         const created = await prisma.task.create({
           data: {
             guildId: targetGuildId,
@@ -98,7 +96,6 @@ const command: Command = {
             courseId: parsed.courseId,
             prodi: dbUser.prodi,
             kelas: dbUser.kelas,
-            semester: taskSemester,
             createdById: dbUser.id,
             ...(effectiveScope === "GROUP"
               ? {
