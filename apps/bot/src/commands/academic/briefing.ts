@@ -6,6 +6,7 @@ import { prisma } from "../../lib/prisma.js";
 import { sendDailyMorningBriefing } from "../../lib/scheduler.js";
 import { getActiveSemester } from "../../lib/settings.js";
 import { findBotUser, hasTaskPanelPrivilege, memberHasDiscordAdminPerm } from "../../lib/academic.js";
+import { isAuthorizedGuild } from "../../lib/roles.js";
 
 const command: Command = {
   name: "briefing",
@@ -39,6 +40,13 @@ const command: Command = {
     .addBooleanOption((opt) => opt.setName("di_channel_ini").setDescription("Kirimkan briefing langsung ke channel saat ini").setRequired(false)),
 
   async run(client: ExtendedClient, context, args) {
+    if (!isAuthorizedGuild(context.guildId)) {
+      await reply(context, {
+        content: "❌ Perintah ini hanya tersedia di server Discord resmi FTSDUAENAM.",
+        ephemeral: true,
+      });
+      return;
+    }
     const authorId = isSlash(context) ? context.user.id : context.author.id;
     const currentChannelId = context.channelId;
 

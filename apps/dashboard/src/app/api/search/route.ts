@@ -97,13 +97,24 @@ export async function GET(req: NextRequest) {
       prisma.task.findMany({
         where: tasksWhere,
         take: 5,
-        include: { course: true },
+        include: {
+          course: true,
+          userProgress: {
+            where: { userId: user.id },
+            select: { status: true },
+          },
+        },
       }),
       prisma.course.findMany({
         where: coursesWhere,
         take: 10,
       }),
     ]);
+
+    const mappedTasks = tasks.map(({ userProgress, ...task }) => ({
+      ...task,
+      status: task.scope === "CLASS" ? (userProgress[0]?.status ?? "TODO") : task.status,
+    }));
 
     const dedupedCoursesMap = new Map<string, (typeof courses)[number]>();
     for (const course of courses) {
@@ -119,7 +130,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ tasks, courses: Array.from(dedupedCoursesMap.values()).slice(0, 5) });
+    return NextResponse.json({ tasks: mappedTasks, courses: Array.from(dedupedCoursesMap.values()).slice(0, 5) });
   } catch (error) {
     console.error("[Search GET]", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

@@ -46,10 +46,10 @@ export function RoomLocationBadge({
 
   const colorClasses =
     variant === "amber"
-      ? "bg-amber-50 text-amber-800 border-amber-200/70 hover:bg-amber-100/80 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/50"
+      ? "bg-amber-50 text-amber-800 border-amber-200/70 hover:bg-amber-100/80 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/50 dark:hover:bg-amber-950/70"
       : variant === "indigo"
-        ? "bg-indigo-50 text-indigo-700 border-indigo-200/70 hover:bg-indigo-100/80 dark:bg-indigo-950/40 dark:text-indigo-200 dark:border-indigo-800/50"
-        : "bg-slate-100 text-slate-700 border-slate-200/80 hover:bg-slate-200/70 dark:bg-[#161920]/90 dark:text-slate-200 dark:border-white/10";
+        ? "bg-indigo-50 text-indigo-700 border-indigo-200/70 hover:bg-indigo-100/80 dark:bg-indigo-950/40 dark:text-indigo-200 dark:border-indigo-800/50 dark:hover:bg-indigo-950/70"
+        : "bg-slate-100 text-slate-700 border-slate-200/80 hover:bg-slate-200/70 dark:bg-[#161920]/90 dark:text-slate-200 dark:border-white/10 dark:hover:bg-[#1B1F27]";
 
   return (
     <div ref={containerRef} className="relative inline-flex max-w-full min-w-0">

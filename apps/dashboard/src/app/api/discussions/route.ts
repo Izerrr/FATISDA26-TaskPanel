@@ -3,6 +3,7 @@ import { getToken } from "next-auth/jwt";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { resolveCourseId } from "@/lib/course-resolver";
 
 export const dynamic = "force-dynamic";
 
@@ -136,9 +137,14 @@ export async function POST(req: NextRequest) {
 
     const isPrivileged = user.roles?.some((r) => ["ADMIN", "OWNER", "PJ_KELAS", "PJ_MATKUL", "KETUA_ANGKATAN"].includes(r));
 
+    const resolvedCourseId =
+      typeof courseId === "string" && courseId.trim()
+        ? await resolveCourseId(courseId.trim().slice(0, 120), user.prodi ?? "INFORMATIKA", user.kelas ?? null)
+        : null;
+
     const discussion = await prisma.courseDiscussion.create({
       data: {
-        courseId: typeof courseId === "string" && courseId.trim() ? courseId.trim().slice(0, 120) : null,
+        courseId: resolvedCourseId,
         courseName: typeof courseName === "string" && courseName.trim() ? courseName.trim().slice(0, 120) : null,
         prodi: user.prodi,
         kelas: user.kelas,

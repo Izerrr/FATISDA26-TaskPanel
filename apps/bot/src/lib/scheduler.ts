@@ -1,6 +1,6 @@
 import cron from "node-cron";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Client, EmbedBuilder, TextChannel } from "discord.js";
-import { isMissingTableError, prisma } from "./prisma.js";
+import { isDbUnreachableError, isMissingTableError, prisma } from "./prisma.js";
 import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "./constants.js";
 import { Kelas, Prodi, TaskStatus } from "../types.js";
 import { formatRoomWithLocation } from "./campusBuildings.js";
@@ -157,7 +157,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
 
       // Ambil tugas kelas yang jatuh tempo hari ini atau besok (rentang WIB tepat)
       // Cek jadwal ujian hari ini untuk kelas target
-      const todayExams = await prisma.examSchedule.findMany({
+      const rawTodayExams = await prisma.examSchedule.findMany({
         where: {
           prodi: target.prodi,
           kelas: target.kelas,
@@ -169,6 +169,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
         },
         orderBy: { startTime: "asc" },
       });
+      const todayExams = rawTodayExams.filter((e) => matchesAgamaCourse(e.courseName, "ISLAM"));
 
       const fetchTasksDueSoon = async (includeSubtasks: boolean): Promise<Array<{
         id: string;
@@ -425,6 +426,10 @@ export async function checkApproachingDeadlines(client: Client) {
       console.log(`[Scheduler] Alert ${alertTier} terkirim untuk tugas: ${task.title}`);
     }
   } catch (err) {
+    if (isDbUnreachableError(err)) {
+      console.warn("[Scheduler] Database belum dapat dijangkau saat memeriksa deadline. Akan dicoba lagi pada siklus berikutnya.");
+      return;
+    }
     console.error("[Scheduler] Gagal check deadline:", err);
   }
 }
@@ -515,8 +520,13 @@ export async function checkUpcomingClasses(client: Client) {
           new ButtonBuilder().setLabel("Buka Jadwal Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/schedule`),
         );
 
-        await channel.send({ embeds: [embed], components: [row] }).catch(() => {});
-        sentAlerts.add(alertKey);
+        const sent = await channel.send({ embeds: [embed], components: [row] }).catch((err) => {
+          console.warn("[Scheduler] Gagal kirim alert kelas:", err instanceof Error ? err.message : err);
+          return null;
+        });
+        if (sent) {
+          sentAlerts.add(alertKey);
+        }
       }
 
       for (const e of todayExams.filter((x) => matchesAgamaCourse(x.courseName, "ISLAM"))) {
@@ -544,11 +554,20 @@ export async function checkUpcomingClasses(client: Client) {
           new ButtonBuilder().setLabel("Jadwal Ujian Web").setStyle(ButtonStyle.Link).setURL(`${APP_URL}/dashboard/schedule/exam`),
         );
 
-        await channel.send({ embeds: [embed], components: [row] }).catch(() => {});
-        sentAlerts.add(alertKey);
+        const sent = await channel.send({ embeds: [embed], components: [row] }).catch((err) => {
+          console.warn("[Scheduler] Gagal kirim alert ujian:", err instanceof Error ? err.message : err);
+          return null;
+        });
+        if (sent) {
+          sentAlerts.add(alertKey);
+        }
       }
     }
   } catch (err) {
+    if (isDbUnreachableError(err)) {
+      console.warn("[Scheduler] Database belum dapat dijangkau saat memeriksa kelas/ujian berikutnya.");
+      return;
+    }
     console.error("[Scheduler Next-Class Error]", err);
   }
 }
@@ -606,9 +625,21 @@ export function startScheduler(client: Client) {
     },
   );
 
-  // Run initial check on startup
+  // Run initial check on startup sequentially so DB unreachable errors don't double-fire
   setTimeout(() => {
-    checkApproachingDeadlines(client);
-    checkUpcomingClasses(client);
+    void (async () => {
+      try {
+        await prisma.$queryRaw`SELECT 1`;
+      } catch (err) {
+        if (isDbUnreachableError(err)) {
+          console.warn(
+            "[Scheduler] Database Supabase belum dapat dijangkau saat startup (periksa status project, DNS/firewall port 6543, atau DATABASE_URL). Pengecekan otomatis akan dicoba ulang oleh cron.",
+          );
+          return;
+        }
+      }
+      await checkApproachingDeadlines(client);
+      await checkUpcomingClasses(client);
+    })();
   }, 10000);
 }

@@ -54,13 +54,14 @@ const command: Command = {
     .addStringOption((option) =>
       option
         .setName("kelas")
-        .setDescription("Filter berdasarkan kelas (A/B/C/D)")
+        .setDescription("Filter berdasarkan kelas (A/B/C/D/E)")
         .setRequired(false)
         .addChoices(
           { name: "Kelas A", value: "A" },
           { name: "Kelas B", value: "B" },
           { name: "Kelas C", value: "C" },
           { name: "Kelas D", value: "D" },
+          { name: "Kelas E", value: "E" },
         ),
     )
     .addIntegerOption((option) =>
@@ -80,7 +81,9 @@ const command: Command = {
           { name: "Islam (Default)", value: "ISLAM" },
           { name: "Kristen", value: "KRISTEN" },
           { name: "Katholik", value: "KATHOLIK" },
+          { name: "Hindu", value: "HINDU" },
           { name: "Budha", value: "BUDHA" },
+          { name: "Konghucu", value: "KONGHUCU" },
           { name: "Semua Agama", value: "SEMUA" },
         ),
     ),
@@ -160,7 +163,7 @@ const command: Command = {
         prodi: userProdi,
       };
 
-      if (kelasOpt && ["A", "B", "C", "D"].includes(kelasOpt)) {
+      if (kelasOpt && ["A", "B", "C", "D", "E"].includes(kelasOpt)) {
         whereClause.kelas = kelasOpt as Kelas;
       }
 
@@ -233,7 +236,9 @@ const command: Command = {
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
         .setTimestamp();
 
-      for (const s of schedules) {
+      const maxFields = 25;
+      const visibleSchedules = schedules.slice(0, maxFields);
+      for (const s of visibleSchedules) {
         const courseName = s.course?.name || s.courseName;
         const courseCode = s.course?.code ? `\`${s.course.code}\` ` : "";
         const roomLocationStr = formatRoomWithLocation(s.room);
@@ -241,8 +246,14 @@ const command: Command = {
 
         embed.addFields({
           name: `⏰ ${s.startTime} - ${s.endTime} WIB | Kelas ${s.kelas}`,
-          value: `📖 **${courseCode}${courseName}**\n${roomLocationStr}${lecturer ? `\n${lecturer}` : ""}`,
+          value: `📖 **${courseCode}${courseName}**\n${roomLocationStr}${lecturer ? `\n${lecturer}` : ""}`.slice(0, 1024),
           inline: false,
+        });
+      }
+      if (schedules.length > maxFields) {
+        embed.setFooter({
+          text: `Menampilkan ${maxFields} dari ${schedules.length} sesi • Lihat selengkapnya di web • ${FOOTER_TEXT}`,
+          iconURL: FOOTER_ICON,
         });
       }
 

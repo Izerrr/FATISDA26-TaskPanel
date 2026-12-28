@@ -87,9 +87,9 @@ export function DashboardShell() {
             <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="greeting-silk-a absolute inset-0 h-full w-full">
               <defs>
                 <linearGradient id="gr-silk-1" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0" />
-                  <stop offset="48%" stopColor="#2563EB" stopOpacity="0.16" />
-                  <stop offset="80%" stopColor="#60A5FA" stopOpacity="0.12" />
+                  <stop offset="0%" stopColor="#1D4ED8" stopOpacity="0" />
+                  <stop offset="48%" stopColor="#1D4ED8" stopOpacity="0.18" />
+                  <stop offset="80%" stopColor="#2563EB" stopOpacity="0.15" />
                   <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
                 </linearGradient>
               </defs>
@@ -99,14 +99,14 @@ export function DashboardShell() {
               <defs>
                 <linearGradient id="gr-silk-2" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="15%" stopColor="#1D4ED8" stopOpacity="0" />
-                  <stop offset="62%" stopColor="#3B82F6" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.18" />
+                  <stop offset="62%" stopColor="#2563EB" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.2" />
                 </linearGradient>
                 <linearGradient id="gr-silk-rim" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="12%" stopColor="#60A5FA" stopOpacity="0" />
-                  <stop offset="62%" stopColor="#60A5FA" stopOpacity="0.34" />
-                  <stop offset="92%" stopColor="#BFDBFE" stopOpacity="0.34" />
-                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+                  <stop offset="12%" stopColor="#2563EB" stopOpacity="0" />
+                  <stop offset="62%" stopColor="#2563EB" stopOpacity="0.38" />
+                  <stop offset="92%" stopColor="#3B82F6" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path d="M 380 180 C 620 150, 820 105, 1020 118 C 1120 124, 1180 86, 1260 72 L 1260 180 Z" fill="url(#gr-silk-2)" />

@@ -4,11 +4,13 @@ import { signIn } from "next-auth/react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, AlertTriangle, Bell, CalendarDays, CheckCircle2, FolderOpen, Kanban, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, Bell, CalendarDays, CheckCircle2, FolderOpen, Kanban, Moon, Sun, X } from "lucide-react";
 import { TaskPanelLogo } from "@/components/ui/TaskPanelLogo";
 import { PixelTaskPanelMark } from "@/components/ui/PixelTaskPanelMark";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 function LoginContent() {
+  const { theme, toggleTheme, mounted } = useTheme();
   const [loadingProvider, setLoadingProvider] = useState<"discord" | "google" | null>(null);
   const [showComparison, setShowComparison] = useState(false);
   const compareTriggerRef = useRef<HTMLButtonElement>(null);
@@ -94,7 +96,16 @@ function LoginContent() {
 
       {/* Right Inset Auth Card (compact, vertically centered, 1+2+3 content) */}
       <section className="relative z-10 flex flex-col justify-between rounded-[24px] border border-white/80 bg-[#F8FAFC] p-6 text-[#0A0B0E] shadow-[0_24px_60px_rgba(0,0,0,0.42)] dark:border-white/10 dark:bg-[#111318] dark:text-slate-100 sm:p-7 lg:self-center">
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={mounted && theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
+            title={mounted && theme === "dark" ? "Mode Terang" : "Mode Gelap"}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:bg-[#161920] dark:text-slate-300 dark:hover:bg-[#1B1F27] dark:hover:text-white"
+          >
+            {mounted && theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
           <button
             ref={compareTriggerRef}
             type="button"

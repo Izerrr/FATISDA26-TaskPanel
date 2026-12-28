@@ -18,3 +18,17 @@ export function isMissingTableError(error: unknown): boolean {
       (error as { code?: string }).code === "P2021",
   );
 }
+
+export function isDbUnreachableError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const code = "code" in error ? String((error as { code?: unknown }).code ?? "") : "";
+  const message = "message" in error ? String((error as { message?: unknown }).message ?? "") : "";
+  return (
+    code === "P1001" ||
+    code === "P1002" ||
+    code === "P1017" ||
+    message.includes("Can't reach database server") ||
+    message.includes("Timed out fetching a new connection") ||
+    message.includes("Connection closed")
+  );
+}

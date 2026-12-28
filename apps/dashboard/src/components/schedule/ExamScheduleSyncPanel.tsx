@@ -26,15 +26,19 @@ export function ExamScheduleSyncPanel({ defaultProdi = "INFORMATIKA", onSynced }
     setIsSubmitting(true);
 
     try {
+      const payload: Record<string, string> = {
+        prodi,
+        type: examType,
+      };
+      if (customSource) {
+        if (spreadsheetId.trim()) payload.spreadsheetId = spreadsheetId.trim();
+        if (gid.trim()) payload.gid = gid.trim();
+      }
+
       const response = await fetch("/api/schedule/exam/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prodi,
-          type: examType,
-          spreadsheetId: spreadsheetId.trim(),
-          gid: gid.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();

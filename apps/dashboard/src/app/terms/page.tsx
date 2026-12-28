@@ -16,8 +16,8 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Syarat & Ketentuan Layanan | FATISDA 26 TaskPanel",
-  description: "Syarat dan Ketentuan Penggunaan Layanan Panel Tugas dan Jadwal FATISDA UNS Angkatan 2026.",
+  title: "Syarat & Ketentuan Layanan | FTSDUAENAM TaskPanel",
+  description: "Syarat dan Ketentuan Penggunaan Layanan Panel Tugas dan Jadwal FTSDUAENAM UNS Angkatan 2026.",
 };
 
 export default function TermsPage() {

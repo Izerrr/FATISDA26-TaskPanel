@@ -24,10 +24,10 @@ const NewTaskModal = dynamic(
 );
 
 type ScopeFilter = "ALL" | TaskScope;
-type StatusFilter = "ALL" | TaskStatus;
+type StatusFilter = "ALL" | "ACTIVE" | "RUNNING" | "OVERDUE" | TaskStatus;
 
 const VALID_SCOPES: ScopeFilter[] = ["ALL", "PERSONAL", "GROUP", "CLASS"];
-const VALID_STATUSES: StatusFilter[] = ["ALL", "TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
+const VALID_STATUSES: StatusFilter[] = ["ALL", "ACTIVE", "RUNNING", "OVERDUE", "TODO", "WAITING", "IN_PROGRESS", "NEED_REVIEW", "DONE"];
 
 function TasksPageContent() {
   const { selectedGuild } = useGuild();
@@ -90,6 +90,15 @@ function TasksPageContent() {
 
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
+    const nowMs = Date.now();
+    let decodedCourseName: string | null = null;
+    if (courseFilter.startsWith("sched-")) {
+      try {
+        decodedCourseName = decodeURIComponent(courseFilter.slice(6)).trim().toLowerCase();
+      } catch {
+        decodedCourseName = courseFilter.slice(6).trim().toLowerCase();
+      }
+    }
 
     return tasks.filter((task: Task) => {
       if (onlyMyTasks) {
@@ -112,8 +121,21 @@ function TasksPageContent() {
           .includes(query);
 
       const matchesScope = scopeFilter === "ALL" || task.scope === scopeFilter;
-      const matchesStatus = statusFilter === "ALL" || task.status === statusFilter;
-      const matchesCourse = courseFilter === "ALL" || task.course?.id === courseFilter || task.courseId === courseFilter;
+      const matchesStatus =
+        statusFilter === "ALL"
+          ? true
+          : statusFilter === "ACTIVE"
+            ? task.status !== "DONE"
+            : statusFilter === "RUNNING"
+              ? task.status === "WAITING" || task.status === "IN_PROGRESS" || task.status === "NEED_REVIEW"
+              : statusFilter === "OVERDUE"
+                ? task.status !== "DONE" && Boolean(task.dueDate) && new Date(task.dueDate as string).getTime() < nowMs
+                : task.status === statusFilter;
+      const matchesCourse =
+        courseFilter === "ALL" ||
+        task.course?.id === courseFilter ||
+        task.courseId === courseFilter ||
+        (decodedCourseName !== null && task.course?.name?.trim().toLowerCase() === decodedCourseName);
 
       return matchesSearch && matchesScope && matchesStatus && matchesCourse;
     });
@@ -279,6 +301,9 @@ function TasksPageContent() {
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-liquid-accent dark:border-white/10 dark:bg-[#161920] dark:text-slate-100 lg:w-auto"
               >
                 <option value="ALL">Semua Status</option>
+                <option value="ACTIVE">Belum Selesai</option>
+                <option value="RUNNING">Sedang Berjalan</option>
+                <option value="OVERDUE">Terlambat</option>
                 <option value="TODO">Todo</option>
                 <option value="WAITING">Waiting List</option>
                 <option value="IN_PROGRESS">In Progress</option>

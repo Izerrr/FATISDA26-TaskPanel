@@ -14,8 +14,8 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Kebijakan Privasi | FATISDA 26 TaskPanel",
-  description: "Kebijakan Privasi dan Perlindungan Data Mahasiswa FATISDA UNS Angkatan 2026.",
+  title: "Kebijakan Privasi | FTSDUAENAM TaskPanel",
+  description: "Kebijakan Privasi dan Perlindungan Data Mahasiswa FTSDUAENAM UNS Angkatan 2026.",
 };
 
 export default function PrivacyPage() {

@@ -26,7 +26,7 @@ export async function createWelcomeEmbed(member: GuildMember, guild: Guild): Pro
     `🎭 Pastikan role Prodi & Kelas sudah sesuai di ${rolesRef} agar jadwal otomatis sinkron.`,
     `💬 Mulai diskusi bersama teman angkatan di ${chatRef}.`,
     "",
-    `🎓 **TaskPanel Web v4.0:** [Buka Dashboard](${APP_URL}/dashboard)`,
+    `🎓 **TaskPanel Web v4.2:** [Buka Dashboard](${APP_URL}/dashboard)`,
     `⚡ Coba slash command: \`/panel\`, \`/jadwal\`, \`/tugas\`, \`/vault\`, \`/profil\`, dan \`/help\`.`,
   ];
 

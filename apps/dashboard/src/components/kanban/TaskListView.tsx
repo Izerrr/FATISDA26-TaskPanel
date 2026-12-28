@@ -26,6 +26,7 @@ interface TaskListViewProps {
   onEdit?: (task: Task) => void;
   onDelete?: (task: Task) => void;
   canModifyTask?: (task: Task) => boolean;
+  canDeleteTask?: (task: Task) => boolean;
   onBulkStatusChange?: (tasks: Task[], newStatus: TaskStatus) => Promise<void>;
   onBulkDelete?: (tasks: Task[]) => Promise<void>;
   justMovedTaskId?: string | null;
@@ -46,6 +47,7 @@ export function TaskListView({
   onEdit,
   onDelete,
   canModifyTask,
+  canDeleteTask,
   onBulkStatusChange,
   onBulkDelete,
   justMovedTaskId,
@@ -115,8 +117,8 @@ export function TaskListView({
 
   const selectedTasks = useMemo(() => tasks.filter((t) => selectedIds.has(t.id)), [tasks, selectedIds]);
   const deletableSelected = useMemo(
-    () => (canModifyTask ? selectedTasks.filter((t) => canModifyTask(t)) : selectedTasks),
-    [selectedTasks, canModifyTask]
+    () => ((canDeleteTask ?? canModifyTask) ? selectedTasks.filter((t) => (canDeleteTask ?? canModifyTask)!(t)) : selectedTasks),
+    [selectedTasks, canDeleteTask, canModifyTask]
   );
 
   const allVisibleSelected = visibleTasks.length > 0 && visibleTasks.every((t) => selectedIds.has(t.id));
@@ -296,7 +298,7 @@ export function TaskListView({
               type="button"
               onClick={exitSelectionMode}
               title="Batal pilih banyak"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 dark:hover:bg-[#1B1F27] hover:text-slate-600 transition cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -319,7 +321,8 @@ export function TaskListView({
             const urgency = getUrgency(task.dueDate, task.status);
             const isHighlighted = justMovedTaskId === task.id;
             const isSelected = selectedIds.has(task.id);
-            const canEditOrDelete = canModifyTask ? canModifyTask(task) : true;
+            const canEdit = canModifyTask ? canModifyTask(task) : true;
+            const canDelete = (canDeleteTask ?? canModifyTask) ? (canDeleteTask ?? canModifyTask)!(task) : true;
             const subtasks = task.subtasks ?? [];
             const doneSubtasks = subtasks.filter((s) => s.isDone).length;
 
@@ -437,7 +440,7 @@ export function TaskListView({
                   </select>
 
                   {/* Edit action */}
-                  {onEdit && canEditOrDelete && (
+                  {onEdit && canEdit && (
                     <button
                       type="button"
                       onClick={() => onEdit(task)}
@@ -449,7 +452,7 @@ export function TaskListView({
                   )}
 
                   {/* Delete action */}
-                  {onDelete && canEditOrDelete && (
+                  {onDelete && canDelete && (
                     <button
                       type="button"
                       onClick={() => onDelete(task)}
@@ -461,7 +464,7 @@ export function TaskListView({
                   )}
 
                   {/* Chevron to view detail */}
-                  <button type="button" onClick={() => onSelect(task)} title="Buka detail tugas" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 transition">
+                  <button type="button" onClick={() => onSelect(task)} title="Buka detail tugas" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1B1F27] hover:text-slate-600 dark:hover:text-slate-200 transition">
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>

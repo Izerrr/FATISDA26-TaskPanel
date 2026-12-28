@@ -107,17 +107,14 @@ export async function PATCH(
       }
     }
 
-    let targetKelas: Kelas | null | undefined = undefined;
+    let parsedKelas: Kelas | null | undefined = undefined;
     if (isManager && kelas !== undefined) {
       if (kelas === "ALL" || kelas === "" || kelas === null) {
-        targetKelas = null;
+        parsedKelas = null;
       } else if (typeof kelas === "string" && VALID_KELAS.has(kelas)) {
-        targetKelas = kelas as Kelas;
+        parsedKelas = kelas as Kelas;
       } else {
         return NextResponse.json({ error: "Kelas tidak valid" }, { status: 400 });
-      }
-      if (!canManageTargetScope(user, existing.prodi, targetKelas)) {
-        return NextResponse.json({ error: "Kamu hanya dapat memindahkan tugas ke kelasmu sendiri" }, { status: 403 });
       }
     }
 
@@ -130,14 +127,23 @@ export async function PATCH(
     }
 
     const canChangeScope = isOwner || (isClassTask && canManageClass);
+    const candidateClassKelas = parsedKelas !== undefined ? parsedKelas : existing.kelas;
     const nextScope =
       canChangeScope && scope !== undefined
-        ? scope === "CLASS" && !isGoogle && user.roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r)) && canManageTargetScope(user, existing.prodi, targetKelas ?? existing.kelas)
+        ? scope === "CLASS" && !isGoogle && user.roles.some((r) => ["ADMIN", "OWNER", "KETUA_ANGKATAN", "PJ_KELAS", "PJ_MATKUL"].includes(r)) && canManageTargetScope(user, existing.prodi, candidateClassKelas)
           ? "CLASS"
           : scope === "GROUP"
             ? "GROUP"
             : "PERSONAL"
         : existing.scope;
+
+    let targetKelas: Kelas | null | undefined = undefined;
+    if (isManager && parsedKelas !== undefined && nextScope === "CLASS") {
+      if (!canManageTargetScope(user, existing.prodi, parsedKelas)) {
+        return NextResponse.json({ error: "Kamu hanya dapat memindahkan tugas ke kelasmu sendiri" }, { status: 403 });
+      }
+      targetKelas = parsedKelas;
+    }
 
     let cleanGroupMembersToSync: string[] | null = null;
     if (isManager) {
@@ -161,23 +167,35 @@ export async function PATCH(
       }
 
       if (nextScope === "GROUP" && Array.isArray(memberIds)) {
-        if (!isGroupLeader && existing.scope === "GROUP") {
-          return NextResponse.json({ error: "Hanya ketua kelompok yang dapat mengubah daftar anggota" }, { status: 403 });
-        }
         const rawIds = Array.from(
           new Set(memberIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0 && id !== existing.createdById)),
         ).slice(0, 30);
-        const existingUsers =
-          rawIds.length > 0
-            ? await prisma.user.findMany({
-                where: {
-                  id: { in: rawIds },
-                  ...(!hasSuperManagerRole(user.roles) && user.prodi ? { prodi: user.prodi } : {}),
-                },
-                select: { id: true },
-              })
-            : [];
-        cleanGroupMembersToSync = existingUsers.map((u) => u.id);
+        const existingMemberIds = existing.members
+          .map((m) => m.userId)
+          .filter((id) => id !== existing.createdById)
+          .sort();
+        const requestedSorted = [...rawIds].sort();
+        const membersChanged =
+          existing.scope !== "GROUP" ||
+          existingMemberIds.length !== requestedSorted.length ||
+          existingMemberIds.some((id, idx) => id !== requestedSorted[idx]);
+
+        if (membersChanged) {
+          if (!isGroupLeader && existing.scope === "GROUP") {
+            return NextResponse.json({ error: "Hanya ketua kelompok yang dapat mengubah daftar anggota" }, { status: 403 });
+          }
+          const existingUsers =
+            rawIds.length > 0
+              ? await prisma.user.findMany({
+                  where: {
+                    id: { in: rawIds },
+                    ...(!hasSuperManagerRole(user.roles) && user.prodi ? { prodi: user.prodi } : {}),
+                  },
+                  select: { id: true },
+                })
+              : [];
+          cleanGroupMembersToSync = existingUsers.map((u) => u.id);
+        }
       }
 
       if (assignedTo !== undefined) {

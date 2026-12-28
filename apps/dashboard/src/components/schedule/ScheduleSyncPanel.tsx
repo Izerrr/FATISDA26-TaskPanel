@@ -2,7 +2,7 @@
 
 import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { useState } from "react";
-import { useSchedule } from "@/hooks/useSchedule";
+import { useSWRConfig } from "swr";
 import type { Prodi } from "@/types";
 
 const PRODI_OPTIONS = [
@@ -25,7 +25,7 @@ interface Props {
 }
 
 export function ScheduleSyncPanel({ defaultProdi = "INFORMATIKA" }: Props) {
-  const { mutate } = useSchedule();
+  const { mutate: globalMutate } = useSWRConfig();
 
   const [prodi, setProdi] = useState<Prodi>(defaultProdi ?? "INFORMATIKA");
 
@@ -49,7 +49,9 @@ export function ScheduleSyncPanel({ defaultProdi = "INFORMATIKA" }: Props) {
 
       setMessage(`${data.insertedEntries} jadwal berhasil disinkronkan untuk ${prodi}.`);
 
-      await mutate();
+      await globalMutate(
+        (key) => typeof key === "string" && key.startsWith("/api/schedule") && !key.startsWith("/api/schedule/exam"),
+      );
     } catch (error) {
       setError(error instanceof Error ? error.message : "Gagal melakukan sinkronisasi.");
     } finally {

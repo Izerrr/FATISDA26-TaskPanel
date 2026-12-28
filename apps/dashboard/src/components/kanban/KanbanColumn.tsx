@@ -16,11 +16,12 @@ interface Props {
   onSelect?: (task: Task) => void;
   onMoveStatus?: (task: Task, newStatus: TaskStatus) => void;
   canModifyTask?: (task: Task) => boolean;
+  canDeleteTask?: (task: Task) => boolean;
   onEdit?: (task: Task) => void;
   onDelete?: (task: Task) => void;
 }
 
-export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTaskId, isMobileSingleView = false, isCollapsed = false, onToggleCollapse, onSelect, onMoveStatus, canModifyTask, onEdit, onDelete }: Props) {
+export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTaskId, isMobileSingleView = false, isCollapsed = false, onToggleCollapse, onSelect, onMoveStatus, canModifyTask, canDeleteTask, onEdit, onDelete }: Props) {
   const meta = KANBAN_META[status];
   const [isExpanded, setIsExpanded] = useState(status !== "DONE");
 
@@ -47,7 +48,7 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
               onSelect={onSelect}
               onMoveStatus={onMoveStatus}
               onEdit={onEdit && (!canModifyTask || canModifyTask(task)) ? onEdit : undefined}
-              onDelete={onDelete && (!canModifyTask || canModifyTask(task)) ? onDelete : undefined}
+              onDelete={onDelete && (!(canDeleteTask ?? canModifyTask) || (canDeleteTask ?? canModifyTask)!(task)) ? onDelete : undefined}
             />
           </div>
         ))}
@@ -186,7 +187,7 @@ export function KanbanColumn({ status, tasks, isDraggingAny = false, justMovedTa
                       onSelect={onSelect}
                       onMoveStatus={onMoveStatus}
                       onEdit={onEdit && (!canModifyTask || canModifyTask(task)) ? onEdit : undefined}
-                      onDelete={onDelete && (!canModifyTask || canModifyTask(task)) ? onDelete : undefined}
+                      onDelete={onDelete && (!(canDeleteTask ?? canModifyTask) || (canDeleteTask ?? canModifyTask)!(task)) ? onDelete : undefined}
                     />
                   </div>
                 )}

@@ -144,14 +144,14 @@ export function Overview({
     {
       label: "Berjalan",
       value: inProgress,
-      href: "/dashboard/tasks?status=IN_PROGRESS",
+      href: "/dashboard/tasks?status=RUNNING",
       icon: Clock3,
       tone: "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400",
     },
     {
       label: "Terlambat",
       value: overdue,
-      href: "/dashboard/tasks?status=ACTIVE",
+      href: "/dashboard/tasks?status=OVERDUE",
       icon: AlertCircle,
       tone: "bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400",
     },
@@ -285,7 +285,7 @@ export function Overview({
 
           <div className="mt-4 space-y-2.5 sm:space-y-3">
             {urgentDeadlines.length === 0 ? (
-              <div className="rounded-xl bg-slate-50 p-5 text-sm text-liquid-text-secondary dark:bg-white/[0.08]/50 dark:text-slate-400">
+              <div className="rounded-xl bg-slate-50 p-5 text-sm text-liquid-text-secondary dark:bg-white/[0.04] dark:text-slate-400">
                 🎉 Belum ada deadline yang mendekat. Waktunya santai!
               </div>
             ) : (

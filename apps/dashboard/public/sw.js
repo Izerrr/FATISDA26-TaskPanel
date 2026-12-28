@@ -51,9 +51,17 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  const isCacheableApi = CACHEABLE_PATHS.some(
-    (prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)
-  );
+  const isSyncEndpoint =
+    url.pathname === "/api/schedule/sync" ||
+    url.pathname === "/api/schedule/exam/sync" ||
+    url.pathname.startsWith("/api/schedule/sync/") ||
+    url.pathname.startsWith("/api/schedule/exam/sync/");
+
+  const isCacheableApi =
+    !isSyncEndpoint &&
+    CACHEABLE_PATHS.some(
+      (prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)
+    );
   if (!isCacheableApi) return;
 
   event.respondWith(

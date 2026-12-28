@@ -91,9 +91,10 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Kirim notifikasi webhook Discord (jika terkonfigurasi)
+    // Kirim notifikasi webhook Discord (jika terkonfigurasi & bukan preview/staging)
+    const isPreviewEnv = process.env.VERCEL_ENV === "preview" || process.env.APP_ENV === "staging";
     const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
-    if (webhookUrl) {
+    if (webhookUrl && !isPreviewEnv) {
       try {
         const categoryLabels: Record<string, string> = {
           BUG: "🐛 Laporan Bug / Error",
@@ -125,6 +126,7 @@ export async function POST(req: NextRequest) {
         await fetch(webhookUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({
             username: "FTSDUAENAM Feedback Bot",
             allowed_mentions: { parse: [] },

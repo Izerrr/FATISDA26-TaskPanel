@@ -12,22 +12,27 @@ export const execute = async (message: Message, client: ExtendedClient) => {
 
   // Auto-responder sapaan dengan GIF langsung (.gif CDN, bukan URL halaman Tenor HTML)
   if (message.content.startsWith("Selamat Malam") || message.content.startsWith("Selamat Pagi")) {
-    const isMorning = message.content.startsWith("Selamat Pagi");
-    const gifUrl = (await fetchAnimuGif(isMorning ? "wave" : "smile")) ?? FOOTER_ICON;
-    const embed = new EmbedBuilder()
-      .setColor(BRAND_COLOR)
-      .setTitle(isMorning ? "Selamat Pagi! ☀️" : "Selamat Malam! 🌙")
-      .setDescription(
-        isMorning
-          ? `Selamat pagi juga kak **${message.author.username}**~ Semangat kuliah dan nugas hari ini!`
-          : `Selamat malam juga kak **${message.author.username}**~ Jangan lupa cek deadline tugas di TaskPanel ya!`
-      )
-      .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
-      .setImage(gifUrl)
-      .setTimestamp()
-      .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON });
+    try {
+      const isMorning = message.content.startsWith("Selamat Pagi");
+      const gifUrl = (await fetchAnimuGif(isMorning ? "wave" : "smile")) ?? FOOTER_ICON;
+      const embed = new EmbedBuilder()
+        .setColor(BRAND_COLOR)
+        .setTitle(isMorning ? "Selamat Pagi! ☀️" : "Selamat Malam! 🌙")
+        .setDescription(
+          isMorning
+            ? `Selamat pagi juga kak **${message.author.username}**~ Semangat kuliah dan nugas hari ini!`
+            : `Selamat malam juga kak **${message.author.username}**~ Jangan lupa cek deadline tugas di TaskPanel ya!`
+        )
+        .setAuthor({ name: AUTHOR_NAME, iconURL: AUTHOR_ICON })
+        .setImage(gifUrl)
+        .setTimestamp()
+        .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON });
 
-    return message.reply({ embeds: [embed] });
+      return await message.reply({ embeds: [embed] });
+    } catch (err) {
+      console.error("[messageCreate greeting]", err);
+      return;
+    }
   }
 
   // Prefix command handler

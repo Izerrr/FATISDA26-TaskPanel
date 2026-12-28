@@ -502,7 +502,7 @@ export function CourseMaterialSection({ course, canEdit = false }: Props) {
                   <select
                     value={sugType}
                     onChange={(e) => setSugType(e.target.value as "DRIVE" | "MODUL" | "SILABUS" | "OTHER")}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#161920]/50 px-2.5 py-2 text-xs outline-none focus:border-[#2563EB]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-[#2563EB] dark:border-white/[0.08] dark:bg-[#161920] dark:text-slate-100"
                   >
                     <option value="DRIVE">Drive</option>
                     <option value="MODUL">Modul</option>

@@ -27,6 +27,7 @@ interface ExamGuidelineMasterModalProps {
   prodi: Prodi;
   semester: number;
   kelas: Kelas;
+  agama?: string;
   exams: ExamSchedule[];
   onClose: () => void;
   onSaved: (count: number, savedType: ExamType) => void;
@@ -38,6 +39,7 @@ export function ExamGuidelineMasterModal({
   prodi,
   semester,
   kelas,
+  agama,
   exams: currentTabExams,
   onClose,
   onSaved,
@@ -65,6 +67,7 @@ export function ExamGuidelineMasterModal({
     prodi,
     semester,
     kelas,
+    agama,
     type: targetType,
   });
 

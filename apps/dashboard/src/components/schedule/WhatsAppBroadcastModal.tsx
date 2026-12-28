@@ -416,7 +416,7 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                         includeGuidelines
                           ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
-                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-400"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
                       }`}
                     >
                       <ClipboardList className="h-3.5 w-3.5" />
@@ -431,7 +431,7 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                         includeLecturer
                           ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-400"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
                       }`}
                     >
                       <UserCheck className="h-3.5 w-3.5" />
@@ -446,7 +446,7 @@ export function WhatsAppBroadcastModal({ target, onClose }: WhatsAppBroadcastMod
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                         includeTasks
                           ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
-                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-400"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111318] dark:text-slate-400 dark:hover:bg-[#1B1F27] dark:hover:text-slate-200"
                       }`}
                     >
                       <ClipboardList className="h-3.5 w-3.5" />

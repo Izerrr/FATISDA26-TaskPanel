@@ -20,10 +20,10 @@ const VALID_STATUSES: TaskStatus[] = ["TODO", "WAITING", "IN_PROGRESS", "NEED_RE
 const command: Command = {
   name: "tugas",
   category: "academic",
-  description: "Lihat daftar tugas kuliah aktif (sinkron personal Kanban v4.0)",
+  description: "Lihat daftar tugas kuliah aktif (sinkron personal Kanban v4.2)",
   data: new SlashCommandBuilder()
     .setName("tugas")
-    .setDescription("Lihat daftar tugas kuliah aktif dari TaskPanel v4.0")
+    .setDescription("Lihat daftar tugas kuliah aktif dari TaskPanel v4.2")
     .addStringOption((option) =>
       option
         .setName("kelas")

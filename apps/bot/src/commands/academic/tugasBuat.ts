@@ -18,7 +18,7 @@ const command: Command = {
   description: "Buat tugas kuliah baru (Kelas, Kelompok, atau Personal) di TaskPanel",
   data: new SlashCommandBuilder()
     .setName("tugas-buat")
-    .setDescription("Buat tugas baru (Kelas, Kelompok, atau Personal) di TaskPanel v4.0")
+    .setDescription("Buat tugas baru (Kelas, Kelompok, atau Personal) di TaskPanel v4.2")
     .addStringOption((opt) =>
       opt.setName("judul").setDescription("Judul tugas (contoh: Tugas 2 Analisis Algoritma)").setRequired(true),
     )

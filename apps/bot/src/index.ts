@@ -47,4 +47,15 @@ async function main() {
   await client.login(process.env.DISCORD_BOT_TOKEN);
 }
 
-main();
+process.on("unhandledRejection", (reason) => {
+  console.error("[Bot UnhandledRejection]", reason);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("[Bot UncaughtException]", error);
+});
+
+main().catch((error) => {
+  console.error("[Bot Fatal Startup]", error);
+  process.exit(1);
+});
