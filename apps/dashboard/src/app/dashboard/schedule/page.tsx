@@ -2,7 +2,7 @@
 
 import { AGAMA_OPTIONS } from "@/lib/schedule/constants";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -73,7 +73,7 @@ const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 
 
-export default function SchedulePage() {
+function ScheduleContent() {
   const { user } = useRole();
   const { selectedGuild } = useGuild();
   const { tasks } = useTasks(selectedGuild);
@@ -526,5 +526,13 @@ export default function SchedulePage() {
         />
       )}
     </DashboardFrame>
+  );
+}
+
+export default function SchedulePage() {
+  return (
+    <Suspense fallback={null}>
+      <ScheduleContent />
+    </Suspense>
   );
 }
