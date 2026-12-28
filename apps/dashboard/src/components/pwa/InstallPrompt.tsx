@@ -338,9 +338,9 @@ export function SidebarInstallButton() {
       <button
         type="button"
         onClick={handleInstall}
-        className="mt-2 flex w-full items-center gap-2.5 rounded-xl border border-sky-200/80 bg-sky-50/70 px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100/80 dark:border-sky-900/50 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/60"
+        className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100/80 dark:border-[#2563EB]/25 dark:bg-[#2563EB]/15 dark:text-blue-300 dark:hover:bg-[#2563EB]/25"
       >
-        <Smartphone className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+        <Smartphone className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8] dark:text-blue-400" />
         <span>Pasang Aplikasi (PWA)</span>
       </button>
 
