@@ -153,37 +153,39 @@ export function GreetingHalftoneMarquee({ user, tasks }: GreetingHalftoneMarquee
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* 1. Dual-tone Cobalt Bayer-like Halftone Pattern (Light & Dark adaptive, tapered from right edge) */}
-      <svg
-        className="greeting-halftone-layer absolute inset-0 h-full w-full"
-        width="100%"
-        height="100%"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <pattern id="gr-bayer-tile" width="24" height="24" patternUnits="userSpaceOnUse">
-            {/* Dark blue base pixel checkerboard */}
-            <rect x="0" y="0" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="12" y="0" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="6" y="6" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="18" y="6" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="0" y="12" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="12" y="12" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="6" y="18" width="5" height="5" rx="1" className="gr-pix-dark" />
-            <rect x="18" y="18" width="5" height="5" rx="1" className="gr-pix-dark" />
-            {/* Light blue accent pixels alternating inside the Bayer grid */}
-            <rect x="6" y="0" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="18" y="0" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="0" y="6" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="12" y="6" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="6" y="12" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="18" y="12" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="0" y="18" width="5" height="5" rx="1" className="gr-pix-light" />
-            <rect x="12" y="18" width="5" height="5" rx="1" className="gr-pix-light" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#gr-bayer-tile)" />
-      </svg>
+      {/* 1. Living Moving Dual-tone Cobalt Bayer Halftone Matrix (drifts + shimmers smoothly) */}
+      <div className="greeting-halftone-layer absolute inset-0 overflow-hidden">
+        <svg
+          className="greeting-halftone-drift absolute left-0 top-0 h-full w-[calc(100%+48px)]"
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <pattern id="gr-bayer-tile" width="24" height="24" patternUnits="userSpaceOnUse">
+              {/* Dark blue base pixel checkerboard */}
+              <rect x="0" y="0" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="12" y="0" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="6" y="6" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="18" y="6" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="0" y="12" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="12" y="12" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="6" y="18" width="5" height="5" rx="1" className="gr-pix-dark" />
+              <rect x="18" y="18" width="5" height="5" rx="1" className="gr-pix-dark" />
+              {/* Shimmering light blue accent pixels alternating inside the Bayer grid */}
+              <rect x="6" y="0" width="5" height="5" rx="1" className="gr-pix-light" />
+              <rect x="18" y="0" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-1.2s" }} />
+              <rect x="0" y="6" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-2.4s" }} />
+              <rect x="12" y="6" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-0.6s" }} />
+              <rect x="6" y="12" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-1.8s" }} />
+              <rect x="18" y="12" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-3s" }} />
+              <rect x="0" y="18" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-0.9s" }} />
+              <rect x="12" y="18" width="5" height="5" rx="1" className="gr-pix-light" style={{ animationDelay: "-2.1s" }} />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#gr-bayer-tile)" />
+        </svg>
+      </div>
 
       {/* 2. Seamless Personalized Pixel Marquee Easter Egg (single GPU-composited track) */}
       <div className="greeting-marquee-mask absolute inset-0 flex items-center overflow-hidden">

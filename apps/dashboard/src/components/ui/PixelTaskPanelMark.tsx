@@ -44,7 +44,7 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             size: 8.1,
             fill: "#FFFFFF",
             opacity: 0.98,
-            className: "pixel-cell-check",
+            className: "pixel-cell-check px-check-fill",
             style: { animationDelay: `${delay}s` },
           });
         } else if (inClip) {
@@ -54,10 +54,10 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             size: 7.5,
             fill: "#3B82F6",
             opacity: 0.94,
-            className: "pixel-cell-edge",
+            className: "pixel-cell-edge px-clip-fill",
             style: {
               animationDelay: `${-(c * 0.18).toFixed(2)}s`,
-              "--p-min": 0.58,
+              "--p-min": 0.62,
               "--p-max": 1,
             } as CSSProperties,
           });
@@ -67,28 +67,28 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             y: r * STEP,
             size: 7.0,
             fill: "#60A5FA",
-            opacity: 0.78,
-            className: "pixel-cell-edge",
+            opacity: 0.8,
+            className: "pixel-cell-edge px-edge-fill",
             style: {
               animationDelay: `${-((c * 0.14 + r * 0.12) % 3.5).toFixed(2)}s`,
-              "--p-min": 0.36,
+              "--p-min": 0.42,
               "--p-max": 0.98,
             } as CSSProperties,
           });
         } else if (inCard) {
           const wave = Math.sin(c * 0.4 + r * 0.28);
-          const baseOp = wave > 0.3 ? 0.72 : wave > -0.2 ? 0.38 : 0.16;
+          const baseOp = wave > 0.3 ? 0.78 : wave > -0.2 ? 0.48 : 0.28;
           out.push({
             x: c * STEP,
             y: r * STEP,
-            size: 6.6,
-            fill: wave > 0.45 ? "#3B82F6" : "#2563EB",
+            size: 6.7,
+            fill: "#2563EB",
             opacity: baseOp,
-            className: "pixel-cell-card",
+            className: "pixel-cell-card px-card-fill",
             style: {
               animationDelay: `${-((c * 0.22 + r * 0.17) % 3.1).toFixed(2)}s`,
-              "--p-min": Math.max(0.08, baseOp - 0.22),
-              "--p-max": Math.min(0.92, baseOp + 0.28),
+              "--p-min": Math.max(0.2, baseOp - 0.2),
+              "--p-max": Math.min(0.96, baseOp + 0.22),
             } as CSSProperties,
           });
         } else if (isHalo) {
@@ -98,7 +98,7 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
             size: 4.8,
             fill: "#60A5FA",
             opacity: 0.26,
-            className: "pixel-cell-halo",
+            className: "pixel-cell-halo px-halo-fill",
             style: {
               animationDelay: `${-(((c * 3 + r * 7) % 38) / 10).toFixed(2)}s`,
             },
