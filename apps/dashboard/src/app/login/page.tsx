@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, AlertTriangle, Bell, CalendarDays, CheckCircle2, FolderOpen, Kanban, Moon, Sun, X } from "lucide-react";
 import { TaskPanelLogo } from "@/components/ui/TaskPanelLogo";
+import { Fts26Logo } from "@/components/ui/Fts26Logo";
 import { PixelTaskPanelMark } from "@/components/ui/PixelTaskPanelMark";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
@@ -38,75 +39,64 @@ function LoginContent() {
   };
 
   return (
-    <div
-      className="relative z-10 grid min-h-[100dvh] w-full grid-cols-1 items-stretch gap-6 overflow-hidden p-4 sm:p-6 lg:grid-cols-[1.42fr_minmax(380px,440px)] lg:gap-8 lg:p-8"
-      style={{
-        background: "linear-gradient(155deg, #0b0d13 0%, #0a0b0e 56%, #0c1630 100%)",
-      }}
-    >
-      {/* Animated breathing cobalt glow layer */}
+    <div className="login-canvas relative z-10 grid min-h-[100dvh] w-full grid-cols-1 items-stretch gap-6 overflow-hidden p-4 sm:p-6 lg:grid-cols-[1.42fr_minmax(380px,440px)] lg:gap-8 lg:p-8">
+      {/* Adaptive Dark/Light breathing cobalt glow layer */}
       <div
         aria-hidden="true"
-        className="login-glow-breathe pointer-events-none absolute -inset-6"
-        style={{
-          background:
-            "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28), transparent 46%), radial-gradient(circle at 78% 80%, rgba(29, 78, 216, 0.22), transparent 52%)",
-        }}
+        className="login-glow-layer login-glow-breathe pointer-events-none absolute -inset-6"
       />
 
-      {/* Slowly drifting dot matrix overlay */}
-      <div className="bg-dot-matrix login-dot-drift pointer-events-none absolute -inset-4 opacity-45" />
-
-      {/* Cobalt curves matching ftsduaenam.web.id with animated light pulse */}
-      <svg
-        viewBox="0 0 800 500"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
-        fill="none"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90" stroke="#2563EB" strokeOpacity="0.85" strokeWidth="1.5" />
-        <path
-          d="M-40 360 C 160 410, 290 120, 480 240 C 610 320, 710 190, 840 90"
-          stroke="#93C5FD"
-          strokeOpacity="0.82"
-          strokeWidth="2"
-          strokeLinecap="round"
-          pathLength="1000"
-          className="login-curve-pulse"
-        />
-        <path d="M-20 140 C 200 70, 340 430, 590 360 C 700 330, 770 280, 840 240" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-      </svg>
+      {/* Adaptive Dark/Light slowly drifting dot matrix overlay */}
+      <div aria-hidden="true" className="login-dots login-dot-drift pointer-events-none absolute -inset-4 opacity-80 dark:opacity-55" />
 
       {/* Left Brand Hero */}
-      <section className="relative z-10 flex min-w-0 flex-col justify-between p-2 text-white sm:p-4 lg:p-6">
+      <section className="relative z-10 flex min-w-0 flex-col justify-between p-2 text-slate-900 dark:text-white sm:p-4 lg:p-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <TaskPanelLogo className="h-8 w-8 shrink-0 rounded-xl" />
             <span className="text-base font-bold tracking-tight">TaskPanel</span>
+            <span className="text-slate-300 dark:text-white/25" aria-hidden="true">×</span>
+            <Fts26Logo />
           </div>
           <a
             href="https://ftsduaenam.web.id"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/10"
+            className="rounded-lg border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-600 transition hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
           >
             ftsduaenam.web.id
           </a>
         </div>
 
-        {/* Pixel halftone centerpiece (desktop only for clean mobile above-the-fold) */}
-        <div className="my-6 hidden items-center justify-center lg:flex">
-          <PixelTaskPanelMark className="h-auto w-full max-w-[330px]" />
+        {/* Pixel halftone centerpiece + logo-scoped soft blue curve pulse */}
+        <div className="relative my-6 hidden items-center justify-center lg:flex">
+          <svg
+            viewBox="0 0 460 180"
+            className="login-logo-curve-mask pointer-events-none absolute w-full max-w-[520px] opacity-35 dark:opacity-45"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M10 130 C 120 155, 220 25, 340 85 C 395 112, 428 76, 452 60" stroke="#2563EB" strokeOpacity="0.6" strokeWidth="1.4" />
+            <path
+              d="M10 130 C 120 155, 220 25, 340 85 C 395 112, 428 76, 452 60"
+              stroke="#60A5FA"
+              strokeOpacity="0.8"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              pathLength="1000"
+              className="login-curve-pulse"
+            />
+          </svg>
+          <PixelTaskPanelMark className="relative z-10 h-auto w-full max-w-[330px]" />
         </div>
 
         <div className="mt-5 max-w-lg lg:mt-0">
-          <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl xl:text-[46px]">
+          <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-4xl xl:text-[46px]">
             Semua tugas &amp; jadwal,
             <br />
             dalam satu ruang.
           </h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Workspace FTSDUAENAM untuk memantau tugas kelas, jadwal kuliah, ujian, dan materi tanpa bolak-balik grup chat.
           </p>
         </div>
