@@ -1,5 +1,6 @@
 import { ActivityType, Client } from "discord.js";
 import { APP_URL } from "./constants.js";
+import { getBotControlConfig, isHolidayOnDate, toDiscordActivityType } from "./controlConfig.js";
 
 export interface ActivityItem {
   name: string;
@@ -43,10 +44,24 @@ export function startActivityRotator(client: Client, intervalMs = 20000) {
   if (rotatorIntervalId) return rotatorIntervalId;
   let currentIndex = 0;
 
-  const updatePresence = () => {
+  const updatePresence = async () => {
     if (!client.user) return;
-    const item = ACTIVITIES[currentIndex];
     try {
+      const cfg = await getBotControlConfig();
+      const wibDateStr = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      if (cfg.presence.overrideText) {
+        client.user.setActivity(cfg.presence.overrideText, {
+          type: toDiscordActivityType(cfg.presence.overrideType),
+        });
+        return;
+      }
+      if (isHolidayOnDate(cfg, wibDateStr)) {
+        client.user.setActivity(`🏖️ ${cfg.holidayMode.reason}`.slice(0, 100), {
+          type: ActivityType.Playing,
+        });
+        return;
+      }
+      const item = ACTIVITIES[currentIndex];
       client.user.setActivity(item.name, { type: item.type });
       console.log(`[Presence] Set activity: ${ActivityType[item.type]} "${item.name}"`);
     } catch (err) {
@@ -56,10 +71,10 @@ export function startActivityRotator(client: Client, intervalMs = 20000) {
   };
 
   // Set initial activity immediately
-  updatePresence();
+  void updatePresence();
 
   // Rotate periodically
-  rotatorIntervalId = setInterval(updatePresence, intervalMs);
+  rotatorIntervalId = setInterval(() => void updatePresence(), intervalMs);
 
   return rotatorIntervalId;
 }

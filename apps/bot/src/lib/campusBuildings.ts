@@ -111,11 +111,12 @@ export function formatRoomWithLocation(room: string | null | undefined): string 
   if (!room || !room.trim() || room.trim() === "-") {
     return "🏛️ **Ruang:** -";
   }
-  const building = resolveCampusBuilding(room);
-  if (!building) {
-    return `🏛️ **Ruang:** ${room}`;
+  const cleanRoom = room.trim();
+  const building = resolveCampusBuilding(cleanRoom);
+  if (!building || building.code === "CAMPUS") {
+    return `🏛️ **Ruang:** ${cleanRoom}`;
   }
   const floor = building.floorHint ? ` (${building.floorHint})` : "";
-  return `🏛️ **Ruang:** ${room} • [${building.name}${floor}](${building.mapsUrl})`;
+  return `🏛️ **Ruang:** ${cleanRoom} • [${building.name}${floor}](${building.mapsUrl})`;
 }
 

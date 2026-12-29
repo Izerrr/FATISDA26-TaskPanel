@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
+import { BotControlPanel } from "@/components/admin/BotControlPanel";
 import { useRole } from "@/hooks/useRole";
 import { formatWib } from "@/lib/datetime";
 import {
@@ -444,6 +445,9 @@ export default function AdminSettingsPage() {
             <span>{saving ? "Menyimpan..." : "Simpan Semua Pengaturan"}</span>
           </button>
         </div>
+
+        {/* Bot Control Plane (Mode Libur, Notifier, Presence, Heartbeat) */}
+        <BotControlPanel />
 
         {/* Status Feedback Banner */}
         {bannerMessage && (

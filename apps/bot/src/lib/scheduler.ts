@@ -1,14 +1,21 @@
 import cron from "node-cron";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Client, EmbedBuilder, TextChannel } from "discord.js";
 import { isDbUnreachableError, isMissingTableError, prisma } from "./prisma.js";
-import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL } from "./constants.js";
+import { BRAND_COLOR, FOOTER_TEXT, FOOTER_ICON, APP_URL, BOT_VERSION } from "./constants.js";
 import { Kelas, Prodi, TaskStatus } from "../types.js";
 import { formatRoomWithLocation } from "./campusBuildings.js";
 import { getWibDayBounds } from "./dateParser.js";
 import { getActiveSemester, getExamModeConfig } from "./settings.js";
-import { matchesAgamaCourse } from "./academic.js";
+import { cleanCourseName, getProdiLabel, matchesAgamaCourse } from "./academic.js";
 import { resolveBriefingChannelId } from "./channels.js";
 import { getAuthorizedGuildIds, isAuthorizedGuild, resolveMentionRoleId } from "./roles.js";
+import {
+  getBotControlConfig,
+  isHolidayOnDate,
+  isTargetEnabled,
+  timeWibToCron,
+  writeBotHeartbeat,
+} from "./controlConfig.js";
 
 const DAY_NAMES: Record<number, string> = {
   1: "Senin",
@@ -75,6 +82,24 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
   const { startUtc: startOfDay, endUtc: endOfToday, wibDate, isoDayOfWeek: currentDay } = getWibDayBounds(0);
   const { endUtc: endOfTomorrow } = getWibDayBounds(1);
   const dayName = DAY_NAMES[currentDay] || "Hari Ini";
+  const wibDateStr = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  const isManual = Boolean(customTargets && customTargets.length > 0);
+  const controlCfg = await getBotControlConfig(true);
+  if (!isManual) {
+    if (!controlCfg.notifiers.morningBriefing.enabled) {
+      console.log("[Scheduler] Morning Briefing dinonaktifkan via Web Admin.");
+      return result;
+    }
+    if (isHolidayOnDate(controlCfg, wibDateStr)) {
+      console.log(`[Scheduler] Mode Libur aktif (${controlCfg.holidayMode.reason}) — Morning Briefing dilewati.`);
+      return result;
+    }
+    if (!controlCfg.notifiers.morningBriefing.activeDays.includes(currentDay)) {
+      console.log(`[Scheduler] Hari ini (${dayName}) di luar jadwal aktif Morning Briefing.`);
+      return result;
+    }
+  }
 
   const dateFormatted = wibDate.toLocaleDateString("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -97,7 +122,10 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
     { prodi: "INFORMATIKA_PSDKU_KEBUMEN", kelas: "A", semester: activeSemester },
   ];
 
-  const classTargets = customTargets && customTargets.length > 0 ? customTargets : defaultTargets;
+  const classTargets =
+    customTargets && customTargets.length > 0
+      ? customTargets
+      : defaultTargets.filter((t) => isTargetEnabled(controlCfg, t.prodi, t.kelas));
 
   const missingProdis = new Set<string>();
   const defaultGuildId = getAuthorizedGuildIds()[0];
@@ -215,11 +243,12 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
       const roleId = await resolveMentionRoleId(target.prodi, target.kelas, channel.guildId, channel.guild);
       const mentionHeader = roleId ? `<@&${roleId}> ` : "";
 
+      const prodiLabel = getProdiLabel(target.prodi);
       const embed = new EmbedBuilder()
         .setColor(BRAND_COLOR)
         .setTitle(`🌅 Morning Briefing: ${dayName}, ${dateFormatted}`)
         .setDescription(
-          `Selamat pagi rekan-rekan **${target.prodi} Kelas ${target.kelas}** (Semester ${targetSemester})! Berikut rangkuman perkuliahan dan tugas Anda hari ini:` +
+          `Selamat pagi rekan-rekan **${prodiLabel} Kelas ${target.kelas}** (Semester ${targetSemester})! Berikut rangkuman perkuliahan dan tugas Anda hari ini:` +
             (examMode.enabled ? `\n\n🎯 **Mode Ujian (${examMode.activeType}) Sedang Aktif** — Cek jadwal ujian dan ruang Anda dengan teliti!` : ""),
         )
         .setFooter({ text: FOOTER_TEXT, iconURL: FOOTER_ICON })
@@ -240,7 +269,7 @@ export async function sendDailyMorningBriefing(client: Client, customTargets?: {
       // Field Jadwal Kuliah Reguler (Hanya tampilkan jika bukan full ujian atau jika ada sesi kuliah)
       if (schedules.length > 0) {
         const scheduleLines = schedules.map((s, idx) => {
-          const name = s.course?.name || s.courseName || "Mata Kuliah";
+          const name = cleanCourseName(s.course?.name || s.courseName || "Mata Kuliah");
           const roomStr = formatRoomWithLocation(s.room);
           const lecturer = s.lecturer ? `· ${s.lecturer}` : "";
           return `**${idx + 1}. ${name}**\n   ⏰ \`${s.startTime} - ${s.endTime} WIB\`\n   ${roomStr} ${lecturer}`.trim();
@@ -317,6 +346,14 @@ export async function checkApproachingDeadlines(client: Client) {
   const now = new Date();
 
   try {
+    const controlCfg = await getBotControlConfig();
+    const wibDateStr = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (isHolidayOnDate(controlCfg, wibDateStr) && controlCfg.holidayMode.pauseDeadlinesDuringHoliday) {
+      return;
+    }
+    if (!controlCfg.notifiers.deadlineH24 && !controlCfg.notifiers.deadlineH6) {
+      return;
+    }
     const fetchActiveTasks = async (includeSubtasks: boolean): Promise<Array<{
       id: string;
       guildId: string;
@@ -361,10 +398,10 @@ export async function checkApproachingDeadlines(client: Client) {
       let alertTier: "H-24" | "H-6" | null = null;
       let alertTitle = "";
 
-      if (diffHours <= 6 && diffHours > 0) {
+      if (diffHours <= 6 && diffHours > 0 && controlCfg.notifiers.deadlineH6) {
         alertTier = "H-6";
         alertTitle = "🚨 PENGINGAT DEADLINE: Kurang dari 6 Jam!";
-      } else if (diffHours <= 24 && diffHours > 20) {
+      } else if (diffHours <= 24 && diffHours > 20 && controlCfg.notifiers.deadlineH24) {
         alertTier = "H-24";
         alertTitle = "⚠️ PENGINGAT DEADLINE: Kurang dari 24 Jam (H-1)!";
       }
@@ -452,6 +489,9 @@ export async function checkUpcomingClasses(client: Client) {
   try {
     const shiftedNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const wibDateStr = shiftedNow.toISOString().slice(0, 10);
+    const controlCfg = await getBotControlConfig();
+    if (isHolidayOnDate(controlCfg, wibDateStr)) return;
+    if (!controlCfg.notifiers.nextClassAlert && !controlCfg.notifiers.nextExamAlert) return;
     pruneSentAlerts(wibDateStr);
     const currentMins = shiftedNow.getUTCHours() * 60 + shiftedNow.getUTCMinutes();
     const { startUtc, endUtc, isoDayOfWeek: currentDay } = getWibDayBounds(0);
@@ -470,6 +510,7 @@ export async function checkUpcomingClasses(client: Client) {
     const defaultGuildId = getAuthorizedGuildIds()[0];
     const defaultGuild = defaultGuildId ? client.guilds.cache.get(defaultGuildId) ?? null : null;
     for (const target of targets) {
+      if (!isTargetEnabled(controlCfg, target.prodi, target.kelas)) continue;
       const channelId = await resolveBriefingChannelId(target.prodi, target.kelas, defaultGuildId, defaultGuild);
       if (!channelId) continue;
 
@@ -493,7 +534,8 @@ export async function checkUpcomingClasses(client: Client) {
         if (!uniqueMap.has(key)) uniqueMap.set(key, s);
       }
 
-      for (const s of uniqueMap.values()) {
+      const prodiLabel = getProdiLabel(target.prodi);
+      if (controlCfg.notifiers.nextClassAlert) for (const s of uniqueMap.values()) {
         const startMins = parseTimeToMinutes(s.startTime);
         if (startMins === null) continue;
         const diff = startMins - currentMins;
@@ -502,11 +544,11 @@ export async function checkUpcomingClasses(client: Client) {
         const alertKey = `nextclass:${wibDateStr}:${target.prodi}:${target.kelas}:${s.id}`;
         if (sentAlerts.has(alertKey)) continue;
 
-        const courseTitle = s.course?.name || s.courseName;
+        const courseTitle = cleanCourseName(s.course?.name || s.courseName);
         const embed = new EmbedBuilder()
           .setColor(BRAND_COLOR)
           .setTitle(`🔔 Kuliah Dimulai ~${diff} Menit Lagi`)
-          .setDescription(`Kelas berikutnya untuk **${target.prodi} Kelas ${target.kelas}**:`)
+          .setDescription(`Kelas berikutnya untuk **${prodiLabel} Kelas ${target.kelas}**:`)
           .addFields(
             { name: "📖 Mata Kuliah", value: `**${courseTitle}**`, inline: false },
             { name: "⏰ Waktu", value: `\`${s.startTime} - ${s.endTime} WIB\``, inline: true },
@@ -529,7 +571,7 @@ export async function checkUpcomingClasses(client: Client) {
         }
       }
 
-      for (const e of todayExams.filter((x) => matchesAgamaCourse(x.courseName, "ISLAM"))) {
+      if (controlCfg.notifiers.nextExamAlert) for (const e of todayExams.filter((x) => matchesAgamaCourse(x.courseName, "ISLAM"))) {
         const startMins = parseTimeToMinutes(e.startTime);
         if (startMins === null) continue;
         const diff = startMins - currentMins;
@@ -541,7 +583,7 @@ export async function checkUpcomingClasses(client: Client) {
         const embed = new EmbedBuilder()
           .setColor(0xf59e0b)
           .setTitle(`🎯 Ujian ${e.type} Dimulai ~${diff} Menit Lagi`)
-          .setDescription(`Persiapkan diri untuk sesi ujian **${target.prodi} Kelas ${target.kelas}**:`)
+          .setDescription(`Persiapkan diri untuk sesi ujian **${prodiLabel} Kelas ${target.kelas}**:`)
           .addFields(
             { name: "📖 Mata Kuliah", value: `**${e.courseName}**`, inline: false },
             { name: "⏰ Waktu", value: `\`${e.startTime} - ${e.endTime} WIB\``, inline: true },
@@ -580,6 +622,26 @@ export async function relayPendingNotifications(_client: Client) {
   return;
 }
 
+let briefingCronTask: ReturnType<typeof cron.schedule> | null = null;
+let currentBriefingCronExpr = "";
+
+function mountBriefingCron(client: Client, cronExpr: string) {
+  if (briefingCronTask && currentBriefingCronExpr === cronExpr) return;
+  if (briefingCronTask) {
+    briefingCronTask.stop();
+  }
+  currentBriefingCronExpr = cronExpr;
+  console.log(`⏰ [Scheduler] Memasang Morning Briefing cron: "${cronExpr}" (Asia/Jakarta)...`);
+  briefingCronTask = cron.schedule(
+    cronExpr,
+    async () => {
+      console.log(`⏰ [Scheduler] Trigger cron morning briefing (${cronExpr})...`);
+      await sendDailyMorningBriefing(client);
+    },
+    { timezone: "Asia/Jakarta" },
+  );
+}
+
 /**
  * Inisialisasi seluruh cron jobs
  */
@@ -588,19 +650,25 @@ export function startScheduler(client: Client) {
   schedulerStarted = true;
   console.log("⏰ [Scheduler] Memulai Background Scheduler (Timezone: Asia/Jakarta)...");
 
-  // 1. Morning Briefing setiap hari jam 07:00 WIB (dapat dikonfigurasi via SCHEDULE_BRIEFING_CRON)
-  const briefingCron = process.env.SCHEDULE_BRIEFING_CRON?.trim() || "0 7 * * *";
-  console.log(`⏰ [Scheduler] Memasang Morning Briefing cron: "${briefingCron}" (Asia/Jakarta)...`);
+  // 1. Morning Briefing (default 07:00 WIB, otomatis di-reschedule jika diubah dari Web Admin)
+  const initialCron = process.env.SCHEDULE_BRIEFING_CRON?.trim() || "0 7 * * *";
+  mountBriefingCron(client, initialCron);
 
+  // Sync cron jam briefing dari Web Admin + tulis heartbeat setiap 2 menit
   cron.schedule(
-    briefingCron,
+    "*/2 * * * *",
     async () => {
-      console.log(`⏰ [Scheduler] Trigger cron morning briefing (${briefingCron})...`);
-      await sendDailyMorningBriefing(client);
+      const cfg = await getBotControlConfig(true);
+      const dynamicCron = timeWibToCron(cfg.notifiers.morningBriefing.timeWib);
+      mountBriefingCron(client, dynamicCron);
+      await writeBotHeartbeat({
+        pingMs: Math.max(0, Math.round(client.ws.ping)),
+        uptimeSec: Math.floor(process.uptime()),
+        version: BOT_VERSION,
+        guilds: client.guilds.cache.size,
+      });
     },
-    {
-      timezone: "Asia/Jakarta",
-    },
+    { timezone: "Asia/Jakarta" },
   );
 
   // 2. Deadline Watcher setiap 30 menit

@@ -69,20 +69,15 @@ function clean(value: string | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
 }
 
-function parseTime(value: string): string {
-  const normalized = clean(value).replace(".", ":");
+const STRICT_TIME_RE = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/;
 
-  if (!normalized) {
+function parseTime(value: string): string {
+  const normalized = clean(value);
+  const match = normalized.match(STRICT_TIME_RE);
+  if (!match) {
     return "";
   }
-
-  const [hour, minute] = normalized.split(":");
-
-  if (!hour || !minute) {
-    return normalized;
-  }
-
-  return `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
+  return `${match[1].padStart(2, "0")}:${match[2]}`;
 }
 
 function isDay(value: string): value is SourceDay {
@@ -122,7 +117,13 @@ function parseSessionTimes(rows: CsvRow[]): {
       const start = parseTime(cells[c + 1] ?? "");
       const end = parseTime(cells[c + 2] ?? "");
 
-      if (Number.isInteger(session) && session > 0 && session <= 16 && start && end && start.includes(":") && end.includes(":")) {
+      if (
+        Number.isInteger(session) &&
+        session > 0 &&
+        session <= 16 &&
+        start !== "" &&
+        end !== ""
+      ) {
         const target = mode === "FRIDAY" ? friday : weekday;
         target[session] = {
           start,

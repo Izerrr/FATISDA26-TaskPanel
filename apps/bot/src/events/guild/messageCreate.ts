@@ -2,6 +2,7 @@ import { EmbedBuilder, Message } from "discord.js";
 import { ExtendedClient } from "../../types.js";
 import { AUTHOR_ICON, AUTHOR_NAME, BRAND_COLOR, FOOTER_ICON, FOOTER_TEXT } from "../../lib/constants.js";
 import { fetchAnimuGif } from "../../lib/animu.js";
+import { getBotControlConfig } from "../../lib/controlConfig.js";
 
 const PREFIX = "a!";
 
@@ -13,6 +14,8 @@ export const execute = async (message: Message, client: ExtendedClient) => {
   // Auto-responder sapaan dengan GIF langsung (.gif CDN, bukan URL halaman Tenor HTML)
   if (message.content.startsWith("Selamat Malam") || message.content.startsWith("Selamat Pagi")) {
     try {
+      const cfg = await getBotControlConfig();
+      if (!cfg.features.greetingAutoReply) return;
       const isMorning = message.content.startsWith("Selamat Pagi");
       const gifUrl = (await fetchAnimuGif(isMorning ? "wave" : "smile")) ?? FOOTER_ICON;
       const embed = new EmbedBuilder()

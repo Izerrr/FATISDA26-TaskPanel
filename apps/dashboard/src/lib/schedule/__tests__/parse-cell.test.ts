@@ -151,6 +151,25 @@ Senin,1,Sistem Manajemen B...(3) (B),Intelijen Bisnis (5) (B),Digunakan S-1 Info
     expect(smb?.semester).toBe(3);
     expect(smb?.room).toBe("Pasca 01");
   });
+
+  it("ignores truncated course names with dots when parsing session times", async () => {
+    const { parseScheduleCsv } = await import("../parse-csv");
+    const csv = `
+Hari,Sesi,Pasca 01,Pasca 02,B4-12
+Selasa,1,Pendidikan Agama Islam (1) (A),Pendidikan Agama Islam (1) (B),Olahraga (1) (A)
+,11,Rekayasa Sistem In...(3) (B),Pemrosesan Bahasa ...(5) (A),Olahraga (1) (A)
+Hari Senin - Kamis
+,11,Rekayasa Sistem In...(3) (B),Pemrosesan Bahasa ...(5) (A),Olahraga (1) (A)
+,12,18.00,18.50,
+`;
+    const entries = parseScheduleCsv(csv, "SAINS_DATA");
+    const row11 = entries.find((e) => e.session === 11 && e.room === "B4-12");
+    expect(row11).toBeDefined();
+    expect(row11?.startTime).toBe("18:55");
+    expect(row11?.endTime).toBe("19:45");
+    const row12 = entries.find((e) => e.session === 12);
+    expect(row12).toBeUndefined();
+  });
 });
 
 describe("PSDKU Kebumen schedule parsing", () => {

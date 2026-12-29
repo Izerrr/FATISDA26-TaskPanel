@@ -2,6 +2,7 @@ import { GuildMember, TextChannel } from "discord.js";
 import { createWelcomeEmbed, resolveWelcomeChannelId } from "../../lib/welcomeEmbed.js";
 import { isAuthorizedGuild } from "../../lib/roles.js";
 import { syncMemberToDatabase } from "../../lib/sync.js";
+import { getBotControlConfig } from "../../lib/controlConfig.js";
 
 export const name = "guildMemberAdd";
 
@@ -9,6 +10,9 @@ export const execute = async (member: GuildMember) => {
   if (isAuthorizedGuild(member.guild.id)) {
     await syncMemberToDatabase(member);
   }
+
+  const cfg = await getBotControlConfig();
+  if (!cfg.features.welcomeMessage) return;
 
   const welcomeId = await resolveWelcomeChannelId(member.guild);
   if (!welcomeId) return;
