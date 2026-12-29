@@ -148,8 +148,8 @@ export function GreetingHalftoneMarquee({ user, tasks }: GreetingHalftoneMarquee
     return buildPixelTextPath(message);
   }, [user, tasks]);
 
-  // Consistent slow reading pace across short/long names (~28 px/s)
-  const durationSec = Math.max(24, Math.min(52, Math.round(width / 26)));
+  // Expressive smooth reading pace (~34 px/s) matching the GIF preview
+  const durationSec = Math.max(18, Math.min(40, Math.round(width / 34)));
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

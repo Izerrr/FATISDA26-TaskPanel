@@ -84,6 +84,16 @@ function LoginContent() {
           <div className="flex items-center gap-2.5">
             <TaskPanelLogo className="h-8 w-8 shrink-0 rounded-xl" />
             <span className="text-base font-bold tracking-tight">TaskPanel</span>
+            <span className="text-white/25" aria-hidden="true">×</span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-400/25 bg-[#2563EB]/15 px-2 py-0.5 text-[11px] font-bold tracking-wider text-blue-200">
+              <span className="grid grid-cols-2 gap-[2px]" aria-hidden="true">
+                <span className="h-[4px] w-[4px] rounded-[1px] bg-blue-300" />
+                <span className="h-[4px] w-[4px] rounded-[1px] bg-white" />
+                <span className="h-[4px] w-[4px] rounded-[1px] bg-blue-500" />
+                <span className="h-[4px] w-[4px] rounded-[1px] bg-blue-300" />
+              </span>
+              FTSDUAENAM
+            </span>
           </div>
           <a
             href="https://ftsduaenam.web.id"

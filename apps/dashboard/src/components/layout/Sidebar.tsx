@@ -553,7 +553,7 @@ export function Sidebar({
                 Keluar
               </button>
 
-              <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-slate-400 dark:text-slate-500">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[10px] text-slate-400 dark:text-slate-500">
                 <Link href="/terms" onClick={onClose} className="hover:text-slate-600 dark:hover:text-slate-300 transition underline underline-offset-2">
                   T&amp;C
                 </Link>
@@ -565,6 +565,17 @@ export function Sidebar({
                 <Link href="/dashboard/changelog" onClick={onClose} className="font-semibold text-[#1D4ED8] hover:opacity-80 dark:text-blue-400 transition underline underline-offset-2">
                   Changelog v4.2
                 </Link>
+                <span>•</span>
+                <a
+                  href="https://ftsduaenam.web.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Crafted by FTSDUAENAM · 2026"
+                  className="inline-flex items-center gap-1 rounded px-1 py-0.5 font-mono text-[9px] font-bold tracking-wider text-slate-400/70 transition hover:bg-[#2563EB]/10 hover:text-[#1D4ED8] dark:text-slate-600 dark:hover:text-blue-400"
+                >
+                  <span className="h-1.5 w-1.5 rounded-[1px] bg-[#2563EB]/70" aria-hidden="true" />
+                  26
+                </a>
               </div>
             </>
           )}

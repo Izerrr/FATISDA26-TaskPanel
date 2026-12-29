@@ -37,11 +37,11 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
         const isHalo = !inCard && !inClip && c >= 1 && c <= 29 && r >= 2 && r <= 25 && (c * 3 + r * 5) % 4 === 0;
 
         if (onCheck) {
-          const delay = -(((c - r * 0.45) * 0.18) % 5.6).toFixed(2);
+          const delay = -(((c - r * 0.5) * 0.14) % 3.4).toFixed(2);
           out.push({
             x: c * STEP,
             y: r * STEP,
-            size: 7.8,
+            size: 8.1,
             fill: "#FFFFFF",
             opacity: 0.98,
             className: "pixel-cell-check",
@@ -51,56 +51,56 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
           out.push({
             x: c * STEP,
             y: r * STEP,
-            size: 7.4,
+            size: 7.5,
             fill: "#3B82F6",
-            opacity: 0.92,
+            opacity: 0.94,
             className: "pixel-cell-edge",
             style: {
-              animationDelay: `${-(c * 0.2).toFixed(2)}s`,
-              "--p-min": 0.72,
-              "--p-max": 0.98,
+              animationDelay: `${-(c * 0.18).toFixed(2)}s`,
+              "--p-min": 0.58,
+              "--p-max": 1,
             } as CSSProperties,
           });
         } else if (onEdge) {
           out.push({
             x: c * STEP,
             y: r * STEP,
-            size: 6.8,
+            size: 7.0,
             fill: "#60A5FA",
-            opacity: 0.72,
+            opacity: 0.78,
             className: "pixel-cell-edge",
             style: {
-              animationDelay: `${-((c * 0.14 + r * 0.12) % 5.2).toFixed(2)}s`,
-              "--p-min": 0.5,
-              "--p-max": 0.88,
+              animationDelay: `${-((c * 0.14 + r * 0.12) % 3.5).toFixed(2)}s`,
+              "--p-min": 0.36,
+              "--p-max": 0.98,
             } as CSSProperties,
           });
         } else if (inCard) {
-          const wave = Math.sin(c * 0.36 + r * 0.25);
-          const baseOp = wave > 0.35 ? 0.62 : wave > -0.2 ? 0.34 : 0.16;
+          const wave = Math.sin(c * 0.4 + r * 0.28);
+          const baseOp = wave > 0.3 ? 0.72 : wave > -0.2 ? 0.38 : 0.16;
           out.push({
             x: c * STEP,
             y: r * STEP,
-            size: 6.4,
-            fill: "#2563EB",
+            size: 6.6,
+            fill: wave > 0.45 ? "#3B82F6" : "#2563EB",
             opacity: baseOp,
             className: "pixel-cell-card",
             style: {
-              animationDelay: `${-((c * 0.18 + r * 0.15) % 4.6).toFixed(2)}s`,
-              "--p-min": Math.max(0.08, baseOp - 0.14),
-              "--p-max": Math.min(0.76, baseOp + 0.18),
+              animationDelay: `${-((c * 0.22 + r * 0.17) % 3.1).toFixed(2)}s`,
+              "--p-min": Math.max(0.08, baseOp - 0.22),
+              "--p-max": Math.min(0.92, baseOp + 0.28),
             } as CSSProperties,
           });
         } else if (isHalo) {
           out.push({
             x: c * STEP,
             y: r * STEP,
-            size: 4.6,
-            fill: "#3B82F6",
-            opacity: 0.22,
+            size: 4.8,
+            fill: "#60A5FA",
+            opacity: 0.26,
             className: "pixel-cell-halo",
             style: {
-              animationDelay: `${-(((c * 3 + r * 7) % 62) / 10).toFixed(2)}s`,
+              animationDelay: `${-(((c * 3 + r * 7) % 38) / 10).toFixed(2)}s`,
             },
           });
         }
@@ -111,6 +111,10 @@ export function PixelTaskPanelMark({ className = "w-full max-w-[330px] h-auto" }
 
   return (
     <svg viewBox={`0 0 ${COLS * STEP} ${ROWS * STEP}`} className={`${className} pixel-mark-float`} fill="none" aria-hidden="true">
+      {/* Concentric soft pulsing cobalt halo rings behind the clipboard */}
+      <circle cx="155" cy="142" r="126" fill="#2563EB" fillOpacity="0.08" className="pixel-halo-ring" />
+      <circle cx="155" cy="142" r="94" fill="#2563EB" fillOpacity="0.11" className="pixel-halo-ring" style={{ animationDelay: "-1.5s" }} />
+      <circle cx="155" cy="142" r="62" fill="#3B82F6" fillOpacity="0.14" className="pixel-halo-ring" style={{ animationDelay: "-3s" }} />
       {cells.map((cell, idx) => (
         <rect
           key={idx}
